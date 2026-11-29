@@ -1901,10 +1901,6 @@
 
   <script>
     (function () {
-      // =====================================================================
-      // FEST IM CHEF-CODE HINTERLEGTER OPENAI-SCHLÜSSEL (FÜR ALLE CHEFS & FAHRER)
-      // Trage hier deinen festen Key ein, z. B. 'sk-proj-...':
-      // =====================================================================
       const CHEF_DEFAULT_OPENAI_KEY = '';
 
       const RULE_DEFS = [
@@ -1913,7 +1909,6 @@
         { key: 'signature', label: 'Unterschrift-Pflicht' }
       ];
 
-      // Identischer System-Prompt wie in der Vindox Tour-App (index.html)
       const TOUR_APP_VISION_SYSTEM_PROMPT = `Du bist ein extrem sorgfältiges deutsches Logistik- & OCR-System für Tourenlisten, Lieferscheine, Screenshots und handschriftliche Zettel.
 
 AUFGABE:
@@ -1951,13 +1946,12 @@ STRIKTE REGELN FÜR 100% EXAKTHEIT:
         ocrExtractedStops: [],
         geoCache: {},
         company: {
-          name: '',
-          owner: '',
-          street: '',
-          city: '',
+          company_name: '',
+          contact_email: '',
           phone: '',
-          email: '',
-          taxId: ''
+          address: '',
+          tax_id: '',
+          plan_tier: 'Starter'
         },
         selectedDriverId: 'F-8921',
         editingDriverId: null,
@@ -2008,7 +2002,11 @@ STRIKTE REGELN FÜR 100% EXAKTHEIT:
           return CHEF_DEFAULT_OPENAI_KEY.trim();
         }
         try {
+          const apiKey = window.VindoxAPI && typeof window.VindoxAPI.getSharedOpenAiKey === 'function'
+            ? window.VindoxAPI.getSharedOpenAiKey()
+            : '';
           return (
+            apiKey ||
             localStorage.getItem(getOpenAiKeyStorageKey()) ||
             localStorage.getItem('vindox_chef_shared_openai_key') ||
             localStorage.getItem('vindox_openai_key') ||
@@ -2019,34 +2017,20 @@ STRIKTE REGELN FÜR 100% EXAKTHEIT:
         }
       }
 
-      function syncChefKeyEverywhere(keyValue, applyToCurrentDriver = false) {
+      function syncChefKeyEverywhere(keyValue) {
         const clean = String(keyValue || '').trim();
         if (!clean) return;
-        if (window.VindoxAPI && typeof window.VindoxAPI.setSharedOpenAiKey === 'function') {
-          window.VindoxAPI.setSharedOpenAiKey(clean, { applyToCurrentDriver });
+        if (window.VindoxAPI && typeof window.VindoxAPI.persistSharedOpenAiKey === 'function') {
+          window.VindoxAPI.persistSharedOpenAiKey(clean);
         } else {
           try {
             localStorage.setItem('vindox_chef_shared_openai_key', clean);
-            if (applyToCurrentDriver) {
-              localStorage.setItem('vindox_openai_key', clean);
-            }
+            localStorage.setItem('vindox_openai_key', clean);
           } catch (_e) {}
         }
         try {
           localStorage.setItem(getOpenAiKeyStorageKey(), clean);
         } catch (_e) {}
-      }
-
-      async function pushKeyToAllDriversInBackground() {
-        const key = getEffectiveChefOpenAiKey();
-        if (!key || !window.VindoxAPI || typeof window.VindoxAPI.broadcastOpenAiKeyToDriver !== 'function') {
-          return;
-        }
-        for (const drv of state.drivers) {
-          if (drv && drv.id) {
-            await window.VindoxAPI.broadcastOpenAiKeyToDriver(drv.id, key, state.companyId);
-          }
-        }
       }
 
       function loadOpenAiKey() {
@@ -2056,7 +2040,11 @@ STRIKTE REGELN FÜR 100% EXAKTHEIT:
           resolved = CHEF_DEFAULT_OPENAI_KEY.trim();
         } else {
           try {
+            const apiKey = window.VindoxAPI && typeof window.VindoxAPI.getSharedOpenAiKey === 'function'
+              ? window.VindoxAPI.getSharedOpenAiKey()
+              : '';
             resolved = (
+              apiKey ||
               localStorage.getItem(getOpenAiKeyStorageKey()) ||
               localStorage.getItem('vindox_chef_shared_openai_key') ||
               localStorage.getItem('vindox_openai_key') ||
@@ -2068,7 +2056,7 @@ STRIKTE REGELN FÜR 100% EXAKTHEIT:
           keyInp.value = resolved;
         }
         if (resolved) {
-          syncChefKeyEverywhere(resolved, false);
+          syncChefKeyEverywhere(resolved);
         }
       }
 
@@ -2077,8 +2065,7 @@ STRIKTE REGELN FÜR 100% EXAKTHEIT:
         if (!keyInp) return;
         const val = keyInp.value.trim();
         if (val) {
-          syncChefKeyEverywhere(val, false);
-          pushKeyToAllDriversInBackground();
+          syncChefKeyEverywhere(val);
         }
       }
 
@@ -2188,7 +2175,7 @@ STRIKTE REGELN FÜR 100% EXAKTHEIT:
           document.getElementById('openAiKeyBox').style.display = 'block';
           return;
         }
-        syncChefKeyEverywhere(apiKey, false);
+        syncChefKeyEverywhere(apiKey);
 
         if (!state.ocrFile && !state.ocrPreviewUrl) {
           showToast('Bitte zuerst einen Beleg oder Screenshot einfügen', 'warning');
@@ -2567,6 +2554,11 @@ STRIKTE REGELN FÜR 100% EXAKTHEIT:
         return [];
       }
 
+      function getDriverPasswordValue(driver) {
+        if (!driver) return '';
+        return String(driver.password || driver.passwort || driver.password_hash || '').trim();
+      }
+
       function switchTab(tabName) {
         state.activeTab = tabName;
         document.querySelectorAll('.nav-btn').forEach((btn) => {
@@ -2601,7 +2593,7 @@ STRIKTE REGELN FÜR 100% EXAKTHEIT:
 
         const sharedKey = getEffectiveChefOpenAiKey();
         if (sharedKey) {
-          syncChefKeyEverywhere(sharedKey, false);
+          syncChefKeyEverywhere(sharedKey);
         }
 
         try {
@@ -2626,10 +2618,6 @@ STRIKTE REGELN FÜR 100% EXAKTHEIT:
 
           if (!state.selectedDriverId && state.drivers.length > 0) {
             state.selectedDriverId = state.drivers[0].id;
-          }
-
-          if (sharedKey) {
-            await pushKeyToAllDriversInBackground();
           }
 
           setSyncPill(true, 'Supabase Live-Sync aktiv');
@@ -2746,16 +2734,30 @@ STRIKTE REGELN FÜR 100% EXAKTHEIT:
 
       async function saveDriverRules(driverId, nextRulesArray) {
         if (!window.VindoxAPI) return;
+        const drv = state.drivers.find((d) => d.id === driverId);
+        if (!drv) return;
+
         const rulesObj = {
           photo: nextRulesArray.includes('photo'),
           video: nextRulesArray.includes('video'),
-          signature: nextRulesArray.includes('signature')
+          signature: nextRulesArray.includes('signature'),
+          gps: true
         };
 
         try {
-          await window.VindoxAPI.updateDriverRules(driverId, rulesObj, state.companyId);
-          const drv = state.drivers.find((d) => d.id === driverId);
-          if (drv) drv.rules = rulesObj;
+          await window.VindoxAPI.upsertDriver({
+            ...drv,
+            id: drv.id,
+            name: drv.name,
+            phone: drv.phone || '',
+            vehicle: drv.vehicle || '',
+            password: getDriverPasswordValue(drv),
+            status: drv.status || 'active',
+            rules: rulesObj,
+            companyId: drv.companyId || state.companyId,
+            ownerId: drv.ownerId || state.companyId
+          });
+          drv.rules = rulesObj;
           renderOverviewSection();
           renderDriversTable();
           showToast(`Pflichtnachweise für ${driverId} gespeichert`, 'success');
@@ -2771,7 +2773,7 @@ STRIKTE REGELN FÜR 100% EXAKTHEIT:
 
         const totalDrivers = state.drivers.length;
         const activeDrivers = state.drivers.filter((d) => d.status === 'active' || !d.status).length;
-        const withPassword = state.drivers.filter((d) => Boolean(d.password_hash)).length;
+        const withPassword = state.drivers.filter((d) => Boolean(getDriverPasswordValue(d))).length;
 
         if (statsBox) {
           statsBox.innerHTML = `
@@ -2804,7 +2806,8 @@ STRIKTE REGELN FÜR 100% EXAKTHEIT:
               ? `<span class="badge badge-warning">Pause</span>`
               : `<span class="badge badge-success">Aktiv</span>`;
 
-          const pwText = drv.password_hash ? escapeHtml(drv.password_hash) : '—';
+          const pwVal = getDriverPasswordValue(drv);
+          const pwText = pwVal ? escapeHtml(pwVal) : '—';
 
           return `
             <tr>
@@ -2849,7 +2852,7 @@ STRIKTE REGELN FÜR 100% EXAKTHEIT:
             const dId = btn.dataset.driverId;
             if (!confirm(`Fahrer ${dId} wirklich löschen?`)) return;
             try {
-              await window.VindoxAPI.deleteDriver(dId, state.companyId);
+              await window.VindoxAPI.deleteDriver(dId);
               state.drivers = state.drivers.filter((d) => d.id !== dId);
               renderAll();
               showToast(`Fahrer ${dId} gelöscht`, 'success');
@@ -3060,7 +3063,7 @@ STRIKTE REGELN FÜR 100% EXAKTHEIT:
         saveHomeAddress();
         const sharedKey = getEffectiveChefOpenAiKey();
         if (sharedKey) {
-          syncChefKeyEverywhere(sharedKey, false);
+          syncChefKeyEverywhere(sharedKey);
         }
 
         const drv = state.drivers.find((d) => d.id === driverId);
@@ -3072,10 +3075,10 @@ STRIKTE REGELN FÜR 100% EXAKTHEIT:
             driverName: drv ? drv.name : `Fahrer ${driverId}`,
             title,
             status,
+            homeAddress: endAddress,
             endAddress,
             notes,
             stops,
-            openaiApiKey: sharedKey || undefined,
             companyId: state.companyId,
             ownerId: state.companyId
           });
@@ -3300,7 +3303,7 @@ STRIKTE REGELN FÜR 100% EXAKTHEIT:
 
           const sigHtml = p.signature
             ? `<img class="sig-preview" src="${escapeHtml(p.signature)}" alt="Unterschrift" />`
-            : `<div style="font-size:11.5px; color:var(--text-muted); margin-top:8px;">${escapeHtml(p.signatureStatus || 'Keine Unterschrift')}</div>`;
+            : `<div style="font-size:11.5px; color:var(--text-muted); margin-top:8px;">Keine Unterschrift</div>`;
 
           return `
             <div style="border:1px solid var(--border); border-radius:var(--radius-md); padding:14px; background:var(--bg-surface-2);">
@@ -3343,7 +3346,7 @@ STRIKTE REGELN FÜR 100% EXAKTHEIT:
 
           return `
             <tr>
-              <td class="mono" style="font-weight:700;">${escapeHtml(inv.invoiceNumber || inv.id)}</td>
+              <td class="mono" style="font-weight:700;">${escapeHtml(inv.id)}</td>
               <td>${escapeHtml(inv.customer || '-')}</td>
               <td class="mono">${formatEur(inv.amount)}</td>
               <td>${badge}</td>
@@ -3373,7 +3376,7 @@ STRIKTE REGELN FÜR 100% EXAKTHEIT:
         tbody.querySelectorAll('.btn-del-inv').forEach((btn) => {
           btn.addEventListener('click', async () => {
             try {
-              await window.VindoxAPI.deleteInvoice(btn.dataset.invId, state.companyId);
+              await window.VindoxAPI.deleteInvoice(btn.dataset.invId);
               showToast('Rechnung gelöscht', 'success');
               await loadAllData(true);
             } catch (err) {
@@ -3385,13 +3388,17 @@ STRIKTE REGELN FÜR 100% EXAKTHEIT:
       }
 
       function renderCompanyForm() {
-        document.getElementById('companyNameInput').value = state.company.name || '';
+        const addrParts = String(state.company.address || '').split(',');
+        const streetPart = addrParts[0] ? addrParts[0].trim() : '';
+        const cityPart = addrParts.slice(1).join(',').trim();
+
+        document.getElementById('companyNameInput').value = state.company.company_name || '';
         document.getElementById('companyOwnerInput').value = state.company.owner || '';
-        document.getElementById('companyStreetInput').value = state.company.street || '';
-        document.getElementById('companyCityInput').value = state.company.city || '';
+        document.getElementById('companyStreetInput').value = streetPart;
+        document.getElementById('companyCityInput').value = cityPart;
         document.getElementById('companyPhoneInput').value = state.company.phone || '';
-        document.getElementById('companyEmailInput').value = state.company.email || '';
-        document.getElementById('companyTaxInput').value = state.company.taxId || '';
+        document.getElementById('companyEmailInput').value = state.company.contact_email || '';
+        document.getElementById('companyTaxInput').value = state.company.tax_id || '';
       }
 
       function bindEvents() {
@@ -3439,7 +3446,12 @@ STRIKTE REGELN FÜR 100% EXAKTHEIT:
             return;
           }
           try {
-            await window.VindoxAPI.sendDriverMessage(dId, msg, state.companyId);
+            await window.VindoxAPI.upsertDriverLive({
+              driverId: dId,
+              driverMessage: msg,
+              companyId: state.companyId,
+              ownerId: state.companyId
+            });
             document.getElementById('driverMessageInput').value = '';
             showToast(`Nachricht an ${dId} gesendet`, 'success');
             await loadAllData(true);
@@ -3464,7 +3476,7 @@ STRIKTE REGELN FÜR 100% EXAKTHEIT:
             document.getElementById('newDriverIdInput').value = existingDriver.id || '';
             document.getElementById('newDriverIdInput').readOnly = true;
             document.getElementById('newDriverNameInput').value = existingDriver.name || '';
-            document.getElementById('newDriverPasswordInput').value = existingDriver.password_hash || '';
+            document.getElementById('newDriverPasswordInput').value = getDriverPasswordValue(existingDriver);
             document.getElementById('newDriverVehicleInput').value = existingDriver.vehicle || '';
             document.getElementById('newDriverStatusInput').value = existingDriver.status || 'active';
 
@@ -3502,7 +3514,7 @@ STRIKTE REGELN FÜR 100% EXAKTHEIT:
         document.getElementById('btnConfirmAddDriver').addEventListener('click', async () => {
           const id = document.getElementById('newDriverIdInput').value.trim().toUpperCase();
           const name = document.getElementById('newDriverNameInput').value.trim();
-          const passwordHash = document.getElementById('newDriverPasswordInput').value.trim();
+          const passwordVal = document.getElementById('newDriverPasswordInput').value.trim();
           const vehicle = document.getElementById('newDriverVehicleInput').value.trim();
           const status = document.getElementById('newDriverStatusInput').value;
           const selectedRules = Array.from(newRuleBox.querySelectorAll('input[type="checkbox"]:checked')).map((c) => c.value);
@@ -3512,30 +3524,30 @@ STRIKTE REGELN FÜR 100% EXAKTHEIT:
             return;
           }
 
-          if (!state.editingDriverId && !passwordHash) {
+          if (!state.editingDriverId && !passwordVal) {
             showToast('Bitte ein Login-Passwort für den Fahrer festlegen', 'warning');
             return;
           }
 
           const sharedKey = getEffectiveChefOpenAiKey();
           if (sharedKey) {
-            syncChefKeyEverywhere(sharedKey, false);
+            syncChefKeyEverywhere(sharedKey);
           }
 
           try {
             await window.VindoxAPI.upsertDriver({
               id,
               name,
-              password_hash: passwordHash || null,
+              password: passwordVal,
               vehicle,
               status,
-              openaiApiKey: sharedKey || undefined,
               companyId: state.companyId,
               ownerId: state.companyId,
               rules: {
                 photo: selectedRules.includes('photo'),
                 video: selectedRules.includes('video'),
-                signature: selectedRules.includes('signature')
+                signature: selectedRules.includes('signature'),
+                gps: true
               }
             });
             document.getElementById('addDriverModal').classList.remove('open');
@@ -3632,7 +3644,6 @@ STRIKTE REGELN FÜR 100% EXAKTHEIT:
           try {
             await window.VindoxAPI.upsertInvoice({
               id: invoiceNumber,
-              invoiceNumber,
               customer,
               amount,
               status,
@@ -3653,21 +3664,29 @@ STRIKTE REGELN FÜR 100% EXAKTHEIT:
         });
 
         document.getElementById('btnSaveCompany').addEventListener('click', async () => {
+          const street = document.getElementById('companyStreetInput').value.trim();
+          const city = document.getElementById('companyCityInput').value.trim();
+          const combinedAddress = [street, city].filter(Boolean).join(', ');
+          const sharedKey = getEffectiveChefOpenAiKey();
+
           const payload = {
+            id: state.companyId,
             companyId: state.companyId,
             ownerId: state.companyId,
-            name: document.getElementById('companyNameInput').value.trim(),
-            owner: document.getElementById('companyOwnerInput').value.trim(),
-            street: document.getElementById('companyStreetInput').value.trim(),
-            city: document.getElementById('companyCityInput').value.trim(),
+            companyName: document.getElementById('companyNameInput').value.trim(),
+            contactEmail: document.getElementById('companyEmailInput').value.trim(),
             phone: document.getElementById('companyPhoneInput').value.trim(),
-            email: document.getElementById('companyEmailInput').value.trim(),
-            taxId: document.getElementById('companyTaxInput').value.trim()
+            address: combinedAddress,
+            taxId: document.getElementById('companyTaxInput').value.trim(),
+            openaiApiKey: sharedKey || undefined
           };
 
           try {
-            await window.VindoxAPI.saveCompanySettings(payload);
-            state.company = payload;
+            const saved = await window.VindoxAPI.upsertCompanySettings(payload);
+            state.company = {
+              ...(saved || {}),
+              owner: document.getElementById('companyOwnerInput').value.trim()
+            };
             showToast('Firmendaten gespeichert', 'success');
           } catch (err) {
             console.error(err);
