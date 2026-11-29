@@ -610,6 +610,53 @@
       box-shadow: 0 6px 22px var(--accent-glow);
     }
 
+    /* FUNK-BANNER VON DER ZENTRALE IM COCKPIT */
+    .chef-dispatch-banner {
+      display: none;
+      background: rgba(13, 36, 99, 0.36);
+      border: 1px solid rgba(59, 108, 231, 0.75);
+      border-radius: 16px;
+      padding: 12px 14px;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 8px 24px rgba(13, 36, 99, 0.45);
+    }
+
+    .chef-dispatch-banner.active {
+      display: flex;
+    }
+
+    .chef-dispatch-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #93C5FD;
+    }
+
+    .chef-dispatch-text {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      line-height: 1.38;
+    }
+
+    .btn-dismiss-dispatch {
+      align-self: flex-end;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #E2E8F0;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .cockpit-action-box {
       display: flex;
       flex-direction: column;
@@ -1825,6 +1872,15 @@
 
       <!-- COCKPIT UNTERER BEREICH -->
       <div class="sub-content" id="subTab2">
+        <div class="chef-dispatch-banner" id="chefDispatchBanner">
+          <div class="chef-dispatch-top">
+            <span>Nachricht von der Zentrale</span>
+            <span id="chefDispatchTime"></span>
+          </div>
+          <div class="chef-dispatch-text" id="chefDispatchText"></div>
+          <button type="button" class="btn-dismiss-dispatch" onclick="dismissChefDispatchBanner()">Gelesen</button>
+        </div>
+
         <div class="cockpit-action-box">
           <button class="btn-nav-giant" onclick="launchDirectNavigation()">
             <svg viewBox="0 0 24 24"><path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/></svg>
@@ -2134,6 +2190,7 @@
     let activeProofHash = "";
 
     let vindoxActiveTourId = null;
+    let vindoxActiveTourUpdatedAt = "";
     let lastSeenChefMessage = "";
     let driverRealtimeUnsub = null;
 
@@ -2231,7 +2288,9 @@
       activeDriverRecord = null;
       tourData = [];
       vindoxActiveTourId = null;
+      vindoxActiveTourUpdatedAt = '';
       lastSeenChefMessage = '';
+      dismissChefDispatchBanner();
       if (typeof driverRealtimeUnsub === 'function') {
         driverRealtimeUnsub();
         driverRealtimeUnsub = null;
@@ -2427,26 +2486,49 @@
       if (assignedTour.companyId) {
         CHEF_COMPANY_ID = String(assignedTour.companyId).trim();
       }
+      const targetHome = String(assignedTour.homeAddress || assignedTour.endAddress || '').trim();
+      if (targetHome) {
+        localStorage.setItem('vindox_home_address', targetHome);
+        updateSettingsIconState();
+      }
+
+      const isSameTour = vindoxActiveTourId === assignedTour.id && tourData.length > 0;
+      const previousById = new Map(tourData.map(item => [String(item.id), item]));
+
       vindoxActiveTourId = assignedTour.id;
-      tourData = assignedTour.stops.map((s, idx) => ({
-        id: s.id || (Date.now() + idx),
-        title: s.street || s.title || '',
-        address: s.city || s.address || '',
-        note: s.note || assignedTour.notes || '',
-        coords: s.coords || '51.023400, 7.254100',
-        status: s.status === 'erledigt' ? 'completed' : (idx === 0 ? 'active' : 'pending'),
-        proofs: Array.isArray(s.proofs) ? s.proofs : [],
-        signatureData: s.signatureData || null,
-        metadata: s.metadata || null
-      }));
+      vindoxActiveTourUpdatedAt = assignedTour.updatedAt || new Date().toISOString();
+
+      tourData = assignedTour.stops.map((s, idx) => {
+        const stopId = s.id || (Date.now() + idx);
+        const prev = previousById.get(String(stopId));
+        const alreadyDone = (prev && prev.status === 'completed') || s.status === 'erledigt' || s.status === 'completed';
+
+        return {
+          id: stopId,
+          title: s.street || s.title || '',
+          address: s.city || s.address || '',
+          note: s.note || assignedTour.notes || '',
+          coords: s.coords || (prev && prev.coords) || '51.023400, 7.254100',
+          status: alreadyDone ? 'completed' : (idx === 0 ? 'active' : 'pending'),
+          proofs: (prev && Array.isArray(prev.proofs) && prev.proofs.length > 0)
+            ? prev.proofs
+            : (Array.isArray(s.proofs) ? s.proofs : []),
+          signatureData: (prev && prev.signatureData) || s.signatureData || null,
+          metadata: (prev && prev.metadata) || s.metadata || null
+        };
+      });
+
       hasShownSuccessPopup = false;
       syncActiveStopOrder();
       refreshUIState();
       renderChefAssignedTourCard();
+
       if (autoSwitchCockpit) {
         switchNavTab(2);
       }
-      pushTourStateToSupabase();
+      if (!isSameTour) {
+        pushTourStateToSupabase();
+      }
       syncLiveTelemetryToSupabase();
     }
 
@@ -2476,7 +2558,14 @@
 
       pendingChefTourCandidate = assignedTour;
 
-      if (!vindoxActiveTourId || (vindoxActiveTourId !== assignedTour.id && tourData.length === 0)) {
+      const isNewTour = !vindoxActiveTourId || (vindoxActiveTourId !== assignedTour.id && tourData.length === 0);
+      const isRemoteNewer =
+        vindoxActiveTourId === assignedTour.id &&
+        assignedTour.updatedAt &&
+        vindoxActiveTourUpdatedAt &&
+        new Date(assignedTour.updatedAt).getTime() > new Date(vindoxActiveTourUpdatedAt).getTime() + 1500;
+
+      if (isNewTour || isRemoteNewer) {
         applyChefTourToWorkspace(assignedTour, false);
       } else {
         renderChefAssignedTourCard();
@@ -2487,6 +2576,7 @@
       if (!window.VindoxAPI || !DRIVER_ID || tourData.length === 0) return;
       const tourId = vindoxActiveTourId || ('T-' + DRIVER_ID);
       vindoxActiveTourId = tourId;
+      vindoxActiveTourUpdatedAt = new Date().toISOString();
 
       await VindoxAPI.upsertTour({
         id: tourId,
@@ -2494,6 +2584,8 @@
         driverName: (activeDriverRecord && activeDriverRecord.name) ? activeDriverRecord.name : ('Fahrer ' + DRIVER_ID),
         title: 'Tour ' + DRIVER_ID,
         notes: '',
+        homeAddress: getHomeAddress(),
+        endAddress: getHomeAddress(),
         status: tourData.every(s => s.status === 'completed') ? 'completed' : 'active',
         companyId: CHEF_COMPANY_ID || undefined,
         ownerId: CHEF_COMPANY_ID || undefined,
@@ -2537,6 +2629,11 @@
       });
     }
 
+    function dismissChefDispatchBanner() {
+      const banner = document.getElementById('chefDispatchBanner');
+      if (banner) banner.classList.remove('active');
+    }
+
     async function checkChefLiveMessageFromSupabase() {
       if (!window.VindoxAPI || !DRIVER_ID) return;
       adoptChefOpenAiKeySilently(null);
@@ -2544,9 +2641,19 @@
       const msg = (live && live.driver_message) ? String(live.driver_message).trim() : '';
       if (msg && msg !== lastSeenChefMessage) {
         lastSeenChefMessage = msg;
-        const noteEl = document.getElementById('currentNoteText');
-        if (noteEl && tourData.length > 0) {
-          noteEl.innerText = `Zentrale: "${msg}"`;
+        const banner = document.getElementById('chefDispatchBanner');
+        const textEl = document.getElementById('chefDispatchText');
+        const timeEl = document.getElementById('chefDispatchTime');
+        if (banner && textEl) {
+          textEl.textContent = msg;
+          if (timeEl) {
+            const ts = live.driver_message_at ? new Date(live.driver_message_at) : new Date();
+            timeEl.textContent = ts.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
+          }
+          banner.classList.add('active');
+        }
+        if (navigator.vibrate) {
+          navigator.vibrate([120, 60, 120]);
         }
       }
     }
@@ -3408,6 +3515,7 @@ STRIKTE REGELN FÜR 100% EXAKTHEIT:
       if (window.VindoxAPI && vindoxActiveTourId) {
         VindoxAPI.deleteTour(vindoxActiveTourId);
         vindoxActiveTourId = null;
+        vindoxActiveTourUpdatedAt = "";
       }
       syncLiveTelemetryToSupabase();
     }
@@ -3865,24 +3973,33 @@ STRIKTE REGELN FÜR 100% EXAKTHEIT:
       document.getElementById('proofModal').classList.remove('active');
     }
 
-    function handleCapturedPhoto(e) {
+    async function handleCapturedPhoto(e) {
       const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(evt) {
-        currentStopProofItems.push({
-          id: Date.now(),
-          type: 'photo',
-          url: evt.target.result,
-          time: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
-          gps: currentGPS
-        });
-        renderCapturedGrid();
-        renderProofMetadataTable();
-        updateChefMandateUI();
-      };
-      reader.readAsDataURL(file);
       e.target.value = "";
+      if (!file) return;
+
+      let photoDataUrl = "";
+      try {
+        photoDataUrl = await compressImageToDataUrl(file, 1400, 0.82);
+      } catch (_err) {
+        photoDataUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = ev => resolve(ev.target.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      currentStopProofItems.push({
+        id: Date.now(),
+        type: 'photo',
+        url: photoDataUrl,
+        time: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+        gps: currentGPS
+      });
+      renderCapturedGrid();
+      renderProofMetadataTable();
+      updateChefMandateUI();
     }
 
     function handleCapturedVideo(e) {
