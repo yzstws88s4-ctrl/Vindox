@@ -1,7 +1,7 @@
 (function (global) {
   'use strict';
 
-  const SUPABASE_URL = 'https://wtxzotjcvlbfybdgipfp.supabase.co';
+  const SUPABASE_URL = 'https://wtxzotjcvlbfybdfipfp.supabase.co';
   const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind0eHpvdGpjdmxiZnliZGdpZnBmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUwMTkwMjUsImV4cCI6MjA5MDU5NTAyNX0.Q38rU4d_l8z6y877vK82X740872X682X682X682X682';
 
   const sb = (global.supabase && typeof global.supabase.createClient === 'function')
@@ -687,3 +687,4 @@
     subscribeAll
   };
 })(window);
+
