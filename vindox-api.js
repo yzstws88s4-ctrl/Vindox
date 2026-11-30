@@ -1,8 +1,8 @@
 (function (global) {
   'use strict';
 
-  const SUPABASE_URL = 'https://ejtfhdxoijgzxvkfvuas.supabase.co';
-  const SUPABASE_ANON_KEY = 'sb_publishable_18oqjMPQ1bmi6IHrLbYjEQ_f75bdVc2';
+  const SUPABASE_URL = 'https://zfrkwmcsbqofmnmpkmgm.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_7wkrP5KHVAHu4WQdVZ81Ug_qROR9lmD';
 
   const sb = (global.supabase && typeof global.supabase.createClient === 'function')
     ? global.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
