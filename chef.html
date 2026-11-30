@@ -2644,36 +2644,15 @@
           if (progPct) progPct.textContent = '65%';
           if (progText) progText.textContent = 'Extrahiere Zieladressen...';
 
-          const resp = await fetch('https://api.openai.com/v1/chat/completions', {
-            method: 'POST',
-            headers: {
-              'Authorization': 'Bearer ' + key,
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-              model: 'gpt-4o',
-              temperature: 0,
-              max_tokens: 2000,
-              messages: [
-                {
-                  role: 'system',
-                  content: 'Extrahiere alle Lieferadressen als reines JSON-Array [{"street":"Straße Nr","city":"PLZ Ort","note":"Hinweis"}]. Kein Markdown.'
-                },
-                {
-                  role: 'user',
-                  content: [
-                    { type: 'text', text: 'Alle Lieferadressen aus diesem Beleg extrahieren:' },
-                    { type: 'image_url', image_url: { url: dataUrl, detail: 'high' } }
-                  ]
-                }
-              ]
-            })
+          const base64 = typeof dataUrl === 'string' && dataUrl.includes(',') ? dataUrl.split(',')[1] : '';
+          const parsed = await window.VindoxAPI.extractAddressWithEdgeFunction({
+            dataUrl,
+            base64,
+            mimeType: file.type || 'image/jpeg',
+            fileName: file.name || 'beleg.jpg',
+            apiKey: key
           });
-          const data = await resp.json();
-          if (data.error) throw new Error(data.error.message || 'OCR Fehler');
-          const raw = (data.choices?.[0]?.message?.content || '[]').replace(/```json/gi, '').replace(/```/g, '').trim();
-          const parsed = JSON.parse(raw);
-          state.ocrHits = Array.isArray(parsed) ? parsed : [];
+          state.ocrHits = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.addresses) ? parsed.addresses : []);
           state.ocrStatusText = `${state.ocrHits.length} Adressen erkannt.`;
           if (progFill) progFill.style.width = '100%';
           if (progPct) progPct.textContent = '100%';
