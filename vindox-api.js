@@ -21,6 +21,7 @@
       if (drvSessionRaw) {
         const drvSession = JSON.parse(drvSessionRaw);
         if (drvSession && drvSession.companyId) return String(drvSession.companyId).trim();
+        if (drvSession && drvSession.company_id) return String(drvSession.company_id).trim();
       }
     } catch (_e) {}
     return '';
@@ -101,7 +102,7 @@
 
   async function loginDriver(driverId, password) {
     if (!sb) throw new Error('Supabase Client nicht initialisiert.');
-    const cleanId = String(driverId || '').trim().toUpperCase();
+    const cleanId = String(driverId || '').trim();
     const cleanPass = String(password || '').trim();
 
     if (!cleanId || !cleanPass) {
@@ -111,7 +112,8 @@
     const { data, error } = await sb
       .from('drivers')
       .select('*')
-      .eq('id', cleanId)
+      .ilike('id', cleanId)
+      .limit(1)
       .maybeSingle();
 
     if (error) {
@@ -121,7 +123,7 @@
       throw new Error('Fahrer-ID nicht gefunden.');
     }
 
-    const storedPass = String(data.password || data.passwort || '').trim();
+    const storedPass = String(data.password || data.passwort || data.pin || '').trim();
     if (!storedPass || storedPass !== cleanPass) {
       throw new Error('Ungültiges Passwort.');
     }
@@ -133,7 +135,7 @@
     const driverKey = String(data.openai_api_key || data.openaiApiKey || '').trim();
     if (driverKey) persistSharedOpenAiKey(driverKey);
 
-    return {
+    const normalizedDriver = {
       ...data,
       id: String(data.id).trim(),
       name: data.name || ('Fahrer ' + data.id),
@@ -142,6 +144,17 @@
       openaiApiKey: driverKey || getSharedOpenAiKey(),
       rules: normalizeRules(data.rules)
     };
+
+    try {
+      localStorage.setItem('vindox_driver_session_v1', JSON.stringify({
+        id: normalizedDriver.id,
+        name: normalizedDriver.name,
+        companyId: normalizedDriver.companyId,
+        ownerId: normalizedDriver.ownerId
+      }));
+    } catch (_e) {}
+
+    return normalizedDriver;
   }
 
   async function fetchDrivers(companyId) {
@@ -172,10 +185,10 @@
   async function fetchDriverById(driverId, companyId) {
     if (!sb || !driverId) return null;
     const cid = resolveCompanyId(companyId);
-    let query = sb.from('drivers').select('*').eq('id', String(driverId).trim());
+    let query = sb.from('drivers').select('*').ilike('id', String(driverId).trim());
     if (cid) query = query.eq('company_id', cid);
 
-    const { data, error } = await query.maybeSingle();
+    const { data, error } = await query.limit(1).maybeSingle();
     if (error || !data) return null;
 
     const driverKey = String(data.openai_api_key || data.openaiApiKey || '').trim();
@@ -190,14 +203,20 @@
       password: data.password || data.passwort || '',
       status: data.status || 'active',
       companyId: data.company_id || data.owner_id || null,
-      ownerId: data.owner_id || data.company_id || null,
+      ownerId: data.owner_id || rowOwnerFallback(data),
       openaiApiKey: driverKey || getSharedOpenAiKey(),
       rules: normalizeRules(data.rules)
     };
   }
 
+  function rowOwnerFallback(row) {
+    return (row && (row.owner_id || row.company_id)) || null;
+  }
+
   async function upsertDriver(driver) {
-    if (!sb || !driver || !driver.id) return null;
+    if (!sb) throw new Error('Supabase Client nicht initialisiert.');
+    if (!driver || !driver.id) throw new Error('Fahrer-ID fehlt.');
+
     const user = await getCurrentSessionUser();
     const cid = resolveCompanyId(driver.companyId || driver.company_id || (user && user.id));
     const oid = String(driver.ownerId || driver.owner_id || (user && user.id) || cid || '').trim() || null;
@@ -212,16 +231,11 @@
       updated_at: new Date().toISOString()
     };
 
-    if (driver.password !== undefined) {
-      payload.password = String(driver.password || '').trim();
+    if (driver.password !== undefined && String(driver.password).trim() !== '') {
+      payload.password = String(driver.password).trim();
     }
     if (cid) payload.company_id = cid;
     if (oid) payload.owner_id = oid;
-
-    const sharedKey = getSharedOpenAiKey();
-    if (sharedKey) {
-      payload.openai_api_key = sharedKey;
-    }
 
     const { data, error } = await sb
       .from('drivers')
@@ -231,9 +245,9 @@
 
     if (error) {
       console.error('[VindoxAPI] upsertDriver error:', error);
-      return null;
+      throw new Error('Fahrer konnte nicht gespeichert werden: ' + error.message);
     }
-    return data;
+    return data || payload;
   }
 
   async function deleteDriver(driverId) {
@@ -241,7 +255,7 @@
     const { error } = await sb.from('drivers').delete().eq('id', String(driverId).trim());
     if (error) {
       console.error('[VindoxAPI] deleteDriver error:', error);
-      return false;
+      throw new Error('Fahrer konnte nicht gelöscht werden: ' + error.message);
     }
     return true;
   }
@@ -310,9 +324,9 @@
 
     if (error) {
       console.error('[VindoxAPI] upsertTour error:', error);
-      return null;
+      throw new Error('Tour konnte nicht gespeichert werden: ' + error.message);
     }
-    return data;
+    return data || payload;
   }
 
   async function deleteTour(tourId) {
@@ -342,10 +356,10 @@
   async function fetchDriverLiveById(driverId, companyId) {
     if (!sb || !driverId) return null;
     const cid = resolveCompanyId(companyId);
-    let query = sb.from('driver_live').select('*').eq('driver_id', String(driverId).trim().toUpperCase());
+    let query = sb.from('driver_live').select('*').ilike('driver_id', String(driverId).trim());
     if (cid) query = query.eq('company_id', cid);
 
-    const { data, error } = await query.maybeSingle();
+    const { data, error } = await query.limit(1).maybeSingle();
     if (error) return null;
     return data || null;
   }
@@ -372,11 +386,6 @@
     if (live.currentStopAddress !== undefined) payload.current_stop_address = live.currentStopAddress;
     if (live.tourStatus !== undefined) payload.tour_status = live.tourStatus;
 
-    const sharedKey = getSharedOpenAiKey();
-    if (sharedKey) {
-      payload.openai_api_key = sharedKey;
-    }
-
     if (live.driverMessage !== undefined) {
       payload.driver_message = live.driverMessage;
       payload.driver_message_at = new Date().toISOString();
@@ -392,7 +401,7 @@
       console.error('[VindoxAPI] upsertDriverLive error:', error);
       return null;
     }
-    return data;
+    return data || payload;
   }
 
   async function uploadAssetIfDataUrl(dataUrl, path) {
@@ -478,7 +487,7 @@
       console.error('[VindoxAPI] createProof error:', error);
       return null;
     }
-    return data;
+    return data || payload;
   }
 
   async function fetchProofs(companyId) {
@@ -564,7 +573,7 @@
       console.error('[VindoxAPI] upsertInvoice error:', error);
       return null;
     }
-    return data;
+    return data || payload;
   }
 
   async function deleteInvoice(id) {
@@ -633,7 +642,7 @@
       console.error('[VindoxAPI] upsertCompanySettings error:', error);
       return null;
     }
-    return data;
+    return data || payload;
   }
 
   function subscribeAll(onChange) {
@@ -687,4 +696,3 @@
     subscribeAll
   };
 })(window);
-
