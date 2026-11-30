@@ -3,6 +3,7 @@
 
   const SUPABASE_URL = 'https://zfrkwmcsbqofmnmpkmgm.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_7wkrP5KHVAHu4WQdVZ81Ug_qROR9lmD';
+  const OCR_EDGE_FUNCTION_NAME = 'ocr-extract';
 
   const sb = (global.supabase && typeof global.supabase.createClient === 'function')
     ? global.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
@@ -22,6 +23,8 @@
         const drvSession = JSON.parse(drvSessionRaw);
         if (drvSession && drvSession.companyId) return String(drvSession.companyId).trim();
         if (drvSession && drvSession.company_id) return String(drvSession.company_id).trim();
+        if (drvSession && drvSession.ownerId) return String(drvSession.ownerId).trim();
+        if (drvSession && drvSession.owner_id) return String(drvSession.owner_id).trim();
       }
     } catch (_e) {}
     return '';
@@ -73,23 +76,6 @@
     return arr;
   }
 
-  function getSharedOpenAiKey() {
-    try {
-      const direct = localStorage.getItem('vindox_chef_shared_openai_key') || localStorage.getItem('vindox_openai_key');
-      if (direct && direct.trim().length > 10) return direct.trim();
-    } catch (_e) {}
-    return '';
-  }
-
-  function persistSharedOpenAiKey(key) {
-    const clean = String(key || '').trim();
-    if (!clean) return;
-    try {
-      localStorage.setItem('vindox_chef_shared_openai_key', clean);
-      localStorage.setItem('vindox_openai_key', clean);
-    } catch (_e) {}
-  }
-
   async function getCurrentSessionUser() {
     if (!sb) return null;
     try {
@@ -100,21 +86,64 @@
     }
   }
 
-  async function loginDriver(driverId, password) {
+  function rowOwnerFallback(row) {
+    return (row && (row.owner_id || row.company_id)) || null;
+  }
+
+  async function extractAddressWithEdgeFunction(imageBase64, extraMeta = {}) {
+    if (!sb) {
+      throw new Error('Supabase Client nicht initialisiert.');
+    }
+    const cleanImg = String(imageBase64 || '').trim();
+    if (!cleanImg) {
+      throw new Error('Kein Bild für die KI-Auslesung vorhanden.');
+    }
+
+    const { data, error } = await sb.functions.invoke(OCR_EDGE_FUNCTION_NAME, {
+      body: {
+        imageBase64: cleanImg,
+        companyId: resolveCompanyId(extraMeta.companyId),
+        driverId: extraMeta.driverId || '',
+        source: extraMeta.source || 'vindox-pwa'
+      }
+    });
+
+    if (error) {
+      throw new Error('Edge Function OCR fehlgeschlagen: ' + (error.message || 'Unbekannter Fehler'));
+    }
+    if (!data || data.error) {
+      throw new Error((data && data.error) || 'Keine verwertbare OCR-Antwort erhalten.');
+    }
+
+    return {
+      title: String(data.title || '').trim(),
+      address: String(data.address || '').trim(),
+      notes: String(data.notes || '').trim(),
+      confidence: typeof data.confidence === 'number' ? data.confidence : 0.85,
+      rawText: String(data.rawText || '').trim()
+    };
+  }
+
+  async function loginDriver(driverId, password, companyId) {
     if (!sb) throw new Error('Supabase Client nicht initialisiert.');
     const cleanId = String(driverId || '').trim();
     const cleanPass = String(password || '').trim();
+    const cidFilter = companyId ? String(companyId).trim() : '';
 
     if (!cleanId || !cleanPass) {
       throw new Error('Bitte Fahrer-ID und Passwort eingeben.');
     }
 
-    const { data, error } = await sb
+    let query = sb
       .from('drivers')
       .select('*')
-      .ilike('id', cleanId)
-      .limit(1)
-      .maybeSingle();
+      .ilike('id', cleanId);
+
+    if (cidFilter) {
+      query = query.eq('company_id', cidFilter);
+    }
+
+    const { data, error } = await query.limit(1).maybeSingle();
 
     if (error) {
       throw new Error('Fahrer-Login fehlgeschlagen: ' + error.message);
@@ -132,25 +161,27 @@
       throw new Error('Dieser Fahrer-Account ist deaktiviert.');
     }
 
-    const driverKey = String(data.openai_api_key || data.openaiApiKey || '').trim();
-    if (driverKey) persistSharedOpenAiKey(driverKey);
+    const resolvedCid = data.company_id || data.owner_id || null;
 
     const normalizedDriver = {
       ...data,
       id: String(data.id).trim(),
       name: data.name || ('Fahrer ' + data.id),
-      companyId: data.company_id || data.owner_id || null,
-      ownerId: data.owner_id || data.company_id || null,
-      openaiApiKey: driverKey || getSharedOpenAiKey(),
+      companyId: resolvedCid,
+      ownerId: data.owner_id || resolvedCid,
       rules: normalizeRules(data.rules)
     };
 
     try {
       localStorage.setItem('vindox_driver_session_v1', JSON.stringify({
+        driverId: normalizedDriver.id,
         id: normalizedDriver.id,
         name: normalizedDriver.name,
         companyId: normalizedDriver.companyId,
-        ownerId: normalizedDriver.ownerId
+        company_id: normalizedDriver.companyId,
+        ownerId: normalizedDriver.ownerId,
+        owner_id: normalizedDriver.ownerId,
+        password: cleanPass
       }));
     } catch (_e) {}
 
@@ -191,9 +222,6 @@
     const { data, error } = await query.limit(1).maybeSingle();
     if (error || !data) return null;
 
-    const driverKey = String(data.openai_api_key || data.openaiApiKey || '').trim();
-    if (driverKey) persistSharedOpenAiKey(driverKey);
-
     return {
       ...data,
       id: data.id,
@@ -202,15 +230,10 @@
       vehicle: data.vehicle || '',
       password: data.password || data.passwort || '',
       status: data.status || 'active',
-      companyId: data.company_id || data.owner_id || null,
+      companyId: data.company_id || rowOwnerFallback(data),
       ownerId: data.owner_id || rowOwnerFallback(data),
-      openaiApiKey: driverKey || getSharedOpenAiKey(),
       rules: normalizeRules(data.rules)
     };
-  }
-
-  function rowOwnerFallback(row) {
-    return (row && (row.owner_id || row.company_id)) || null;
   }
 
   async function upsertDriver(driver) {
@@ -272,8 +295,6 @@
       return [];
     }
 
-    const sharedKey = getSharedOpenAiKey();
-
     return (data || []).map(row => {
       const addr = resolveHomeOrEndAddress(row);
       return {
@@ -286,10 +307,9 @@
         endAddress: addr,
         status: row.status || 'active',
         stops: Array.isArray(row.stops) ? row.stops : [],
-        openaiApiKey: sharedKey || '',
         updatedAt: row.updated_at,
-        companyId: row.company_id || row.owner_id || null,
-        ownerId: row.owner_id || row.company_id || null
+        companyId: row.company_id || rowOwnerFallback(row),
+        ownerId: row.owner_id || rowOwnerFallback(row)
       };
     });
   }
@@ -517,8 +537,8 @@
       signature: row.signature || null,
       metadata: row.metadata || {},
       createdAt: row.created_at,
-      companyId: row.company_id || row.owner_id || null,
-      ownerId: row.owner_id || row.company_id || null
+      companyId: row.company_id || rowOwnerFallback(row),
+      ownerId: row.owner_id || rowOwnerFallback(row)
     }));
   }
 
@@ -540,8 +560,8 @@
       status: row.status || 'open',
       dueDate: row.due_date || '',
       createdAt: row.created_at,
-      companyId: row.company_id || row.owner_id || null,
-      ownerId: row.owner_id || row.company_id || null
+      companyId: row.company_id || rowOwnerFallback(row),
+      ownerId: row.owner_id || rowOwnerFallback(row)
     }));
   }
 
@@ -602,9 +622,6 @@
       console.error('[VindoxAPI] fetchCompanySettings error:', error);
       return null;
     }
-    if (data && data.openai_api_key) {
-      persistSharedOpenAiKey(data.openai_api_key);
-    }
     return data;
   }
 
@@ -613,9 +630,6 @@
     const user = await getCurrentSessionUser();
     const cid = resolveCompanyId(settings.id || settings.companyId || settings.company_id || (user && user.id));
     if (!cid) return null;
-
-    const cleanKey = String(settings.openaiApiKey || settings.openai_api_key || '').trim();
-    if (cleanKey) persistSharedOpenAiKey(cleanKey);
 
     const payload = {
       id: cid,
@@ -627,10 +641,6 @@
       plan_tier: settings.planTier || settings.plan_tier || 'Starter',
       updated_at: new Date().toISOString()
     };
-
-    if (cleanKey) {
-      payload.openai_api_key = cleanKey;
-    }
 
     const { data, error } = await sb
       .from('company_settings')
@@ -671,9 +681,8 @@
     client: sb,
     normalizeRules,
     rulesToArray,
-    getSharedOpenAiKey,
-    persistSharedOpenAiKey,
     getCurrentSessionUser,
+    extractAddressWithEdgeFunction,
     loginDriver,
     fetchDrivers,
     fetchDriverById,
