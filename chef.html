@@ -120,7 +120,6 @@
       place-items: center;
     }
 
-    /* Login Gate */
     .login-gate {
       min-height: 100vh;
       width: 100%;
@@ -181,7 +180,6 @@
       display: flex;
     }
 
-    /* Sidebar */
     .sidebar {
       width: 254px;
       flex-shrink: 0;
@@ -335,7 +333,6 @@
       box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.18);
     }
 
-    /* Main Content */
     .main-wrap {
       flex: 1;
       min-width: 0;
@@ -404,7 +401,6 @@
       margin: 0 auto;
     }
 
-    /* Buttons & Inputs */
     .btn {
       display: inline-flex;
       align-items: center;
@@ -490,7 +486,6 @@
       min-height: 68px;
     }
 
-    /* Cards & Grids */
     .card {
       background: var(--bg-surface);
       border: 1px solid var(--border);
@@ -573,7 +568,6 @@
       gap: 14px;
     }
 
-    /* Badges */
     .badge {
       display: inline-flex;
       align-items: center;
@@ -720,7 +714,6 @@
       background: #f8faff;
     }
 
-    /* KI-Beleg- & Adress-Scanner */
     .ocr-panel {
       background: var(--bg-surface-2);
       border: 1px solid var(--border);
@@ -859,7 +852,6 @@
       margin-top: 1px;
     }
 
-    /* Live Module Styles */
     .live-layout {
       display: grid;
       grid-template-columns: 1.45fr 1fr;
@@ -1235,106 +1227,74 @@
       border-radius: var(--radius-lg);
       padding: 22px;
       box-shadow: var(--shadow-elevated);
-      max-height: 90vh;
+      max-height: 88vh;
       overflow-y: auto;
-    }
-
-    .tab-panel {
-      display: none;
-    }
-
-    .tab-panel.active {
-      display: block;
-    }
-
-    @media (max-width: 1100px) {
-      .live-layout, .split-grid {
-        grid-template-columns: 1fr;
-      }
-      .preview-stage-card {
-        position: static;
-      }
-      .radar-map {
-        height: 310px;
-      }
     }
 
     @media (max-width: 1024px) {
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .split-grid, .live-layout, .grid-3 { grid-template-columns: 1fr; }
+      .preview-stage-card { position: static; }
     }
 
     @media (max-width: 820px) {
-      .mobile-menu-btn { display: grid; place-items: center; }
-      .topbar-brand-link { display: none; }
       .sidebar {
         position: fixed;
         left: -268px;
-        transition: left 0.22s ease;
+        transition: left 0.2s ease;
         box-shadow: var(--shadow-elevated);
       }
       .sidebar.open { left: 0; }
-      .stop-row {
-        grid-template-columns: 1fr;
-      }
+      .mobile-menu-btn { display: inline-flex; align-items: center; justify-content: center; }
+      .topbar { padding: 0 14px; }
+      .content-container { padding: 14px 14px 40px; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .stop-row { grid-template-columns: 24px 1fr; }
+      .stop-row .btn-icon-group { grid-column: 1 / -1; justify-self: end; }
     }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="vindox-api.js"></script>
 </head>
 <body>
-  <!-- CHEF LOGIN MASKE -->
-  <div class="login-gate" id="loginGate">
-    <div class="login-card">
+
+  <div class="login-gate" id="chefLoginGate">
+    <form class="login-card" id="chefLoginForm">
       <div class="login-header">
-        <div class="brand-logo-wrap" id="loginLogoWrap">
-          <img
-            src="4570730E-A0A2-4546-B316-B15BE9DD5EE4.png"
-            alt="Vindox Logo"
-            class="brand-logo-img"
-            onerror="this.parentElement.classList.add('is-fallback')"
-          />
+        <div class="brand-logo-wrap" id="loginBrandLogo">
+          <img src="4570730E-A0A2-4546-B316-B15BE9DD5EE4.png" alt="Vindox Logo" class="brand-logo-img" onerror="this.parentElement.classList.add('is-fallback')">
           <span class="brand-logo-fallback">V</span>
         </div>
         <div>
-          <div class="brand-title" style="font-size: 18px;">Vindox Chef-Login</div>
-          <div class="brand-sub">Zugang mit deinem Supabase-Chefkonto</div>
+          <h2 class="brand-title" style="font-size:18px;">Vindox Command Center</h2>
+          <p class="brand-sub">Chef-Zentrale Anmeldung</p>
         </div>
       </div>
 
-      <div class="login-error" id="loginErrorBox"></div>
+      <div class="login-error" id="chefLoginError"></div>
 
-      <form id="chefLoginForm">
-        <div class="form-group">
-          <label class="form-label" for="loginEmailInput">E-Mail (Benutzername)</label>
-          <input type="email" class="input" id="loginEmailInput" placeholder="chef@firma.de" autocomplete="email" required />
-        </div>
+      <div class="form-group">
+        <label class="form-label" for="chefEmailInput">E-Mail</label>
+        <input class="input" type="email" id="chefEmailInput" autocomplete="email" required placeholder="chef@firma.de" />
+      </div>
 
-        <div class="form-group">
-          <label class="form-label" for="loginPasswordInput">Passwort</label>
-          <input type="password" class="input" id="loginPasswordInput" placeholder="••••••••" autocomplete="current-password" required />
-        </div>
+      <div class="form-group">
+        <label class="form-label" for="chefPasswordInput">Passwort</label>
+        <input class="input" type="password" id="chefPasswordInput" autocomplete="current-password" required placeholder="••••••••" />
+      </div>
 
-        <button type="submit" class="btn btn-primary" id="btnChefLoginSubmit" style="width: 100%; margin-top: 6px;">
-          Einloggen
-        </button>
-      </form>
-    </div>
+      <button class="btn btn-primary" type="submit" id="btnChefLoginSubmit" style="width:100%; margin-top:4px;">
+        In Command Center einloggen
+      </button>
+    </form>
   </div>
 
-  <!-- COMMAND CENTER -->
   <div class="app-shell" id="appShell">
-    <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
       <div>
         <div class="brand-box">
-          <div class="brand-logo-wrap" id="sidebarLogoWrap">
-            <img
-              src="4570730E-A0A2-4546-B316-B15BE9DD5EE4.png"
-              alt="Vindox Logo"
-              class="brand-logo-img"
-              onerror="this.parentElement.classList.add('is-fallback')"
-            />
+          <div class="brand-logo-wrap" id="sidebarBrandLogo">
+            <img src="4570730E-A0A2-4546-B316-B15BE9DD5EE4.png" alt="Vindox Logo" class="brand-logo-img" onerror="this.parentElement.classList.add('is-fallback')">
             <span class="brand-logo-fallback">V</span>
           </div>
           <div>
@@ -1346,2386 +1306,1644 @@
         <nav class="nav-list" id="navList">
           <button class="nav-btn active" data-tab="overview">
             <span class="nav-btn-left">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
               Übersicht
             </span>
           </button>
+
           <button class="nav-btn" data-tab="drivers">
             <span class="nav-btn-left">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
               Fahrer
             </span>
             <span class="nav-count" id="countDrivers">0</span>
           </button>
+
           <button class="nav-btn" data-tab="tours">
             <span class="nav-btn-left">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3V6z"/><path d="M9 3v15"/><path d="M15 6v15"/></svg>
-              Touren
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+              Tourenplaner
             </span>
             <span class="nav-count" id="countTours">0</span>
           </button>
+
           <button class="nav-btn" data-tab="live">
             <span class="nav-btn-left">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-              Live-Karte
+              Live-Tracking
             </span>
           </button>
+
           <button class="nav-btn" data-tab="proofs">
             <span class="nav-btn-left">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
               Nachweise
             </span>
             <span class="nav-count" id="countProofs">0</span>
           </button>
-          <button class="nav-btn" data-tab="invoices">
+
+          <button class="nav-btn" data-tab="billing">
             <span class="nav-btn-left">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>
-              Rechnungen
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+              Abrechnung
             </span>
-            <span class="nav-count" id="countInvoices">0</span>
           </button>
-          <button class="nav-btn" data-tab="company">
+
+          <button class="nav-btn" data-tab="settings">
             <span class="nav-btn-left">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
-              Firmendaten
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              Einstellungen
             </span>
           </button>
         </nav>
       </div>
 
       <div class="sidebar-footer">
-        <div class="chef-session-box" id="chefSessionInfo">Nicht eingeloggt</div>
-        <div class="sync-pill" id="syncStatusPill">
+        <div class="chef-session-box" id="chefSessionInfo">Angemeldet</div>
+        <div class="sync-pill" id="syncPill">
           <span class="pulse-dot"></span>
-          <span id="syncStatusText">Supabase Live-Sync aktiv</span>
+          <span id="syncPillText">Supabase Live aktiv</span>
         </div>
-        <div style="display:flex; gap:8px;">
-          <button class="btn btn-sm" id="btnManualRefresh" style="flex:1;">Aktualisieren</button>
-          <button class="btn btn-danger btn-sm" id="btnChefLogout">Logout</button>
-        </div>
+        <button class="btn btn-sm" type="button" id="btnChefLogout" style="width:100%;">Abmelden</button>
       </div>
     </aside>
 
-    <!-- Main Wrap -->
     <div class="main-wrap">
       <header class="topbar">
         <div class="topbar-left">
-          <a href="#overview" class="topbar-brand-link" id="topbarLogoHome" title="Vindox Command Center">
-            <div class="brand-logo-wrap" style="width:32px; height:32px; border-radius:9px;">
-              <img
-                src="4570730E-A0A2-4546-B316-B15BE9DD5EE4.png"
-                alt="Vindox Logo"
-                class="brand-logo-img"
-                onerror="this.parentElement.classList.add('is-fallback')"
-              />
-              <span class="brand-logo-fallback" style="font-size:15px;">V</span>
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menü öffnen">☰</button>
+          <a href="#" class="topbar-brand-link" onclick="event.preventDefault(); setActiveTab('overview');">
+            <div class="brand-logo-wrap" style="width:30px;height:30px;border-radius:9px;">
+              <img src="4570730E-A0A2-4546-B316-B15BE9DD5EE4.png" alt="Vindox" class="brand-logo-img" onerror="this.parentElement.classList.add('is-fallback')">
+              <span class="brand-logo-fallback" style="font-size:14px;">V</span>
             </div>
-            <span class="brand-title" style="font-size:15px;">Vindox</span>
+            <span class="brand-title" style="font-size:14.5px;">Vindox</span>
           </a>
-          <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
           <div>
             <div class="page-heading" id="pageTitle">Übersicht</div>
-            <div class="page-sub" id="pageSub">Zentrale Steuerung für Fahrer, Touren &amp; Nachweise</div>
+            <div class="page-sub" id="pageSubtitle">Echtzeit-Status aller Fahrer, Touren &amp; Nachweise</div>
           </div>
         </div>
-        <div class="topbar-actions">
-          <button class="btn btn-primary btn-sm" id="btnQuickNewTour">+ Neue Tour</button>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <span class="badge badge-neutral mono" id="lastSyncClock">--:--:--</span>
+          <button class="btn btn-sm" id="btnForceSync">Synchronisieren</button>
         </div>
       </header>
 
-      <main class="content-container">
-        <!-- TAB 1: ÜBERSICHT -->
-        <section class="tab-panel active" id="tab-overview">
-          <div class="kpi-grid">
-            <div class="kpi-card">
-              <div class="kpi-label">Aktive Fahrer</div>
-              <div class="kpi-value" id="kpiDrivers">0</div>
-              <div class="kpi-foot" id="kpiDriversFoot">Bereit &amp; verbunden</div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-label">Laufende Touren</div>
-              <div class="kpi-value" id="kpiActiveTours">0</div>
-              <div class="kpi-foot" id="kpiStopsFoot">0 Stopps gesamt</div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-label">Nachweise erfasst</div>
-              <div class="kpi-value" id="kpiProofs">0</div>
-              <div class="kpi-foot">Foto, Video &amp; Unterschrift</div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-label">Offene Rechnungen</div>
-              <div class="kpi-value" id="kpiOpenInvoices">0,00 €</div>
-              <div class="kpi-foot" id="kpiInvoiceCountFoot">0 Belege</div>
-            </div>
-          </div>
-
-          <div class="split-grid">
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <div class="card-title">Fahrer-Regeln (Pflichtnachweise)</div>
-                  <div class="card-sub">Sofortiger Sync über <span class="mono">drivers.rules</span> an die Fahrer-App</div>
-                </div>
-                <select class="select" id="overviewDriverSelect" style="width: 210px;"></select>
-              </div>
-              <div class="rule-toggle-group" id="overviewRuleChips"></div>
-            </div>
-
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <div class="card-title">Live-Status Fahrer</div>
-                  <div class="card-sub">Aktueller Stopp &amp; letzte Telemetrie</div>
-                </div>
-              </div>
-              <div id="overviewLiveSummary"></div>
-            </div>
-          </div>
-        </section>
-
-        <!-- TAB 2: FAHRER -->
-        <section class="tab-panel" id="tab-drivers">
-          <div class="card" style="margin-bottom: 16px;">
-            <div class="card-header">
-              <div>
-                <div class="card-title">Fahrer-Flotte &amp; Zugriffskontrolle</div>
-                <div class="card-sub">Zugangsdaten (ID &amp; Passwort) vergeben und <span class="mono">drivers.rules</span> für Pflichtnachweise in Echtzeit steuern</div>
-              </div>
-              <button class="btn btn-primary btn-sm" id="btnOpenAddDriver">+ Fahrer anlegen</button>
-            </div>
-
-            <div class="drivers-toolbar-stats" id="driversQuickStats"></div>
-
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Fahrer-ID</th>
-                    <th>Fahrer</th>
-                    <th>Fahrzeug</th>
-                    <th>Status</th>
-                    <th>Zugangspasswort</th>
-                    <th>Pflichtnachweise (<span class="mono">rules</span>)</th>
-                    <th style="text-align:right;">Verwaltung</th>
-                  </tr>
-                </thead>
-                <tbody id="driversTableBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- TAB 3: TOUREN (SCAN + SCHNELLSTE ROUTE + ZUWEISUNG) -->
-        <section class="tab-panel" id="tab-tours">
-          <div class="split-grid">
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <div class="card-title" id="tourBuilderTitle">Tour erfassen, optimieren &amp; zuweisen</div>
-                  <div class="card-sub">Beleg/Screenshot auslesen, schnellste Route berechnen und an den Fahrer senden</div>
-                </div>
-                <button type="button" class="btn btn-sm" id="btnResetTourForm">Zurücksetzen</button>
-              </div>
-
-              <!-- KI-Beleg- & Adress-Scanner -->
-              <div class="ocr-panel">
-                <div class="ocr-panel-head">
-                  <div style="display:flex; align-items:center; gap:7px;">
-                    <span class="badge badge-info mono">GPT-4O SCAN</span>
-                    <span style="font-size:12.5px; font-weight:700;">Screenshot / Beleg / Foto</span>
-                  </div>
-                  <button type="button" class="btn btn-sm" id="btnToggleOpenAiKeyBox" style="padding:5px 9px;">API Key</button>
-                </div>
-
-                <div id="openAiKeyBox" style="display:none; margin-bottom:9px; padding:9px; border-radius:var(--radius-sm); background:var(--bg-surface); border:1px solid var(--border);">
-                  <input type="password" class="input mono" id="openAiApiKeyInput" placeholder="OpenAI API Key (vindox_openai_key / sk-proj-...)" style="padding:6px 9px; font-size:12px;" />
-                </div>
-
-                <div class="ocr-dropzone" id="ocrDropzone">
-                  <input type="file" id="ocrFileInput" accept="image/*" style="display:none;" />
-                  <div style="font-size:12.5px; font-weight:600; color:var(--text-primary);">
-                    Beleg oder Screenshot hochladen, ablegen oder <span class="mono">Strg+V</span> drücken
-                  </div>
-                  <img id="ocrImagePreview" class="ocr-preview-img" alt="Beleg Vorschau" style="display:none;" />
-                </div>
-
-                <div class="ocr-progress-wrap" id="ocrProgressWrap">
-                  <div class="ocr-progress-top">
-                    <span id="ocrProgressStatus">Vindox analysiert Dokument...</span>
-                    <span class="mono" id="ocrProgressPct">0%</span>
-                  </div>
-                  <div class="ocr-progress-track">
-                    <div class="ocr-progress-fill" id="ocrProgressBar"></div>
-                  </div>
-                </div>
-
-                <div style="display:flex; gap:7px; margin-top:8px; flex-wrap:wrap;">
-                  <button type="button" class="btn btn-primary btn-sm" id="btnRunOcrScan">Adressen auslesen</button>
-                  <button type="button" class="btn btn-sm" id="btnApplyOcrToStops" disabled>In Stopps übernehmen</button>
-                  <button type="button" class="btn btn-sm" id="btnClearOcr">Leeren</button>
-                </div>
-
-                <div id="ocrExtractedOutput" class="ocr-hits-box" style="display:none;"></div>
-              </div>
-
-              <!-- Tour-Stammdaten, Zieladresse & Fahrer-Zuweisung -->
-              <div class="grid-2">
-                <div class="form-group">
-                  <label class="form-label">Tour-ID</label>
-                  <input type="text" class="input mono" id="tourIdInput" placeholder="z.B. T-8921" />
-                </div>
-                <div class="form-group">
-                  <label class="form-label">Fahrer zuweisen</label>
-                  <select class="select" id="tourDriverSelect"></select>
-                </div>
-              </div>
-
-              <div class="grid-2">
-                <div class="form-group">
-                  <label class="form-label">Bezeichnung</label>
-                  <input type="text" class="input" id="tourTitleInput" placeholder="z.B. Morgentour Engelskirchen" />
-                </div>
-                <div class="form-group">
-                  <label class="form-label">Status</label>
-                  <select class="select" id="tourStatusSelect">
-                    <option value="active">Aktiv (an Fahrer senden)</option>
-                    <option value="completed">Abgeschlossen</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="grid-2">
-                <div class="form-group">
-                  <label class="form-label">Ziel- / Firmenadresse (für Routen-Optimierung)</label>
-                  <input type="text" class="input" id="tourEndAddressInput" placeholder="z.B. Hauptstraße 1, 51766 Engelskirchen" />
-                </div>
-                <div class="form-group">
-                  <label class="form-label">Notiz / Anweisung an Fahrer</label>
-                  <input type="text" class="input" id="tourNotesInput" placeholder="Optional..." />
-                </div>
-              </div>
-
-              <div class="card-header" style="margin-top: 6px; margin-bottom: 8px;">
-                <div class="card-title" style="font-size: 13.5px;">Stopps</div>
-                <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                  <button type="button" class="btn btn-sm" id="btnReverseStops">↕ Umkehren</button>
-                  <button type="button" class="btn btn-sm" id="btnAddStopRow">+ Stopp</button>
-                </div>
-              </div>
-
-              <div id="tourStopsBuilderList"></div>
-
-              <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-top: 12px;">
-                <button type="button" class="btn" id="btnOptimizeRouteChef">Schnellste Route berechnen</button>
-                <button type="button" class="btn btn-primary" id="btnSaveTour">An Fahrer senden</button>
-              </div>
-
-              <div class="route-opt-banner" id="routeOptimizationBanner"></div>
-            </div>
-
-            <!-- Rechts: Klare Tour-Vorschau & Zuweisung -->
-            <div class="preview-stage-card">
-              <div class="card-header" style="margin-bottom: 12px;">
-                <div>
-                  <div class="card-title">Tour-Vorschau für Fahrer</div>
-                  <div class="card-sub">Reihenfolge, Zieladresse &amp; Zuweisung</div>
-                </div>
-                <span class="badge badge-info mono" id="previewStopCountBadge">0 Stopps</span>
-              </div>
-
-              <div id="currentTourPreviewBody"></div>
-            </div>
-          </div>
-        </section>
-
-        <!-- TAB 4: LIVE-KARTE -->
-        <section class="tab-panel" id="tab-live">
-          <div class="live-layout">
-            <div class="card">
-              <div class="card-header" style="margin-bottom: 10px;">
-                <div>
-                  <div class="card-title">Live-Flottenradar (<span class="mono">driver_live</span>)</div>
-                  <div class="card-sub">Positionen relativ zu deinen aktiven Fahrer-GPS-Koordinaten • Klick auf Punkt oder Fahrer</div>
-                </div>
-                <span class="badge badge-info" id="liveOnlineBadge">0 Fahrer</span>
-              </div>
-
-              <div class="live-driver-strip" id="liveDriverStrip"></div>
-
-              <div class="radar-map" id="liveMapStage">
-                <div class="radar-hud-top">
-                  <span class="radar-hud-chip mono" id="radarBoundsLabel">GPS-Ansicht</span>
-                  <span class="radar-hud-chip" id="radarSelectedHint">Kein Fahrer gewählt</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="card">
-              <div class="card-header" style="margin-bottom: 10px;">
-                <div>
-                  <div class="card-title">Fahrer-Telemetrie &amp; Funk</div>
-                  <div class="card-sub">Direkter Kanal in die Fahrer-App (<span class="mono">driver_message</span>)</div>
-                </div>
-                <select class="select" id="messageDriverSelect" style="width: 185px;"></select>
-              </div>
-
-              <div id="selectedDriverLiveCard"></div>
-
-              <div class="dispatch-box">
-                <div class="last-msg-banner" id="lastDriverMessageBox">
-                  <strong>Letzte Funk-Nachricht:</strong> Keine
-                </div>
-
-                <div class="form-group" style="margin-bottom: 8px;">
-                  <label class="form-label" for="driverMessageInput">Nachricht an Fahrer senden</label>
-                  <textarea
-                    class="textarea"
-                    id="driverMessageInput"
-                    style="min-height: 64px;"
-                    placeholder="z. B. Bei Stopp 3 bitte unbedingt Kundenunterschrift einholen..."
-                  ></textarea>
-                </div>
-
-                <div style="display: flex; justify-content: flex-end;">
-                  <button class="btn btn-primary btn-sm" id="btnSendDriverMessage">Funk-Nachricht senden</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- TAB 5: NACHWEISE -->
-        <section class="tab-panel" id="tab-proofs">
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <div class="card-title">Erfasste Leistungsnachweise (<span class="mono">proofs</span>)</div>
-                <div class="card-sub">Fotos, Videos, Unterschriften, GPS, Zeitstempel &amp; Audit-Hash</div>
-              </div>
-            </div>
-            <div id="proofsListContainer"></div>
-          </div>
-        </section>
-
-        <!-- TAB 6: RECHNUNGEN -->
-        <section class="tab-panel" id="tab-invoices">
-          <div class="split-grid">
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <div class="card-title">Neue Rechnung erfassen</div>
-                  <div class="card-sub">Gespeichert in <span class="mono">invoices</span></div>
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label class="form-label">Rechnungsnummer</label>
-                <input type="text" class="input mono" id="invoiceNumberInput" placeholder="z.B. RE-2026-001" />
-              </div>
-
-              <div class="form-group">
-                <label class="form-label">Kunde / Empfänger</label>
-                <input type="text" class="input" id="invoiceCustomerInput" placeholder="Firmen- oder Kundenname" />
-              </div>
-
-              <div class="grid-2">
-                <div class="form-group">
-                  <label class="form-label">Betrag (€)</label>
-                  <input type="number" step="0.01" class="input mono" id="invoiceAmountInput" placeholder="0.00" />
-                </div>
-                <div class="form-group">
-                  <label class="form-label">Status</label>
-                  <select class="select" id="invoiceStatusInput">
-                    <option value="open">Offen</option>
-                    <option value="paid">Bezahlt</option>
-                    <option value="overdue">Überfällig</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label class="form-label">Fällig am</label>
-                <input type="date" class="input mono" id="invoiceDueDateInput" />
-              </div>
-
-              <button class="btn btn-primary" id="btnCreateInvoice">Rechnung speichern</button>
-            </div>
-
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <div class="card-title">Rechnungsübersicht</div>
-                  <div class="card-sub">Status direkt umschalten oder löschen</div>
-                </div>
-              </div>
-              <div class="table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Nr.</th>
-                      <th>Kunde</th>
-                      <th>Betrag</th>
-                      <th>Status</th>
-                      <th>Aktion</th>
-                    </tr>
-                  </thead>
-                  <tbody id="invoicesTableBody"></tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- TAB 7: FIRMENDATEN -->
-        <section class="tab-panel" id="tab-company">
-          <div class="card" style="max-width: 760px;">
-            <div class="card-header">
-              <div>
-                <div class="card-title">Firmendaten &amp; Stammdaten (<span class="mono">company_settings</span>)</div>
-                <div class="card-sub">Zentrale Unternehmensdaten für Belege, Nachweise &amp; Kommunikation</div>
-              </div>
-            </div>
-
-            <div class="grid-2">
-              <div class="form-group">
-                <label class="form-label">Firmenname</label>
-                <input type="text" class="input" id="companyNameInput" placeholder="Vindox Logistik" />
-              </div>
-              <div class="form-group">
-                <label class="form-label">Inhaber / Geschäftsführung</label>
-                <input type="text" class="input" id="companyOwnerInput" placeholder="Name" />
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label">Straße &amp; Hausnummer</label>
-              <input type="text" class="input" id="companyStreetInput" placeholder="Straße 1" />
-            </div>
-
-            <div class="grid-2">
-              <div class="form-group">
-                <label class="form-label">PLZ &amp; Ort</label>
-                <input type="text" class="input" id="companyCityInput" placeholder="51766 Engelskirchen" />
-              </div>
-              <div class="form-group">
-                <label class="form-label">Telefon</label>
-                <input type="text" class="input" id="companyPhoneInput" placeholder="+49 ..." />
-              </div>
-            </div>
-
-            <div class="grid-2">
-              <div class="form-group">
-                <label class="form-label">E-Mail</label>
-                <input type="email" class="input" id="companyEmailInput" placeholder="kontakt@vindox.de" />
-              </div>
-              <div class="form-group">
-                <label class="form-label">USt-IdNr. / Steuernummer</label>
-                <input type="text" class="input mono" id="companyTaxInput" placeholder="DE..." />
-              </div>
-            </div>
-
-            <button class="btn btn-primary" id="btnSaveCompany">Firmendaten speichern</button>
-          </div>
-        </section>
-      </main>
+      <main class="content-container" id="viewContainer"></main>
     </div>
   </div>
 
-  <!-- Modal: Fahrer anlegen / bearbeiten -->
-  <div class="modal-backdrop" id="addDriverModal">
-    <div class="modal-box">
+  <div class="toast-container" id="toastContainer"></div>
+
+  <div class="modal-backdrop" id="mediaModalBackdrop">
+    <div class="modal-box" style="max-width:720px;">
       <div class="card-header">
         <div>
-          <div class="card-title" id="driverModalTitle">Neuen Fahrer anlegen</div>
-          <div class="card-sub">Fahrer-ID, Passwort &amp; Pflichtnachweise (<span class="mono">drivers.rules</span>) direkt konfigurieren</div>
+          <div class="card-title" id="mediaModalTitle">Nachweis-Vorschau</div>
+          <div class="card-sub" id="mediaModalSub"></div>
         </div>
-        <button class="btn btn-sm" id="btnCloseDriverModal">✕</button>
+        <button class="btn btn-sm" id="closeMediaModalBtn">Schließen</button>
       </div>
-
-      <div class="grid-2">
-        <div class="form-group">
-          <label class="form-label">Fahrer-ID (Login-ID)</label>
-          <input type="text" class="input mono" id="newDriverIdInput" placeholder="z.B. F-8922" />
-        </div>
-        <div class="form-group">
-          <label class="form-label">Name</label>
-          <input type="text" class="input" id="newDriverNameInput" placeholder="Vor- &amp; Nachname" />
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <div class="form-group">
-          <label class="form-label">Login-Passwort für Fahrer</label>
-          <input type="text" class="input mono" id="newDriverPasswordInput" placeholder="z.B. tour2026" />
-        </div>
-        <div class="form-group">
-          <label class="form-label">Fahrzeug</label>
-          <input type="text" class="input" id="newDriverVehicleInput" placeholder="z.B. Sprinter / PKW" />
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label class="form-label">Status</label>
-        <select class="select" id="newDriverStatusInput">
-          <option value="active">Aktiv</option>
-          <option value="break">Pause</option>
-          <option value="offline">Offline</option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label class="form-label">Pflichtnachweise für diesen Fahrer</label>
-        <div class="rule-toggle-group" id="newDriverRuleChips"></div>
-      </div>
-
-      <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px;">
-        <button type="button" class="btn" id="btnCancelDriverModal">Abbrechen</button>
-        <button type="button" class="btn btn-primary" id="btnConfirmAddDriver">Fahrer speichern</button>
-      </div>
+      <div id="mediaModalBody"></div>
     </div>
   </div>
-
-  <!-- Modal: Medien-Vorschau -->
-  <div class="modal-backdrop" id="mediaPreviewModal">
-    <div class="modal-box">
-      <div class="card-header">
-        <div class="card-title" id="mediaPreviewTitle">Nachweis-Vorschau</div>
-        <button class="btn btn-sm" id="btnCloseMediaPreview">✕</button>
-      </div>
-      <div id="mediaPreviewBody"></div>
-    </div>
-  </div>
-
-  <!-- Toast Container -->
-  <div class="toast-container" id="toastContainer"></div>
 
   <script>
     (function () {
-      const CHEF_DEFAULT_OPENAI_KEY = '';
+      'use strict';
 
-      const RULE_DEFS = [
-        { key: 'photo', label: 'Foto-Pflicht' },
-        { key: 'video', label: 'Video-Pflicht' },
-        { key: 'signature', label: 'Unterschrift-Pflicht' }
-      ];
-
-      const TOUR_APP_VISION_SYSTEM_PROMPT = `Du bist ein extrem sorgfältiges deutsches Logistik- & OCR-System für Tourenlisten, Lieferscheine, Screenshots und handschriftliche Zettel.
-
-AUFGABE:
-Lies jedes Zeichen auf dem Beleg gestochen scharf und extrahiere jede echte Ziel-/Lieferadresse in der exakten Reihenfolge des Dokuments als reines JSON-Array (ohne Markdown, ohne Backticks, ohne Kommentare):
-[{"street":"Straße und Hausnummer","city":"5-stellige PLZ und Ort","note":"Kunde / Zusatz / Ortsteil / Hinweis"}]
-
-STRIKTE REGELN FÜR 100% EXAKTHEIT:
-1. BUCHSTABENGETREUES LESEN ("street") – NIEMALS FALSCH KORRIGIEREN:
-   - Lies jeden einzelnen Buchstaben auf dem Beleg extrem genau! Beispiel: Steht dort "Josefsstr. 3" oder "Josefsstraße 3" (mit Doppel-s), darfst du das zweite "s" NIEMALS weglassen!
-   - Behalte die exakte Schreibweise des Straßennamens (inklusive Fugen-s wie Josefsstr., Doppelbuchstaben, Bindestrichen, Umlauten ä/ö/ü/ß) 1:1 bei. Nur abgekürztes "str." am Wortende darf zu "straße" ausgeschrieben werden (z. B. "Josefsstr. 3" -> "Josefsstraße 3", "Josefstr. 3" -> "Josefstraße 3").
-   - Hausnummer und Hausnummernzusatz (z. B. 3, 12a, 4-6) exakt übernehmen.
-2. POSTLEITZAHL & ORT ("city") – ZUVERLÄSSIGE NAVIGATION:
-   - "city" soll immer aus der deutschen 5-stelligen Postleitzahl und dem Ort bestehen (z. B. "51789 Lindlar", "51766 Engelskirchen", "51515 Kürten", "51643 Gummersbach", "51491 Overath", "51688 Wipperfürth", "51709 Marienheide").
-   - Steht auf dem Beleg nur der Ortsname ohne PLZ (z. B. "Lindlar"), ergänze die korrekte 5-stellige deutsche PLZ dieses Ortes ("51789 Lindlar").
-   - Steht nur ein Ortsteil (z. B. "Frielingsdorf", "Hohkeppel", "Ründeroth", "Loope", "Bechen", "Dürscheid"), ergänze die zugehörige 5-stellige PLZ und den Hauptort (z. B. "51789 Lindlar" oder "51766 Engelskirchen") und übernimm den Ortsteil zusätzlich in "note".
-3. ORIENTIERUNG & HANDSCHRIFT:
-   - Das Dokument kann um 90°, 180° oder 270° gedreht sein oder Handschrift enthalten. Lies in der natürlichen Leserichtung.
-4. HINWEISE ("note"):
-   - Kundenname, Firma, Ortsteil, Klingelschild, Etage oder Lieferhinweise gehören in "note".
-5. FILTER & NULL-ERFINDUNG:
-   - Ignoriere Absender-/Firmenkopf-Adressen, Rechnungsnummern, Telefonnummern, Datumsangaben und Artikelzeilen.
-   - Steht keine echte Lieferadresse im Bild, gib exakt [] zurück. Erfinde niemals Adressen.`;
+      const STORAGE_KEYS = {
+        activeTab: 'vindox_chef_active_tab_v1',
+        companySettings: 'vindox_chef_company_settings_v1',
+        chefSharedOpenAiKey: 'vindox_chef_shared_openai_key'
+      };
 
       const state = {
-        user: null,
+        activeTab: localStorage.getItem(STORAGE_KEYS.activeTab) || 'overview',
+        chefUser: null,
         companyId: null,
-        activeTab: 'overview',
         drivers: [],
         tours: [],
         driverLive: [],
         proofs: [],
         invoices: [],
-        ocrFile: null,
-        ocrPreviewUrl: '',
-        ocrExtractedStops: [],
-        geoCache: {},
-        company: {
-          company_name: '',
-          contact_email: '',
+        companySettings: {
+          companyName: '',
+          contactEmail: '',
           phone: '',
           address: '',
-          tax_id: '',
-          plan_tier: 'Starter'
+          taxId: '',
+          planTier: 'Starter',
+          openaiApiKey: ''
         },
-        selectedDriverId: 'F-8921',
-        editingDriverId: null,
-        editingTourId: null,
-        realtimeUnsubscribe: null
+        selectedLiveDriverId: null,
+        newTourStops: [
+          { street: '', city: '', note: '' }
+        ],
+        lastTourSummary: '',
+        ocrStatusText: 'Noch kein Beleg analysiert.',
+        ocrHits: [],
+        ocrPreviewUrl: '',
+        online: navigator.onLine,
+        lastSyncAt: null,
+        realtimeUnsub: null
       };
 
-      function getSupabaseClient() {
-        if (window.VindoxAPI && window.VindoxAPI.client) return window.VindoxAPI.client;
-        if (window.supabaseClient) return window.supabaseClient;
-        return null;
+      const sb = window.VindoxAPI && window.VindoxAPI.client ? window.VindoxAPI.client : null;
+
+      function esc(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
       }
 
-      function showToast(message, type = 'info') {
+      function showToast(message, type) {
+        type = type || 'info';
         const container = document.getElementById('toastContainer');
+        if (!container) return;
         const el = document.createElement('div');
-        el.className = `toast ${type}`;
+        el.className = 'toast ' + type;
         el.textContent = message;
         container.appendChild(el);
         setTimeout(() => {
           el.style.opacity = '0';
-          el.style.transition = 'opacity 0.25s ease';
-          setTimeout(() => el.remove(), 260);
-        }, 3000);
+          el.style.transform = 'translateY(6px)';
+          el.style.transition = 'all 0.2s ease';
+          setTimeout(() => el.remove(), 220);
+        }, 3200);
       }
 
-      function escapeHtml(str) {
-        return String(str || '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
+      function updateSyncClock() {
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        const clockEl = document.getElementById('lastSyncClock');
+        if (clockEl) clockEl.textContent = timeStr;
+        state.lastSyncAt = timeStr;
       }
 
-      function formatEur(val) {
-        const num = Number(val || 0);
-        return num.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
-      }
-
-      function getOpenAiKeyStorageKey() {
-        return `vindox_openai_key_${state.companyId || 'default'}`;
-      }
-
-      function getEffectiveChefOpenAiKey() {
-        const inpVal = (document.getElementById('openAiApiKeyInput')?.value || '').trim();
-        if (inpVal) return inpVal;
-        if (CHEF_DEFAULT_OPENAI_KEY && CHEF_DEFAULT_OPENAI_KEY.trim()) {
-          return CHEF_DEFAULT_OPENAI_KEY.trim();
-        }
-        try {
-          const apiKey = window.VindoxAPI && typeof window.VindoxAPI.getSharedOpenAiKey === 'function'
-            ? window.VindoxAPI.getSharedOpenAiKey()
-            : '';
-          return (
-            apiKey ||
-            localStorage.getItem(getOpenAiKeyStorageKey()) ||
-            localStorage.getItem('vindox_chef_shared_openai_key') ||
-            localStorage.getItem('vindox_openai_key') ||
-            ''
-          ).trim();
-        } catch (_e) {
-          return '';
-        }
-      }
-
-      function syncChefKeyEverywhere(keyValue) {
-        const clean = String(keyValue || '').trim();
-        if (!clean) return;
-        if (window.VindoxAPI && typeof window.VindoxAPI.persistSharedOpenAiKey === 'function') {
-          window.VindoxAPI.persistSharedOpenAiKey(clean);
+      function updateSyncPill() {
+        const pill = document.getElementById('syncPill');
+        const pillText = document.getElementById('syncPillText');
+        if (!pill || !pillText) return;
+        if (state.online && sb) {
+          pill.classList.remove('offline');
+          pillText.textContent = 'Supabase Live aktiv';
         } else {
-          try {
-            localStorage.setItem('vindox_chef_shared_openai_key', clean);
-            localStorage.setItem('vindox_openai_key', clean);
-          } catch (_e) {}
+          pill.classList.add('offline');
+          pillText.textContent = 'Offline / Reconnect';
         }
+      }
+
+      function updateNavCounts() {
+        const cDrivers = document.getElementById('countDrivers');
+        const cTours = document.getElementById('countTours');
+        const cProofs = document.getElementById('countProofs');
+        if (cDrivers) cDrivers.textContent = String(state.drivers.length);
+        if (cTours) cTours.textContent = String(state.tours.filter(t => t.status === 'active').length);
+        if (cProofs) cProofs.textContent = String(state.proofs.length);
+      }
+
+      function persistLocalCompanySettings() {
         try {
-          localStorage.setItem(getOpenAiKeyStorageKey(), clean);
+          localStorage.setItem(STORAGE_KEYS.companySettings, JSON.stringify(state.companySettings));
+          const k = String(state.companySettings.openaiApiKey || '').trim();
+          if (k) {
+            localStorage.setItem(STORAGE_KEYS.chefSharedOpenAiKey, k);
+            localStorage.setItem('vindox_openai_key', k);
+          }
         } catch (_e) {}
       }
 
-      function loadOpenAiKey() {
-        const keyInp = document.getElementById('openAiApiKeyInput');
-        let resolved = '';
-        if (CHEF_DEFAULT_OPENAI_KEY && CHEF_DEFAULT_OPENAI_KEY.trim()) {
-          resolved = CHEF_DEFAULT_OPENAI_KEY.trim();
+      function loadLocalCompanySettings() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.companySettings);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            state.companySettings = Object.assign({}, state.companySettings, parsed);
+          }
+          const sharedKey = localStorage.getItem(STORAGE_KEYS.chefSharedOpenAiKey) || localStorage.getItem('vindox_openai_key') || '';
+          if (!state.companySettings.openaiApiKey && sharedKey) {
+            state.companySettings.openaiApiKey = sharedKey;
+          }
+        } catch (_e) {}
+      }
+
+      function showChefLoginError(msg) {
+        const el = document.getElementById('chefLoginError');
+        if (!el) return;
+        if (!msg) {
+          el.textContent = '';
+          el.classList.remove('visible');
         } else {
-          try {
-            const apiKey = window.VindoxAPI && typeof window.VindoxAPI.getSharedOpenAiKey === 'function'
-              ? window.VindoxAPI.getSharedOpenAiKey()
-              : '';
-            resolved = (
-              apiKey ||
-              localStorage.getItem(getOpenAiKeyStorageKey()) ||
-              localStorage.getItem('vindox_chef_shared_openai_key') ||
-              localStorage.getItem('vindox_openai_key') ||
-              ''
-            ).trim();
-          } catch (_e) {}
-        }
-        if (keyInp && resolved) {
-          keyInp.value = resolved;
-        }
-        if (resolved) {
-          syncChefKeyEverywhere(resolved);
+          el.textContent = msg;
+          el.classList.add('visible');
         }
       }
 
-      function saveOpenAiKey() {
-        const keyInp = document.getElementById('openAiApiKeyInput');
-        if (!keyInp) return;
-        const val = keyInp.value.trim();
-        if (val) {
-          syncChefKeyEverywhere(val);
+      function applyAuthenticatedChefUI(user) {
+        state.chefUser = user;
+        state.companyId = user ? user.id : null;
+        const gate = document.getElementById('chefLoginGate');
+        const shell = document.getElementById('appShell');
+        const sessEl = document.getElementById('chefSessionInfo');
+        if (gate) gate.classList.add('hidden');
+        if (shell) shell.classList.add('authenticated');
+        if (sessEl && user) {
+          sessEl.textContent = `Chef: ${user.email || user.id}`;
         }
       }
 
-      function loadSavedHomeAddress() {
-        const homeInp = document.getElementById('tourEndAddressInput');
-        if (!homeInp) return;
+      function showLoginGateUI() {
+        state.chefUser = null;
+        state.companyId = null;
+        if (typeof state.realtimeUnsub === 'function') {
+          state.realtimeUnsub();
+          state.realtimeUnsub = null;
+        }
+        const gate = document.getElementById('chefLoginGate');
+        const shell = document.getElementById('appShell');
+        if (shell) shell.classList.remove('authenticated');
+        if (gate) gate.classList.remove('hidden');
+      }
+
+      async function syncAllFromSupabase(silent) {
+        if (!window.VindoxAPI || !state.companyId) return;
         try {
-          const savedHome = localStorage.getItem('vindox_home_address') || '';
-          if (savedHome && !homeInp.value) homeInp.value = savedHome;
-        } catch (_e) {}
+          const [drivers, tours, live, proofs, invoices, settings] = await Promise.all([
+            window.VindoxAPI.fetchDrivers(state.companyId),
+            window.VindoxAPI.fetchTours(state.companyId),
+            window.VindoxAPI.fetchDriverLive(state.companyId),
+            window.VindoxAPI.fetchProofs(state.companyId),
+            window.VindoxAPI.fetchInvoices(state.companyId),
+            window.VindoxAPI.fetchCompanySettings(state.companyId)
+          ]);
+
+          state.drivers = drivers;
+          state.tours = tours;
+          state.driverLive = live;
+          state.proofs = proofs;
+          state.invoices = invoices;
+
+          if (settings) {
+            state.companySettings = Object.assign({}, state.companySettings, {
+              companyName: settings.company_name || state.companySettings.companyName || '',
+              contactEmail: settings.contact_email || state.chefUser?.email || '',
+              phone: settings.phone || '',
+              address: settings.address || '',
+              taxId: settings.tax_id || '',
+              planTier: settings.plan_tier || 'Starter',
+              openaiApiKey: settings.openai_api_key || state.companySettings.openaiApiKey || ''
+            });
+            persistLocalCompanySettings();
+          } else if (state.chefUser && !state.companySettings.contactEmail) {
+            state.companySettings.contactEmail = state.chefUser.email || '';
+          }
+
+          if (!state.selectedLiveDriverId) {
+            if (state.driverLive.length > 0) state.selectedLiveDriverId = state.driverLive[0].driver_id;
+            else if (state.drivers.length > 0) state.selectedLiveDriverId = state.drivers[0].id;
+          }
+
+          updateNavCounts();
+          updateSyncClock();
+          renderCurrentTab();
+          if (!silent) showToast('Daten mit Supabase synchronisiert.', 'success');
+        } catch (err) {
+          console.error(err);
+          if (!silent) showToast('Sync-Fehler: ' + (err.message || err), 'danger');
+        }
       }
 
-      function saveHomeAddress() {
-        const homeInp = document.getElementById('tourEndAddressInput');
-        if (!homeInp) return;
-        const val = homeInp.value.trim();
-        try {
-          if (val) localStorage.setItem('vindox_home_address', val);
-          else localStorage.removeItem('vindox_home_address');
-        } catch (_e) {}
-      }
-
-      function compressImageToDataUrl(file, maxDim = 1800, quality = 0.92) {
-        return new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = (ev) => {
-            const img = new Image();
-            img.onload = () => {
-              let width = img.width;
-              let height = img.height;
-              if (width > maxDim || height > maxDim) {
-                if (width > height) {
-                  height = Math.round((height * maxDim) / width);
-                  width = maxDim;
-                } else {
-                  width = Math.round((width * maxDim) / height);
-                  height = maxDim;
-                }
-              }
-              const canvas = document.createElement('canvas');
-              canvas.width = width;
-              canvas.height = height;
-              const ctx = canvas.getContext('2d');
-              ctx.imageSmoothingEnabled = true;
-              ctx.imageSmoothingQuality = 'high';
-              ctx.drawImage(img, 0, 0, width, height);
-              resolve(canvas.toDataURL('image/jpeg', quality));
-            };
-            img.onerror = reject;
-            img.src = ev.target.result;
-          };
-          reader.onerror = reject;
-          reader.readAsDataURL(file);
+      function setupRealtime() {
+        if (!window.VindoxAPI || typeof window.VindoxAPI.subscribeAll !== 'function') return;
+        if (typeof state.realtimeUnsub === 'function') state.realtimeUnsub();
+        state.realtimeUnsub = window.VindoxAPI.subscribeAll(() => {
+          if (!state.companyId) return;
+          syncAllFromSupabase(true);
         });
       }
 
-      function handleOcrFile(file) {
-        if (!file || !file.type.startsWith('image/')) {
-          showToast('Bitte ein gültiges Bild wählen', 'warning');
-          return;
-        }
-        state.ocrFile = file;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          state.ocrPreviewUrl = ev.target.result;
-          const img = document.getElementById('ocrImagePreview');
-          if (img) {
-            img.src = state.ocrPreviewUrl;
-            img.style.display = 'block';
-          }
-          showToast('Beleg geladen', 'info');
-        };
-        reader.readAsDataURL(file);
+      function setActiveTab(tab) {
+        state.activeTab = tab;
+        localStorage.setItem(STORAGE_KEYS.activeTab, tab);
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === tab);
+        });
+        const sidebar = document.getElementById('sidebar');
+        if (sidebar) sidebar.classList.remove('open');
+        renderCurrentTab();
       }
 
-      function renderOcrExtractedOutput() {
-        const box = document.getElementById('ocrExtractedOutput');
-        const applyBtn = document.getElementById('btnApplyOcrToStops');
-        if (!box) return;
+      function renderCurrentTab() {
+        const titleEl = document.getElementById('pageTitle');
+        const subEl = document.getElementById('pageSubtitle');
+        const container = document.getElementById('viewContainer');
+        if (!container) return;
 
-        const stops = Array.isArray(state.ocrExtractedStops) ? state.ocrExtractedStops : [];
-        if (applyBtn) applyBtn.disabled = stops.length === 0;
+        const metaMap = {
+          overview: ['Übersicht', 'Echtzeit-Status aller Fahrer, Touren & Nachweise'],
+          drivers: ['Fahrer & Vorgaben', 'Fahrer-Accounts, Passwörter & Pflicht-Nachweise verwalten'],
+          tours: ['Tourenplaner', 'Touren erstellen, Belege per KI scannen & Route optimieren'],
+          live: ['Live-Tracking', 'Standorte, Stopp-Fortschritt & Funk-Nachrichten'],
+          proofs: ['Leistungsnachweise', 'Fotos, Videos, Unterschriften & Prüf-Hashes'],
+          billing: ['Abrechnung', 'Rechnungen & Status-Verwaltung'],
+          settings: ['Einstellungen', 'Firmendaten, KI-Scan-Key & System-Status']
+        };
+        const pair = metaMap[state.activeTab] || metaMap.overview;
+        if (titleEl) titleEl.textContent = pair[0];
+        if (subEl) subEl.textContent = pair[1];
 
-        if (stops.length === 0) {
-          box.style.display = 'none';
-          box.innerHTML = '';
-          return;
-        }
+        if (state.activeTab === 'overview') container.innerHTML = renderOverviewView();
+        else if (state.activeTab === 'drivers') container.innerHTML = renderDriversView();
+        else if (state.activeTab === 'tours') container.innerHTML = renderToursView();
+        else if (state.activeTab === 'live') container.innerHTML = renderLiveView();
+        else if (state.activeTab === 'proofs') container.innerHTML = renderProofsView();
+        else if (state.activeTab === 'billing') container.innerHTML = renderBillingView();
+        else if (state.activeTab === 'settings') container.innerHTML = renderSettingsView();
 
-        box.style.display = 'block';
-        box.innerHTML = `
-          <div style="font-size:11.5px; font-weight:700; color:var(--accent); margin-bottom:6px;">
-            ${stops.length} Lieferadresse(n) erkannt
-          </div>
-          ${stops.map((s, idx) => `
-            <div style="font-size:12px; padding:4px 0; border-top:${idx === 0 ? 'none' : '1px solid var(--border)'};">
-              <strong>${idx + 1}. ${escapeHtml(s.street || '-')}</strong>${s.city ? ` · ${escapeHtml(s.city)}` : ''}${s.note ? ` <span style="color:var(--text-muted);">(${escapeHtml(s.note)})</span>` : ''}
+        bindViewEvents();
+      }
+
+      function renderOverviewView() {
+        const activeDrivers = state.drivers.filter(d => d.status !== 'inactive').length;
+        const activeTours = state.tours.filter(t => t.status === 'active');
+        const totalStops = activeTours.reduce((acc, t) => acc + (Array.isArray(t.stops) ? t.stops.length : 0), 0);
+        const doneStops = activeTours.reduce((acc, t) => {
+          const arr = Array.isArray(t.stops) ? t.stops : [];
+          return acc + arr.filter(s => s.status === 'erledigt' || s.status === 'completed').length;
+        }, 0);
+        const openInvoices = state.invoices.filter(i => i.status !== 'paid');
+        const openSum = openInvoices.reduce((acc, i) => acc + Number(i.amount || 0), 0);
+
+        return `
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Aktive Fahrer</div>
+              <div class="kpi-value">${activeDrivers}</div>
+              <div class="kpi-foot">${state.drivers.length} gesamt registriert</div>
             </div>
-          `).join('')}
+            <div class="kpi-card">
+              <div class="kpi-label">Laufende Touren</div>
+              <div class="kpi-value">${activeTours.length}</div>
+              <div class="kpi-foot">${doneStops} / ${totalStops} Stopps erledigt</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Leistungsnachweise</div>
+              <div class="kpi-value">${state.proofs.length}</div>
+              <div class="kpi-foot">Mit Zeitstempel &amp; Hash</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Offene Rechnungen</div>
+              <div class="kpi-value">${openSum.toFixed(2).replace('.', ',')} €</div>
+              <div class="kpi-foot">${openInvoices.length} offene Posten</div>
+            </div>
+          </div>
+
+          <div class="split-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Aktive Touren im Überblick</div>
+                  <div class="card-sub">Direkt aus Supabase synchronisiert</div>
+                </div>
+                <button class="btn btn-sm btn-primary" onclick="window.__goTab('tours')">Neue Tour planen</button>
+              </div>
+              ${activeTours.length === 0 ? `<div class="empty-state">Derzeit keine aktive Tour vorhanden.</div>` : `
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Tour</th>
+                        <th>Fahrer</th>
+                        <th>Stopps</th>
+                        <th>Fortschritt</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${activeTours.map(t => {
+                        const stops = Array.isArray(t.stops) ? t.stops : [];
+                        const done = stops.filter(s => s.status === 'erledigt' || s.status === 'completed').length;
+                        return `
+                          <tr>
+                            <td><strong>${esc(t.title)}</strong><div class="card-sub mono">${esc(t.id)}</div></td>
+                            <td><span class="badge badge-info mono">${esc(t.driverId)}</span></td>
+                            <td class="mono">${stops.length}</td>
+                            <td class="mono">${done}/${stops.length}</td>
+                          </tr>
+                        `;
+                      }).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              `}
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Letzte Leistungsnachweise</div>
+                  <div class="card-sub">Neueste Zustell- und Servicebelege</div>
+                </div>
+                <button class="btn btn-sm" onclick="window.__goTab('proofs')">Alle anzeigen</button>
+              </div>
+              ${state.proofs.length === 0 ? `<div class="empty-state">Noch keine Nachweise eingegangen.</div>` : `
+                <div style="display:flex; flex-direction:column; gap:9px;">
+                  ${state.proofs.slice(0, 5).map(p => `
+                    <div style="padding:10px 12px; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--bg-surface-2);">
+                      <div style="display:flex; justify-content:space-between; gap:8px;">
+                        <strong style="font-size:13px;">${esc(p.title || 'Stopp')}</strong>
+                        <span class="badge badge-success mono">${esc(p.driverId)}</span>
+                      </div>
+                      <div class="card-sub">${esc(p.address || '')} • ${esc(p.timestampLabel || '')}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              `}
+            </div>
+          </div>
         `;
       }
 
-      async function runTourAppVisionScan() {
-        const apiKey = getEffectiveChefOpenAiKey();
-        if (!apiKey) {
-          showToast('Bitte zuerst deinen OpenAI API Key im Chef-Code oder Feld hinterlegen', 'warning');
-          document.getElementById('openAiKeyBox').style.display = 'block';
+      function renderDriversView() {
+        const activeCount = state.drivers.filter(d => d.status !== 'inactive').length;
+        const inactiveCount = state.drivers.length - activeCount;
+
+        return `
+          <div class="drivers-toolbar-stats">
+            <div class="mini-stat">Gesamt: <strong>${state.drivers.length}</strong></div>
+            <div class="mini-stat">Aktiv: <strong>${activeCount}</strong></div>
+            <div class="mini-stat">Inaktiv: <strong>${inactiveCount}</strong></div>
+          </div>
+
+          <div class="split-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Fahrer anlegen / bearbeiten</div>
+                  <div class="card-sub">Fahrer-ID, Passwort &amp; Pflicht-Nachweise festlegen</div>
+                </div>
+              </div>
+
+              <form id="driverForm">
+                <div class="grid-2">
+                  <div class="form-group">
+                    <label class="form-label" for="drvId">Fahrer-ID *</label>
+                    <input class="input mono" id="drvId" required placeholder="z. B. F-8921" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="drvName">Name *</label>
+                    <input class="input" id="drvName" required placeholder="z. B. Max Mustermann" />
+                  </div>
+                </div>
+
+                <div class="grid-2">
+                  <div class="form-group">
+                    <label class="form-label" for="drvPassword">Passwort für Fahrer-Login *</label>
+                    <input class="input mono" id="drvPassword" type="text" required placeholder="z. B. Tour2026!" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="drvPhone">Telefon</label>
+                    <input class="input" id="drvPhone" placeholder="+49 170 ..." />
+                  </div>
+                </div>
+
+                <div class="grid-2">
+                  <div class="form-group">
+                    <label class="form-label" for="drvVehicle">Fahrzeug</label>
+                    <input class="input" id="drvVehicle" placeholder="z. B. Sprinter / Transporter" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="drvStatus">Status</label>
+                    <select class="select" id="drvStatus">
+                      <option value="active">Aktiv</option>
+                      <option value="inactive">Inaktiv</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Pflicht-Nachweise pro Stopp</label>
+                  <div class="rule-toggle-group">
+                    <label class="rule-chip active" id="chipRulePhoto">
+                      <input type="checkbox" id="rulePhoto" checked /> Foto Pflicht
+                    </label>
+                    <label class="rule-chip" id="chipRuleVideo">
+                      <input type="checkbox" id="ruleVideo" /> Video Pflicht
+                    </label>
+                    <label class="rule-chip" id="chipRuleSignature">
+                      <input type="checkbox" id="ruleSignature" /> Unterschrift Pflicht
+                    </label>
+                  </div>
+                </div>
+
+                <div style="display:flex; gap:8px; margin-top:6px;">
+                  <button class="btn btn-primary" type="submit">Fahrer speichern</button>
+                  <button class="btn" type="button" id="btnResetDriverForm">Leeren</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Fahrerliste</div>
+                  <div class="card-sub">Klick auf „Bearbeiten“ lädt Daten &amp; Pflichten ins Formular</div>
+                </div>
+              </div>
+
+              ${state.drivers.length === 0 ? `<div class="empty-state">Noch keine Fahrer angelegt.</div>` : `
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Fahrer</th>
+                        <th>Login-Passwort</th>
+                        <th>Pflichten</th>
+                        <th>Aktionen</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${state.drivers.map(d => {
+                        const r = window.VindoxAPI.normalizeRules(d.rules);
+                        const pills = [];
+                        if (r.photo) pills.push('Foto');
+                        if (r.video) pills.push('Video');
+                        if (r.signature) pills.push('Unterschrift');
+                        const isInactive = d.status === 'inactive';
+                        return `
+                          <tr>
+                            <td>
+                              <strong>${esc(d.name)}</strong>
+                              <div class="card-sub mono">${esc(d.id)} ${d.vehicle ? '• ' + esc(d.vehicle) : ''}</div>
+                            </td>
+                            <td>
+                              <span class="password-cell">
+                                <span class="mono pw-mask" data-pw="${esc(d.password || '')}">••••••••</span>
+                                <button class="btn btn-sm" type="button" onclick="window.__togglePw(this)">Zeigen</button>
+                              </span>
+                            </td>
+                            <td>
+                              ${pills.length ? pills.map(p => `<span class="badge badge-info">${esc(p)}</span>`).join(' ') : `<span class="badge badge-neutral">Frei</span>`}
+                              ${isInactive ? `<span class="badge badge-danger">Inaktiv</span>` : `<span class="badge badge-success">Aktiv</span>`}
+                            </td>
+                            <td>
+                              <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                                <button class="btn btn-sm" type="button" onclick="window.__editDriver('${esc(d.id)}')">Bearbeiten</button>
+                                <button class="btn btn-sm" type="button" onclick="window.__toggleDriverActive('${esc(d.id)}')">${isInactive ? 'Aktivieren' : 'Deaktivieren'}</button>
+                                <button class="btn btn-sm btn-danger" type="button" onclick="window.__deleteDriver('${esc(d.id)}')">Löschen</button>
+                              </div>
+                            </td>
+                          </tr>
+                        `;
+                      }).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderToursView() {
+        const hasKey = Boolean(String(state.companySettings.openaiApiKey || '').trim());
+        return `
+          <div class="split-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Tour zusammenstellen &amp; zuweisen</div>
+                  <div class="card-sub">Stopps manuell erfassen, per Beleg-Foto auslesen oder Route optimieren</div>
+                </div>
+              </div>
+
+              <div class="ocr-panel">
+                <div class="ocr-panel-head">
+                  <div>
+                    <strong style="font-size:13px;">KI-Beleg- &amp; Adress-Scanner</strong>
+                    <div class="card-sub">${hasKey ? 'OpenAI Key aktiv — Beleg oder Handschrift hochladen' : 'Hinweis: OpenAI API Key unter Einstellungen hinterlegen'}</div>
+                  </div>
+                  <button class="btn btn-sm" type="button" id="btnTriggerOcrFile">Beleg wählen</button>
+                </div>
+                <input type="file" id="chefOcrFileInput" accept="image/*" style="display:none;" />
+                <div class="ocr-dropzone" id="chefOcrDropzone">
+                  <div style="font-size:12.5px; font-weight:600; color:var(--text-secondary);">Foto oder Screenshot einer Adressliste hier ablegen oder klicken</div>
+                  <div class="card-sub" id="ocrStatusLabel">${esc(state.ocrStatusText)}</div>
+                  ${state.ocrPreviewUrl ? `<img src="${esc(state.ocrPreviewUrl)}" alt="Beleg Vorschau" class="ocr-preview-img" />` : ''}
+                </div>
+
+                <div class="ocr-progress-wrap" id="chefOcrProgressWrap">
+                  <div class="ocr-progress-top">
+                    <span id="chefOcrProgressText">Analysiere Beleg...</span>
+                    <span id="chefOcrProgressPct" class="mono">0%</span>
+                  </div>
+                  <div class="ocr-progress-track">
+                    <div class="ocr-progress-fill" id="chefOcrProgressFill"></div>
+                  </div>
+                </div>
+
+                ${state.ocrHits.length > 0 ? `
+                  <div class="ocr-hits-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                      <strong style="font-size:12px;">${state.ocrHits.length} erkannte Zieladressen</strong>
+                      <button class="btn btn-sm btn-primary" type="button" id="btnApplyOcrHits">In Tour übernehmen</button>
+                    </div>
+                    ${state.ocrHits.map(h => `
+                      <div style="font-size:12px; padding:4px 0; border-top:1px solid var(--border);">
+                        <strong>${esc(h.street)}</strong> • ${esc(h.city)} ${h.note ? `<span style="color:var(--text-muted);">(${esc(h.note)})</span>` : ''}
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : ''}
+              </div>
+
+              <form id="tourForm">
+                <div class="grid-2">
+                  <div class="form-group">
+                    <label class="form-label" for="tourDriverSelect">Fahrer zuweisen *</label>
+                    <select class="select" id="tourDriverSelect" required>
+                      <option value="">— Fahrer wählen —</option>
+                      ${state.drivers.map(d => `<option value="${esc(d.id)}">${esc(d.name)} (${esc(d.id)})</option>`).join('')}
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="tourTitleInput">Tourenbezeichnung *</label>
+                    <input class="input" id="tourTitleInput" required placeholder="z. B. Morgenroute Oberberg" />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="tourHomeAddressInput">Ziel- / Rückkehr-Adresse (für Routen-Optimierung)</label>
+                  <input class="input" id="tourHomeAddressInput" placeholder="z. B. Hauptstraße 1, 51766 Engelskirchen" />
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="tourNotesInput">Touren-Hinweise für Fahrer</label>
+                  <textarea class="textarea" id="tourNotesInput" placeholder="z. B. Kühlware zuerst ausfahren, Rückruf bei Schlüsselübergabe"></textarea>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+                  <label class="form-label" style="margin:0;">Stopps (${state.newTourStops.length})</label>
+                  <div style="display:flex; gap:6px;">
+                    <button class="btn btn-sm" type="button" id="btnOptimizeTourStops">+ Schnellste Route (OSRM)</button>
+                    <button class="btn btn-sm" type="button" id="btnAddTourStop">+ Stopp</button>
+                  </div>
+                </div>
+
+                <div id="tourStopsList">
+                  ${state.newTourStops.map((st, idx) => `
+                    <div class="stop-row">
+                      <div class="stop-seq">${idx + 1}</div>
+                      <input class="input" placeholder="Straße & Hausnummer" value="${esc(st.street)}" oninput="window.__updateStopField(${idx}, 'street', this.value)" />
+                      <input class="input" placeholder="PLZ & Ort" value="${esc(st.city)}" oninput="window.__updateStopField(${idx}, 'city', this.value)" />
+                      <input class="input" placeholder="Hinweis" value="${esc(st.note)}" oninput="window.__updateStopField(${idx}, 'note', this.value)" />
+                      <div class="btn-icon-group" style="display:flex; gap:4px;">
+                        <button class="btn btn-sm" type="button" onclick="window.__moveStop(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>↑</button>
+                        <button class="btn btn-sm" type="button" onclick="window.__moveStop(${idx}, 1)" ${idx === state.newTourStops.length - 1 ? 'disabled' : ''}>↓</button>
+                        <button class="btn btn-sm btn-danger" type="button" onclick="window.__removeStop(${idx})" ${state.newTourStops.length <= 1 ? 'disabled' : ''}>✕</button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+
+                <div class="route-opt-banner" id="tourRouteOptBanner" style="${state.lastTourSummary ? 'display:block;' : ''}">${esc(state.lastTourSummary)}</div>
+
+                <div style="margin-top:12px;">
+                  <button class="btn btn-primary" type="submit" style="width:100%;">Tour an Fahrer senden &amp; aktivieren</button>
+                </div>
+              </form>
+            </div>
+
+            <div>
+              <div class="preview-stage-card">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Aktive Touren in der Datenbank</div>
+                    <div class="card-sub">Live-Stand der zugewiesenen Touren</div>
+                  </div>
+                </div>
+
+                ${state.tours.length === 0 ? `<div class="empty-state">Noch keine Touren in Supabase vorhanden.</div>` : `
+                  <div style="display:flex; flex-direction:column; gap:10px;">
+                    ${state.tours.map(t => {
+                      const stops = Array.isArray(t.stops) ? t.stops : [];
+                      const done = stops.filter(s => s.status === 'erledigt' || s.status === 'completed').length;
+                      return `
+                        <div class="preview-meta-box" style="margin-bottom:0;">
+                          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+                            <div>
+                              <strong>${esc(t.title)}</strong>
+                              <div class="card-sub mono">${esc(t.id)} • Fahrer ${esc(t.driverId)}</div>
+                            </div>
+                            <span class="badge ${t.status === 'active' ? 'badge-success' : 'badge-neutral'}">${esc(t.status)}</span>
+                          </div>
+                          <div style="font-size:12px; color:var(--text-secondary); margin-bottom:8px;">
+                            Stopps erledigt: <strong class="mono">${done} / ${stops.length}</strong>
+                            ${t.homeAddress ? ` • Ziel: <strong>${esc(t.homeAddress)}</strong>` : ''}
+                          </div>
+                          ${stops.slice(0, 6).map((s, i) => `
+                            <div class="preview-stop-item">
+                              <div class="preview-stop-num">${i + 1}</div>
+                              <div style="flex:1; min-width:0;">
+                                <div style="font-size:12.5px; font-weight:600;">${esc(s.street || s.title || '')}</div>
+                                <div class="card-sub">${esc(s.city || s.address || '')} ${s.note ? '• ' + esc(s.note) : ''}</div>
+                              </div>
+                              <span class="badge ${(s.status === 'erledigt' || s.status === 'completed') ? 'badge-success' : 'badge-warning'}">
+                                ${(s.status === 'erledigt' || s.status === 'completed') ? 'Erledigt' : 'Offen'}
+                              </span>
+                            </div>
+                          `).join('')}
+                          ${stops.length > 6 ? `<div class="card-sub">+ ${stops.length - 6} weitere Stopps</div>` : ''}
+                          <div style="display:flex; gap:6px; margin-top:8px;">
+                            ${t.status === 'active' ? `<button class="btn btn-sm" type="button" onclick="window.__completeTour('${esc(t.id)}')">Als erledigt markieren</button>` : ''}
+                            <button class="btn btn-sm btn-danger" type="button" onclick="window.__deleteTour('${esc(t.id)}')">Tour löschen</button>
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                `}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderLiveView() {
+        const combinedIds = Array.from(new Set([
+          ...state.drivers.map(d => d.id),
+          ...state.driverLive.map(l => l.driver_id)
+        ])).filter(Boolean);
+
+        if (!state.selectedLiveDriverId && combinedIds.length > 0) {
+          state.selectedLiveDriverId = combinedIds[0];
+        }
+
+        const selId = state.selectedLiveDriverId;
+        const drvObj = state.drivers.find(d => d.id === selId) || { id: selId, name: selId ? ('Fahrer ' + selId) : 'Kein Fahrer' };
+        const liveObj = state.driverLive.find(l => l.driver_id === selId) || {};
+        const activeTour = state.tours.find(t => t.driverId === selId && t.status === 'active');
+
+        const doneStops = liveObj.current_stop_index ? Math.max(0, Number(liveObj.current_stop_index) - 1) : 0;
+        const totalStops = Number(liveObj.total_stops || (activeTour && Array.isArray(activeTour.stops) ? activeTour.stops.length : 0) || 0);
+        const pct = totalStops > 0 ? Math.min(100, Math.round((doneStops / totalStops) * 100)) : 0;
+
+        return `
+          <div class="live-driver-strip">
+            ${combinedIds.length === 0 ? `<div class="card-sub">Noch keine Fahrer oder Live-Telemetrie vorhanden.</div>` : combinedIds.map(id => {
+              const d = state.drivers.find(x => x.id === id);
+              const lv = state.driverLive.find(x => x.driver_id === id);
+              const isDone = lv && lv.tour_status === 'completed';
+              return `
+                <button class="live-driver-pill ${id === selId ? 'active' : ''}" type="button" onclick="window.__selectLiveDriver('${esc(id)}')">
+                  <span class="live-status-dot ${isDone ? 'done' : ''}"></span>
+                  <span>${esc(d ? d.name : id)}</span>
+                  <span class="mono" style="font-size:11px; opacity:0.75;">${esc(id)}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="live-layout">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Live-Radar &amp; Positionsübersicht</div>
+                  <div class="card-sub">Positionen aller Fahrer in Echtzeit</div>
+                </div>
+                <span class="badge badge-info mono">${combinedIds.length} Fahrer</span>
+              </div>
+
+              <div class="radar-map">
+                <div class="radar-hud-top">
+                  <span class="radar-hud-chip mono">Fokus: ${esc(selId || '—')}</span>
+                  <span class="radar-hud-chip mono">${esc(liveObj.gps_text || 'Kein GPS')}</span>
+                </div>
+
+                ${combinedIds.map((id, idx) => {
+                  const lv = state.driverLive.find(x => x.driver_id === id) || {};
+                  const d = state.drivers.find(x => x.id === id);
+                  const angle = (idx * 2.15) + 0.6;
+                  const leftPct = 22 + ((idx * 19 + Math.cos(angle) * 18 + 60) % 58);
+                  const topPct = 25 + ((idx * 23 + Math.sin(angle) * 18 + 60) % 52);
+                  const isDone = lv.tour_status === 'completed';
+                  return `
+                    <div class="driver-node ${id === selId ? 'selected' : ''} ${isDone ? 'done' : ''}" style="left:${leftPct}%; top:${topPct}%;" onclick="window.__selectLiveDriver('${esc(id)}')">
+                      <div class="driver-node-ring"></div>
+                      <div class="driver-node-tag">
+                        <strong>${esc(d ? d.name : id)}</strong>
+                        <span>${esc(lv.current_stop_title || (isDone ? 'Tour fertig' : 'Bereit'))}</span>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="telemetry-hero">
+                <div class="telemetry-top">
+                  <div>
+                    <div class="card-title">${esc(drvObj.name || 'Fahrer')}</div>
+                    <div class="card-sub mono">${esc(selId || '—')}</div>
+                  </div>
+                  <span class="badge ${liveObj.tour_status === 'completed' ? 'badge-success' : (liveObj.tour_status === 'driving' ? 'badge-info' : 'badge-neutral')}">
+                    ${esc(liveObj.tour_status || 'idle')}
+                  </span>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text-secondary);">
+                  <span>Aktueller Stopp: <strong class="mono">${esc(liveObj.current_stop_index || 0)} / ${totalStops}</strong></span>
+                  <span class="mono">${pct}%</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" style="width:${pct}%;"></div>
+                </div>
+              </div>
+
+              <div class="telemetry-tiles" style="margin-bottom:12px;">
+                <div class="telemetry-tile">
+                  <div class="telemetry-tile-label">Nächster / Aktueller Stopp</div>
+                  <div class="telemetry-tile-val">${esc(liveObj.current_stop_title || '—')}</div>
+                </div>
+                <div class="telemetry-tile">
+                  <div class="telemetry-tile-label">Zieladresse</div>
+                  <div class="telemetry-tile-val">${esc(liveObj.current_stop_address || '—')}</div>
+                </div>
+                <div class="telemetry-tile">
+                  <div class="telemetry-tile-label">GPS-Koordinaten</div>
+                  <div class="telemetry-tile-val mono">${esc(liveObj.gps_text || '—')}</div>
+                </div>
+                <div class="telemetry-tile">
+                  <div class="telemetry-tile-label">Letztes Signal</div>
+                  <div class="telemetry-tile-val mono">${liveObj.updated_at ? esc(new Date(liveObj.updated_at).toLocaleTimeString('de-DE')) : '—'}</div>
+                </div>
+              </div>
+
+              <div class="dispatch-box">
+                <div class="form-label" style="margin-bottom:6px;">Funk-Nachricht an Fahrer senden</div>
+                ${liveObj.driver_message ? `
+                  <div class="last-msg-banner">
+                    <strong>Letzte Nachricht:</strong> ${esc(liveObj.driver_message)}
+                  </div>
+                ` : ''}
+                <div style="display:flex; gap:8px;">
+                  <input class="input" id="dispatchMsgInput" placeholder="z. B. Bitte Stopp 3 zuerst anfahren..." />
+                  <button class="btn btn-primary" type="button" id="btnSendDispatchMsg" ${!selId ? 'disabled' : ''}>Senden</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderProofsView() {
+        return `
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Dokumentierte Leistungsnachweise</div>
+                <div class="card-sub">Medien, Unterschriften, GPS &amp; Integritäts-Hashes</div>
+              </div>
+              <span class="badge badge-info mono">${state.proofs.length} Einträge</span>
+            </div>
+
+            ${state.proofs.length === 0 ? `<div class="empty-state">Noch keine Leistungsnachweise vorhanden.</div>` : `
+              <div class="grid-3">
+                ${state.proofs.map(p => {
+                  const mediaArr = Array.isArray(p.media) ? p.media : [];
+                  return `
+                    <div class="card" style="padding:14px;">
+                      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:6px;">
+                        <div>
+                          <strong style="font-size:14px;">${esc(p.title || 'Stopp')}</strong>
+                          <div class="card-sub">${esc(p.address || '')}</div>
+                        </div>
+                        <span class="badge badge-success mono">${esc(p.driverId || '')}</span>
+                      </div>
+
+                      <div class="card-sub mono" style="margin-bottom:8px;">
+                        ${esc(p.timestampLabel || '')}<br/>
+                        GPS: ${esc(p.gps || '—')}<br/>
+                        Hash: ${esc(p.auditHash || '—')}
+                      </div>
+
+                      ${mediaArr.length > 0 ? `
+                        <div class="proof-media-grid">
+                          ${mediaArr.map((m, i) => m.type === 'video'
+                            ? `<video src="${esc(m.url)}" controls class="proof-thumb"></video>`
+                            : `<img src="${esc(m.url)}" alt="Nachweis ${i + 1}" class="proof-thumb" onclick="window.__openMediaModal('${esc(p.id)}', ${i})" />`
+                          ).join('')}
+                        </div>
+                      ` : ''}
+
+                      ${p.signature ? `
+                        <div style="margin-top:8px;">
+                          <div class="form-label">Kundenunterschrift</div>
+                          <img src="${esc(p.signature)}" alt="Unterschrift" class="sig-preview" />
+                        </div>
+                      ` : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        `;
+      }
+
+      function renderBillingView() {
+        const totalOpen = state.invoices.filter(i => i.status !== 'paid').reduce((s, i) => s + Number(i.amount || 0), 0);
+        const totalPaid = state.invoices.filter(i => i.status === 'paid').reduce((s, i) => s + Number(i.amount || 0), 0);
+
+        return `
+          <div class="drivers-toolbar-stats">
+            <div class="mini-stat">Offen: <strong class="mono">${totalOpen.toFixed(2).replace('.', ',')} €</strong></div>
+            <div class="mini-stat">Bezahlt: <strong class="mono">${totalPaid.toFixed(2).replace('.', ',')} €</strong></div>
+          </div>
+
+          <div class="split-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Neue Rechnung anlegen</div>
+                  <div class="card-sub">Wird direkt in Supabase gespeichert</div>
+                </div>
+              </div>
+
+              <form id="invoiceForm">
+                <div class="form-group">
+                  <label class="form-label" for="invCustomer">Kunde / Auftraggeber *</label>
+                  <input class="input" id="invCustomer" required placeholder="z. B. Logistik GmbH" />
+                </div>
+                <div class="grid-2">
+                  <div class="form-group">
+                    <label class="form-label" for="invAmount">Betrag (€) *</label>
+                    <input class="input mono" id="invAmount" type="number" step="0.01" required placeholder="249.00" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="invDueDate">Fällig am</label>
+                    <input class="input mono" id="invDueDate" type="date" />
+                  </div>
+                </div>
+                <button class="btn btn-primary" type="submit">Rechnung speichern</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Rechnungen</div>
+                  <div class="card-sub">Status ändern oder löschen</div>
+                </div>
+              </div>
+
+              ${state.invoices.length === 0 ? `<div class="empty-state">Noch keine Rechnungen vorhanden.</div>` : `
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Kunde</th>
+                        <th>Betrag</th>
+                        <th>Status</th>
+                        <th>Aktion</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${state.invoices.map(inv => `
+                        <tr>
+                          <td>
+                            <strong>${esc(inv.customer)}</strong>
+                            <div class="card-sub mono">${esc(inv.id)} ${inv.dueDate ? '• Fällig ' + esc(inv.dueDate) : ''}</div>
+                          </td>
+                          <td class="mono"><strong>${Number(inv.amount || 0).toFixed(2).replace('.', ',')} €</strong></td>
+                          <td>
+                            <span class="badge ${inv.status === 'paid' ? 'badge-success' : 'badge-warning'}">
+                              ${inv.status === 'paid' ? 'Bezahlt' : 'Offen'}
+                            </span>
+                          </td>
+                          <td>
+                            <div style="display:flex; gap:5px;">
+                              <button class="btn btn-sm" type="button" onclick="window.__toggleInvoicePaid('${esc(inv.id)}')">
+                                ${inv.status === 'paid' ? 'Auf Offen' : 'Bezahlt'}
+                              </button>
+                              <button class="btn btn-sm btn-danger" type="button" onclick="window.__deleteInvoice('${esc(inv.id)}')">✕</button>
+                            </div>
+                          </td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderSettingsView() {
+        const s = state.companySettings;
+        return `
+          <div class="card" style="max-width:740px;">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Unternehmens- &amp; Scanner-Einstellungen</div>
+                <div class="card-sub">Der OpenAI-Key wird für den Beleg-Scan in Command Center &amp; Fahrer-App genutzt</div>
+              </div>
+            </div>
+
+            <form id="settingsForm">
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="cfgCompanyName">Firmenname</label>
+                  <input class="input" id="cfgCompanyName" value="${esc(s.companyName || '')}" placeholder="z. B. Vindox Logistik" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="cfgContactEmail">Kontakt-E-Mail</label>
+                  <input class="input" id="cfgContactEmail" value="${esc(s.contactEmail || state.chefUser?.email || '')}" />
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="cfgPhone">Telefon</label>
+                  <input class="input" id="cfgPhone" value="${esc(s.phone || '')}" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="cfgTaxId">USt-IdNr. / Steuernummer</label>
+                  <input class="input mono" id="cfgTaxId" value="${esc(s.taxId || '')}" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="cfgAddress">Firmenanschrift</label>
+                <input class="input" id="cfgAddress" value="${esc(s.address || '')}" />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="cfgOpenAiKey">OpenAI API Key (für Beleg- &amp; Handschrift-OCR)</label>
+                <input class="input mono" type="password" id="cfgOpenAiKey" value="${esc(s.openaiApiKey || '')}" placeholder="sk-..." />
+              </div>
+
+              <button class="btn btn-primary" type="submit">Einstellungen speichern</button>
+            </form>
+          </div>
+        `;
+      }
+
+      function bindViewEvents() {
+        const drvForm = document.getElementById('driverForm');
+        if (drvForm) {
+          ['rulePhoto', 'ruleVideo', 'ruleSignature'].forEach(id => {
+            const cb = document.getElementById(id);
+            const chipId = id === 'rulePhoto' ? 'chipRulePhoto' : (id === 'ruleVideo' ? 'chipRuleVideo' : 'chipRuleSignature');
+            const chip = document.getElementById(chipId);
+            if (cb && chip) {
+              chip.classList.toggle('active', cb.checked);
+              cb.addEventListener('change', () => chip.classList.toggle('active', cb.checked));
+            }
+          });
+
+          const btnReset = document.getElementById('btnResetDriverForm');
+          if (btnReset) {
+            btnReset.addEventListener('click', () => {
+              drvForm.reset();
+              document.getElementById('drvId').readOnly = false;
+              ['chipRulePhoto', 'chipRuleVideo', 'chipRuleSignature'].forEach(c => {
+                const el = document.getElementById(c);
+                if (el) el.classList.remove('active');
+              });
+              const rp = document.getElementById('rulePhoto');
+              if (rp) {
+                rp.checked = true;
+                document.getElementById('chipRulePhoto')?.classList.add('active');
+              }
+            });
+          }
+
+          drvForm.addEventListener('submit', async (ev) => {
+            ev.preventDefault();
+            const idVal = document.getElementById('drvId').value.trim().toUpperCase();
+            const nameVal = document.getElementById('drvName').value.trim();
+            const pwVal = document.getElementById('drvPassword').value.trim();
+            const phoneVal = document.getElementById('drvPhone').value.trim();
+            const vehicleVal = document.getElementById('drvVehicle').value.trim();
+            const statusVal = document.getElementById('drvStatus').value;
+            const rulesObj = {
+              photo: Boolean(document.getElementById('rulePhoto').checked),
+              video: Boolean(document.getElementById('ruleVideo').checked),
+              signature: Boolean(document.getElementById('ruleSignature').checked),
+              gps: true
+            };
+
+            try {
+              await window.VindoxAPI.upsertDriver({
+                id: idVal,
+                name: nameVal,
+                password: pwVal,
+                phone: phoneVal,
+                vehicle: vehicleVal,
+                status: statusVal,
+                rules: rulesObj,
+                companyId: state.companyId,
+                ownerId: state.companyId
+              });
+              showToast(`Fahrer ${idVal} gespeichert.`, 'success');
+              await syncAllFromSupabase(true);
+            } catch (err) {
+              showToast(err.message || 'Fehler beim Speichern.', 'danger');
+            }
+          });
+        }
+
+        const tourForm = document.getElementById('tourForm');
+        if (tourForm) {
+          const btnAddStop = document.getElementById('btnAddTourStop');
+          if (btnAddStop) {
+            btnAddStop.addEventListener('click', () => {
+              state.newTourStops.push({ street: '', city: '', note: '' });
+              renderCurrentTab();
+            });
+          }
+
+          const btnOpt = document.getElementById('btnOptimizeTourStops');
+          if (btnOpt) {
+            btnOpt.addEventListener('click', optimizeTourStopsChef);
+          }
+
+          const ocrBtn = document.getElementById('btnTriggerOcrFile');
+          const ocrInput = document.getElementById('chefOcrFileInput');
+          const ocrDrop = document.getElementById('chefOcrDropzone');
+          if (ocrBtn && ocrInput) ocrBtn.addEventListener('click', () => ocrInput.click());
+          if (ocrDrop && ocrInput) {
+            ocrDrop.addEventListener('click', () => ocrInput.click());
+            ocrDrop.addEventListener('dragover', (e) => { e.preventDefault(); ocrDrop.classList.add('dragover'); });
+            ocrDrop.addEventListener('dragleave', () => ocrDrop.classList.remove('dragover'));
+            ocrDrop.addEventListener('drop', (e) => {
+              e.preventDefault();
+              ocrDrop.classList.remove('dragover');
+              if (e.dataTransfer.files && e.dataTransfer.files[0]) handleChefOcrFile(e.dataTransfer.files[0]);
+            });
+          }
+          if (ocrInput) {
+            ocrInput.addEventListener('change', (e) => {
+              if (e.target.files && e.target.files[0]) handleChefOcrFile(e.target.files[0]);
+              e.target.value = '';
+            });
+          }
+
+          const btnApplyOcr = document.getElementById('btnApplyOcrHits');
+          if (btnApplyOcr) {
+            btnApplyOcr.addEventListener('click', () => {
+              const cleaned = state.newTourStops.filter(s => s.street || s.city);
+              state.newTourStops = [...cleaned, ...state.ocrHits.map(h => ({ street: h.street, city: h.city, note: h.note || '' }))];
+              state.ocrHits = [];
+              renderCurrentTab();
+              showToast('Erkannte Adressen in Stopps übernommen.', 'success');
+            });
+          }
+
+          tourForm.addEventListener('submit', async (ev) => {
+            ev.preventDefault();
+            const driverId = document.getElementById('tourDriverSelect').value.trim();
+            const title = document.getElementById('tourTitleInput').value.trim();
+            const homeAddress = document.getElementById('tourHomeAddressInput').value.trim();
+            const notes = document.getElementById('tourNotesInput').value.trim();
+            const validStops = state.newTourStops
+              .filter(s => (s.street && s.street.trim()) || (s.city && s.city.trim()))
+              .map((s, i) => ({
+                id: 'STOP-' + Date.now() + '-' + i,
+                seq: i + 1,
+                street: (s.street || '').trim(),
+                city: (s.city || '').trim(),
+                note: (s.note || '').trim(),
+                status: 'offen'
+              }));
+
+            if (!driverId) return showToast('Bitte einen Fahrer auswählen.', 'warning');
+            if (validStops.length === 0) return showToast('Bitte mindestens einen Stopp eintragen.', 'warning');
+
+            const drv = state.drivers.find(d => d.id === driverId);
+            const tourId = 'T-' + driverId + '-' + Date.now();
+
+            try {
+              await window.VindoxAPI.upsertTour({
+                id: tourId,
+                driverId,
+                driverName: drv ? drv.name : driverId,
+                title,
+                notes,
+                homeAddress,
+                status: 'active',
+                stops: validStops,
+                companyId: state.companyId,
+                ownerId: state.companyId
+              });
+              state.newTourStops = [{ street: '', city: '', note: '' }];
+              state.lastTourSummary = '';
+              showToast(`Tour "${title}" an ${driverId} gesendet.`, 'success');
+              await syncAllFromSupabase(true);
+            } catch (err) {
+              showToast(err.message || 'Fehler beim Speichern der Tour.', 'danger');
+            }
+          });
+        }
+
+        const btnSendMsg = document.getElementById('btnSendDispatchMsg');
+        if (btnSendMsg) {
+          btnSendMsg.addEventListener('click', async () => {
+            const inp = document.getElementById('dispatchMsgInput');
+            const msg = inp ? inp.value.trim() : '';
+            if (!state.selectedLiveDriverId || !msg) return;
+            await window.VindoxAPI.upsertDriverLive({
+              driverId: state.selectedLiveDriverId,
+              driverMessage: msg,
+              companyId: state.companyId,
+              ownerId: state.companyId
+            });
+            inp.value = '';
+            showToast('Funk-Nachricht gesendet.', 'success');
+            await syncAllFromSupabase(true);
+          });
+        }
+
+        const invForm = document.getElementById('invoiceForm');
+        if (invForm) {
+          invForm.addEventListener('submit', async (ev) => {
+            ev.preventDefault();
+            const customer = document.getElementById('invCustomer').value.trim();
+            const amount = parseFloat(document.getElementById('invAmount').value);
+            const dueDate = document.getElementById('invDueDate').value;
+            if (!customer || Number.isNaN(amount)) return;
+            await window.VindoxAPI.upsertInvoice({
+              id: 'RE-' + Date.now(),
+              customer,
+              amount,
+              status: 'open',
+              dueDate,
+              companyId: state.companyId,
+              ownerId: state.companyId
+            });
+            showToast('Rechnung gespeichert.', 'success');
+            await syncAllFromSupabase(true);
+          });
+        }
+
+        const cfgForm = document.getElementById('settingsForm');
+        if (cfgForm) {
+          cfgForm.addEventListener('submit', async (ev) => {
+            ev.preventDefault();
+            const updated = {
+              id: state.companyId,
+              companyId: state.companyId,
+              companyName: document.getElementById('cfgCompanyName').value.trim(),
+              contactEmail: document.getElementById('cfgContactEmail').value.trim(),
+              phone: document.getElementById('cfgPhone').value.trim(),
+              taxId: document.getElementById('cfgTaxId').value.trim(),
+              address: document.getElementById('cfgAddress').value.trim(),
+              openaiApiKey: document.getElementById('cfgOpenAiKey').value.trim(),
+              planTier: state.companySettings.planTier || 'Starter'
+            };
+            state.companySettings = Object.assign({}, state.companySettings, updated);
+            persistLocalCompanySettings();
+            await window.VindoxAPI.upsertCompanySettings(updated);
+            showToast('Einstellungen gespeichert.', 'success');
+          });
+        }
+      }
+
+      async function handleChefOcrFile(file) {
+        const key = String(state.companySettings.openaiApiKey || localStorage.getItem(STORAGE_KEYS.chefSharedOpenAiKey) || '').trim();
+        if (!key) {
+          showToast('Bitte zuerst unter Einstellungen den OpenAI API Key hinterlegen.', 'warning');
           return;
         }
-        syncChefKeyEverywhere(apiKey);
-
-        if (!state.ocrFile && !state.ocrPreviewUrl) {
-          showToast('Bitte zuerst einen Beleg oder Screenshot einfügen', 'warning');
-          return;
-        }
-
-        const progressWrap = document.getElementById('ocrProgressWrap');
-        const progressBar = document.getElementById('ocrProgressBar');
-        const percentText = document.getElementById('ocrProgressPct');
-        const statusText = document.getElementById('ocrProgressStatus');
-        const btn = document.getElementById('btnRunOcrScan');
-
-        btn.disabled = true;
-        progressWrap.style.display = 'block';
-        statusText.innerText = 'Schärfe Beleg & bereite Scan vor...';
-        progressBar.style.width = '15%';
-        percentText.innerText = '15%';
-
-        let smoothTimer = null;
+        const progWrap = document.getElementById('chefOcrProgressWrap');
+        const progFill = document.getElementById('chefOcrProgressFill');
+        const progText = document.getElementById('chefOcrProgressText');
+        const progPct = document.getElementById('chefOcrProgressPct');
+        if (progWrap) progWrap.style.display = 'block';
+        if (progFill) progFill.style.width = '30%';
+        if (progPct) progPct.textContent = '30%';
+        if (progText) progText.textContent = 'Lese Beleg...';
 
         try {
-          const base64Image = state.ocrFile
-            ? await compressImageToDataUrl(state.ocrFile, 1800, 0.92)
-            : state.ocrPreviewUrl;
+          const dataUrl = await new Promise((resolve, reject) => {
+            const r = new FileReader();
+            r.onload = () => resolve(r.result);
+            r.onerror = reject;
+            r.readAsDataURL(file);
+          });
+          state.ocrPreviewUrl = dataUrl;
+          if (progFill) progFill.style.width = '65%';
+          if (progPct) progPct.textContent = '65%';
+          if (progText) progText.textContent = 'Extrahiere Zieladressen...';
 
-          let currentPct = 25;
-          statusText.innerText = 'Vindox erfasst Beleg & Handschrift...';
-          progressBar.style.width = currentPct + '%';
-          percentText.innerText = currentPct + '%';
-
-          smoothTimer = setInterval(() => {
-            if (currentPct < 84) {
-              currentPct += currentPct < 60 ? 3 : 1;
-              progressBar.style.width = currentPct + '%';
-              percentText.innerText = currentPct + '%';
-            }
-          }, 350);
-
-          const response = await fetch('https://api.openai.com/v1/chat/completions', {
+          const resp = await fetch('https://api.openai.com/v1/chat/completions', {
             method: 'POST',
             headers: {
-              'Authorization': `Bearer ${apiKey}`,
+              'Authorization': 'Bearer ' + key,
               'Content-Type': 'application/json'
             },
             body: JSON.stringify({
               model: 'gpt-4o',
               temperature: 0,
-              max_tokens: 2500,
+              max_tokens: 2000,
               messages: [
-                { role: 'system', content: TOUR_APP_VISION_SYSTEM_PROMPT },
+                {
+                  role: 'system',
+                  content: 'Extrahiere alle Lieferadressen als reines JSON-Array [{"street":"Straße Nr","city":"PLZ Ort","note":"Hinweis"}]. Kein Markdown.'
+                },
                 {
                   role: 'user',
                   content: [
-                    { type: 'text', text: 'Lies alle Lieferadressen buchstabengetreu (inklusive aller Doppelbuchstaben wie z.B. Josefsstr.) und gib sie mit 5-stelliger deutscher PLZ als reines JSON-Array zurück.' },
-                    { type: 'image_url', image_url: { url: base64Image, detail: 'high' } }
+                    { type: 'text', text: 'Alle Lieferadressen aus diesem Beleg extrahieren:' },
+                    { type: 'image_url', image_url: { url: dataUrl, detail: 'high' } }
                   ]
                 }
               ]
             })
           });
-
-          clearInterval(smoothTimer);
-
-          const data = await response.json();
-          if (data.error) throw new Error(data.error.message || 'Scan-Server Fehler');
-
-          progressBar.style.width = '92%';
-          percentText.innerText = '92%';
-          statusText.innerText = 'Übernehme Stopps...';
-
-          const rawText = data.choices?.[0]?.message?.content || '[]';
-          const cleanJson = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
-          const extractedStops = JSON.parse(cleanJson);
-
-          if (!Array.isArray(extractedStops) || extractedStops.length === 0) {
-            throw new Error('Es konnten keine echten Lieferadressen auf dem Beleg erkannt werden.');
-          }
-
-          state.ocrExtractedStops = extractedStops
-            .map((item) => ({
-              street: String(item.street || '').trim(),
-              city: String(item.city || '').trim(),
-              note: String(item.note || '').trim()
-            }))
-            .filter((s) => s.street || s.city);
-
-          if (state.ocrExtractedStops.length === 0) {
-            throw new Error('Es konnten keine echten Lieferadressen auf dem Beleg erkannt werden.');
-          }
-
-          progressBar.style.width = '100%';
-          percentText.innerText = '100%';
-          statusText.innerText = `✓ ${state.ocrExtractedStops.length} Stopps erkannt`;
-
-          renderOcrExtractedOutput();
-          applyOcrStopsToBuilder();
-          showToast(`${state.ocrExtractedStops.length} Stopps erkannt & übernommen`, 'success');
-
-          setTimeout(() => {
-            progressWrap.style.display = 'none';
-            progressBar.style.width = '0%';
-          }, 400);
+          const data = await resp.json();
+          if (data.error) throw new Error(data.error.message || 'OCR Fehler');
+          const raw = (data.choices?.[0]?.message?.content || '[]').replace(/```json/gi, '').replace(/```/g, '').trim();
+          const parsed = JSON.parse(raw);
+          state.ocrHits = Array.isArray(parsed) ? parsed : [];
+          state.ocrStatusText = `${state.ocrHits.length} Adressen erkannt.`;
+          if (progFill) progFill.style.width = '100%';
+          if (progPct) progPct.textContent = '100%';
+          showToast(`${state.ocrHits.length} Adressen erkannt.`, 'success');
+          renderCurrentTab();
         } catch (err) {
-          if (smoothTimer) clearInterval(smoothTimer);
-          console.error('Vision-Scan Fehler:', err);
-          showToast(err?.message || 'Beleg-Scan fehlgeschlagen', 'danger');
-          progressWrap.style.display = 'none';
-        } finally {
-          btn.disabled = false;
+          state.ocrStatusText = 'Fehler: ' + (err.message || err);
+          showToast('OCR fehlgeschlagen: ' + (err.message || err), 'danger');
+          renderCurrentTab();
         }
       }
 
-      function applyOcrStopsToBuilder() {
-        const stops = Array.isArray(state.ocrExtractedStops) ? state.ocrExtractedStops : [];
-        if (stops.length === 0) return;
-
-        const list = document.getElementById('tourStopsBuilderList');
-        const existingRows = Array.from(list.querySelectorAll('.stop-row'));
-        const hasOnlyEmptyRow = existingRows.length === 1 &&
-          !existingRows[0].querySelector('.stop-street').value.trim() &&
-          !existingRows[0].querySelector('.stop-city').value.trim() &&
-          !existingRows[0].querySelector('.stop-note').value.trim();
-
-        if (hasOnlyEmptyRow) list.innerHTML = '';
-        stops.forEach((s) => addStopBuilderRow(s));
-        renumberStopRows();
-        renderCurrentTourPreview();
-      }
-
-      async function fetchWithTimeout(url, options = {}, timeoutMs = 2500) {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), timeoutMs);
+      async function geocodeSimple(q) {
+        const clean = String(q || '').trim();
+        if (!clean) return null;
         try {
-          return await fetch(url, { ...options, signal: controller.signal });
-        } finally {
-          clearTimeout(timer);
-        }
-      }
-
-      async function geocodeGermanAddress(fullAddress) {
-        const cleanAddr = (fullAddress || '').trim();
-        if (!cleanAddr) return null;
-        const key = cleanAddr.toLowerCase();
-        if (state.geoCache[key]) return state.geoCache[key];
-
-        try {
-          const photonUrl = `https://photon.komoot.io/api/?q=${encodeURIComponent(cleanAddr)}&limit=1&lang=de`;
-          const res = await fetchWithTimeout(photonUrl, {}, 2200);
-          if (res.ok) {
-            const data = await res.json();
-            if (data.features && data.features.length > 0) {
-              const [lon, lat] = data.features[0].geometry.coordinates;
-              const result = { lat, lon };
-              state.geoCache[key] = result;
-              return result;
-            }
+          const url = `https://nominatim.openstreetmap.org/search?format=json&countrycodes=de&limit=1&q=${encodeURIComponent(clean)}`;
+          const r = await fetch(url, { headers: { 'Accept-Language': 'de' } });
+          const arr = await r.json();
+          if (Array.isArray(arr) && arr.length > 0) {
+            return { lat: parseFloat(arr[0].lat), lon: parseFloat(arr[0].lon) };
           }
         } catch (_e) {}
-
-        try {
-          const nomUrl = `https://nominatim.openstreetmap.org/search?format=json&countrycodes=de&limit=1&q=${encodeURIComponent(cleanAddr)}`;
-          const res = await fetchWithTimeout(nomUrl, { headers: { 'Accept-Language': 'de' } }, 2500);
-          if (res.ok) {
-            const data = await res.json();
-            if (Array.isArray(data) && data.length > 0) {
-              const result = { lat: parseFloat(data[0].lat), lon: parseFloat(data[0].lon) };
-              state.geoCache[key] = result;
-              return result;
-            }
-          }
-        } catch (_e) {}
-
         return null;
       }
 
-      function getStartPointForDriver(driverId) {
-        const live = state.driverLive.find((r) => r.driver_id === driverId);
-        const lat = Number(live && live.lat);
-        const lng = Number(live && live.lng);
-        if (Number.isFinite(lat) && Number.isFinite(lng) && (lat !== 0 || lng !== 0)) {
-          return { lat, lon: lng };
+      async function optimizeTourStopsChef() {
+        const homeAddr = document.getElementById('tourHomeAddressInput')?.value.trim();
+        const valid = state.newTourStops.filter(s => (s.street && s.street.trim()) || (s.city && s.city.trim()));
+        if (valid.length < 2) {
+          return showToast('Mindestens 2 Stopps für Routen-Optimierung nötig.', 'warning');
         }
-        return { lat: 51.0234, lon: 7.2541 };
-      }
-
-      async function optimizeFastestRouteInCommandCenter() {
-        const rows = Array.from(document.querySelectorAll('#tourStopsBuilderList .stop-row')).map((row) => ({
-          street: row.querySelector('.stop-street').value.trim(),
-          city: row.querySelector('.stop-city').value.trim(),
-          note: row.querySelector('.stop-note').value.trim()
-        })).filter((s) => s.street || s.city);
-
-        if (rows.length < 2) {
-          showToast('Bitte mindestens 2 Stopps eintragen, um die Route zu berechnen', 'warning');
-          return;
-        }
-
-        const homeAddress = (document.getElementById('tourEndAddressInput').value || '').trim();
-        if (!homeAddress) {
-          showToast('Bitte eine Ziel- / Firmenadresse für die Route angeben', 'warning');
-          return;
-        }
-
-        const btn = document.getElementById('btnOptimizeRouteChef');
-        const banner = document.getElementById('routeOptimizationBanner');
-        btn.disabled = true;
-        btn.textContent = 'Berechne Route...';
-
         try {
-          const driverId = document.getElementById('tourDriverSelect').value;
-          const startCoords = getStartPointForDriver(driverId);
-          const endCoords = await geocodeGermanAddress(homeAddress);
-          if (!endCoords) {
-            throw new Error(`Zieladresse "${homeAddress}" nicht gefunden.`);
+          const coordsList = [];
+          for (const st of valid) {
+            const c = await geocodeSimple([st.street, st.city].filter(Boolean).join(', '));
+            if (!c) throw new Error(`Adresse nicht gefunden: ${st.street} ${st.city}`);
+            coordsList.push(c);
           }
+          const startC = coordsList[0];
+          const endC = homeAddr ? (await geocodeSimple(homeAddr) || startC) : startC;
+          const pts = [startC, ...coordsList, endC];
+          const coordStr = pts.map(p => `${p.lon},${p.lat}`).join(';');
+          const osrmRes = await fetch(`https://router.project-osrm.org/trip/v1/driving/${coordStr}?source=first&destination=last&roundtrip=false&overview=false`);
+          const osrmJson = await osrmRes.json();
+          if (osrmJson.code !== 'Ok' || !osrmJson.waypoints) throw new Error('OSRM Route fehlgeschlagen');
 
-          const stopCoordsList = new Array(rows.length);
-          for (let i = 0; i < rows.length; i++) {
-            const query = [rows[i].street, rows[i].city].filter(Boolean).join(', ');
-            const coords = await geocodeGermanAddress(query) || (rows[i].city ? await geocodeGermanAddress(rows[i].city) : null);
-            if (!coords) {
-              throw new Error(`Adresse nicht gefunden: "${query}"`);
-            }
-            stopCoordsList[i] = coords;
+          const ordered = valid.map((st, idx) => ({
+            st,
+            wp: osrmJson.waypoints[idx + 1].waypoint_index
+          })).sort((a, b) => a.wp - b.wp).map(x => x.st);
+
+          const trailingEmpty = state.newTourStops.filter(s => !((s.street && s.street.trim()) || (s.city && s.city.trim())));
+          state.newTourStops = [...ordered, ...trailingEmpty];
+          const trip = osrmJson.trips?.[0];
+          if (trip) {
+            const mins = Math.round(trip.duration / 60);
+            const km = (trip.distance / 1000).toFixed(1).replace('.', ',');
+            state.lastTourSummary = `Route optimiert: ca. ${mins} Min. (${km} km)`;
           }
-
-          const allPoints = [startCoords, ...stopCoordsList, endCoords];
-          const coordString = allPoints.map((p) => `${p.lon},${p.lat}`).join(';');
-          const osrmUrl = `https://router.project-osrm.org/trip/v1/driving/${coordString}?source=first&destination=last&roundtrip=false&overview=false`;
-
-          const osrmResponse = await fetchWithTimeout(osrmUrl, {}, 8000);
-          if (!osrmResponse.ok) throw new Error('Routing-Server nicht erreichbar.');
-          const osrmData = await osrmResponse.json();
-          if (osrmData.code !== 'Ok' || !osrmData.waypoints || !osrmData.trips || osrmData.trips.length === 0) {
-            throw new Error('Keine Straßenroute berechenbar.');
-          }
-
-          const ranked = rows.map((stop, idx) => ({
-            stop,
-            orderPos: osrmData.waypoints[idx + 1].waypoint_index
-          })).sort((a, b) => a.orderPos - b.orderPos).map((x) => x.stop);
-
-          const list = document.getElementById('tourStopsBuilderList');
-          list.innerHTML = '';
-          ranked.forEach((s) => addStopBuilderRow(s));
-          renumberStopRows();
-          renderCurrentTourPreview();
-
-          const trip = osrmData.trips[0];
-          const totalMinutes = Math.round(trip.duration / 60);
-          const totalKm = (trip.distance / 1000).toFixed(1).replace('.', ',');
-
-          banner.style.display = 'block';
-          banner.innerHTML = `✓ Schnellste Route sortiert: <strong>ca. ${totalMinutes} Min.</strong> (${totalKm} km inkl. Ziel <em>${escapeHtml(homeAddress)}</em>)`;
-          showToast('Schnellste Route berechnet & Stopps sortiert', 'success');
+          showToast('Schnellste Route berechnet.', 'success');
+          renderCurrentTab();
         } catch (err) {
-          console.error(err);
-          showToast(err?.message || 'Routenberechnung fehlgeschlagen', 'danger');
-        } finally {
-          btn.disabled = false;
-          btn.textContent = 'Schnellste Route berechnen';
+          showToast(err.message || 'Routen-Optimierung fehlgeschlagen.', 'danger');
         }
       }
 
-      function setSyncPill(ok, text) {
-        const pill = document.getElementById('syncStatusPill');
-        const label = document.getElementById('syncStatusText');
-        pill.classList.toggle('offline', !ok);
-        label.textContent = text;
-      }
-
-      function setLoginError(msg) {
-        const box = document.getElementById('loginErrorBox');
-        if (!msg) {
-          box.textContent = '';
-          box.classList.remove('visible');
-          return;
-        }
-        box.textContent = msg;
-        box.classList.add('visible');
-      }
-
-      function applyAuthView(user) {
-        const gate = document.getElementById('loginGate');
-        const shell = document.getElementById('appShell');
-        const sessionInfo = document.getElementById('chefSessionInfo');
-
-        if (user) {
-          state.user = user;
-          state.companyId = user.id;
-          gate.classList.add('hidden');
-          shell.classList.add('authenticated');
-          sessionInfo.innerHTML = `Chef: <strong>${escapeHtml(user.email || user.id)}</strong><br><span class="mono" style="font-size:10.5px; color:var(--text-muted);">ID: ${escapeHtml(user.id)}</span>`;
-          loadOpenAiKey();
-          loadSavedHomeAddress();
+      window.__goTab = setActiveTab;
+      window.__togglePw = (btn) => {
+        const span = btn.parentElement?.querySelector('.pw-mask');
+        if (!span) return;
+        const actual = span.dataset.pw || '';
+        if (span.textContent === '••••••••') {
+          span.textContent = actual || '(kein Passwort)';
+          btn.textContent = 'Verbergen';
         } else {
-          state.user = null;
-          state.companyId = null;
-          gate.classList.remove('hidden');
-          shell.classList.remove('authenticated');
-          sessionInfo.textContent = 'Nicht eingeloggt';
+          span.textContent = '••••••••';
+          btn.textContent = 'Zeigen';
         }
-      }
-
-      async function handleChefLogin(e) {
-        e.preventDefault();
-        setLoginError('');
-
-        const sb = getSupabaseClient();
-        if (!sb || !sb.auth) {
-          setLoginError('Supabase-Client nicht initialisiert. Prüfe vindox-api.js.');
-          return;
+      };
+      window.__editDriver = (id) => {
+        const d = state.drivers.find(x => x.id === id);
+        if (!d) return;
+        document.getElementById('drvId').value = d.id;
+        document.getElementById('drvId').readOnly = true;
+        document.getElementById('drvName').value = d.name || '';
+        document.getElementById('drvPassword').value = d.password || '';
+        document.getElementById('drvPhone').value = d.phone || '';
+        document.getElementById('drvVehicle').value = d.vehicle || '';
+        document.getElementById('drvStatus').value = d.status || 'active';
+        const r = window.VindoxAPI.normalizeRules(d.rules);
+        document.getElementById('rulePhoto').checked = r.photo;
+        document.getElementById('ruleVideo').checked = r.video;
+        document.getElementById('ruleSignature').checked = r.signature;
+        document.getElementById('chipRulePhoto')?.classList.toggle('active', r.photo);
+        document.getElementById('chipRuleVideo')?.classList.toggle('active', r.video);
+        document.getElementById('chipRuleSignature')?.classList.toggle('active', r.signature);
+      };
+      window.__toggleDriverActive = async (id) => {
+        const d = state.drivers.find(x => x.id === id);
+        if (!d) return;
+        const nextStatus = d.status === 'inactive' ? 'active' : 'inactive';
+        await window.VindoxAPI.upsertDriver({ ...d, status: nextStatus, companyId: state.companyId, ownerId: state.companyId });
+        showToast(`Fahrer ${id} auf "${nextStatus}" gesetzt.`, 'success');
+        await syncAllFromSupabase(true);
+      };
+      window.__deleteDriver = async (id) => {
+        await window.VindoxAPI.deleteDriver(id);
+        showToast(`Fahrer ${id} gelöscht.`, 'success');
+        await syncAllFromSupabase(true);
+      };
+      window.__updateStopField = (idx, field, val) => {
+        if (state.newTourStops[idx]) state.newTourStops[idx][field] = val;
+      };
+      window.__moveStop = (idx, delta) => {
+        const target = idx + delta;
+        if (target < 0 || target >= state.newTourStops.length) return;
+        const tmp = state.newTourStops[idx];
+        state.newTourStops[idx] = state.newTourStops[target];
+        state.newTourStops[target] = tmp;
+        renderCurrentTab();
+      };
+      window.__removeStop = (idx) => {
+        if (state.newTourStops.length <= 1) return;
+        state.newTourStops.splice(idx, 1);
+        renderCurrentTab();
+      };
+      window.__completeTour = async (tourId) => {
+        const t = state.tours.find(x => x.id === tourId);
+        if (!t) return;
+        await window.VindoxAPI.upsertTour({ ...t, status: 'completed', companyId: state.companyId, ownerId: state.companyId });
+        showToast(`Tour ${tourId} abgeschlossen.`, 'success');
+        await syncAllFromSupabase(true);
+      };
+      window.__deleteTour = async (tourId) => {
+        await window.VindoxAPI.deleteTour(tourId);
+        showToast(`Tour ${tourId} gelöscht.`, 'success');
+        await syncAllFromSupabase(true);
+      };
+      window.__selectLiveDriver = (id) => {
+        state.selectedLiveDriverId = id;
+        renderCurrentTab();
+      };
+      window.__openMediaModal = (proofId, idx) => {
+        const p = state.proofs.find(x => x.id === proofId);
+        if (!p || !Array.isArray(p.media) || !p.media[idx]) return;
+        const m = p.media[idx];
+        const backdrop = document.getElementById('mediaModalBackdrop');
+        const title = document.getElementById('mediaModalTitle');
+        const sub = document.getElementById('mediaModalSub');
+        const body = document.getElementById('mediaModalBody');
+        if (title) title.textContent = `${p.title || 'Nachweis'} • ${p.driverId || ''}`;
+        if (sub) sub.textContent = `${p.timestampLabel || ''} • GPS: ${p.gps || '—'}`;
+        if (body) {
+          body.innerHTML = m.type === 'video'
+            ? `<video src="${esc(m.url)}" controls autoplay style="width:100%; max-height:65vh; border-radius:12px;"></video>`
+            : `<img src="${esc(m.url)}" alt="Vollansicht" style="width:100%; max-height:65vh; object-fit:contain; border-radius:12px;" />`;
         }
+        if (backdrop) backdrop.classList.add('open');
+      };
+      window.__toggleInvoicePaid = async (id) => {
+        const inv = state.invoices.find(x => x.id === id);
+        if (!inv) return;
+        const nextStatus = inv.status === 'paid' ? 'open' : 'paid';
+        await window.VindoxAPI.upsertInvoice({ ...inv, status: nextStatus, companyId: state.companyId, ownerId: state.companyId });
+        await syncAllFromSupabase(true);
+      };
+      window.__deleteInvoice = async (id) => {
+        await window.VindoxAPI.deleteInvoice(id);
+        await syncAllFromSupabase(true);
+      };
 
-        const email = document.getElementById('loginEmailInput').value.trim();
-        const password = document.getElementById('loginPasswordInput').value;
-        const submitBtn = document.getElementById('btnChefLoginSubmit');
+      document.addEventListener('DOMContentLoaded', () => {
+        loadLocalCompanySettings();
+        updateSyncPill();
 
-        submitBtn.disabled = true;
-        submitBtn.textContent = 'Logge ein...';
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
+        });
 
-        try {
-          const { data, error } = await sb.auth.signInWithPassword({ email, password });
-          if (error) {
-            setLoginError(error.message || 'Login fehlgeschlagen. Bitte E-Mail und Passwort prüfen.');
-            return;
-          }
-          if (data && data.user) {
-            applyAuthView(data.user);
-            await loadAllData(true);
-            setupRealtime();
-            showToast('Erfolgreich eingeloggt', 'success');
-          }
-        } catch (err) {
-          console.error(err);
-          setLoginError('Verbindungsfehler beim Login.');
-        } finally {
-          submitBtn.disabled = false;
-          submitBtn.textContent = 'Einloggen';
-        }
-      }
-
-      async function handleChefLogout() {
-        const sb = getSupabaseClient();
-        if (sb && sb.auth) {
-          await sb.auth.signOut();
-        }
-        if (typeof state.realtimeUnsubscribe === 'function') {
-          state.realtimeUnsubscribe();
-          state.realtimeUnsubscribe = null;
-        }
-        applyAuthView(null);
-      }
-
-      function setupRealtime() {
-        if (typeof state.realtimeUnsubscribe === 'function') {
-          state.realtimeUnsubscribe();
-          state.realtimeUnsubscribe = null;
-        }
-        if (window.VindoxAPI && typeof window.VindoxAPI.subscribeAll === 'function') {
-          state.realtimeUnsubscribe = window.VindoxAPI.subscribeAll(() => {
-            if (state.user) loadAllData(true);
+        const menuBtn = document.getElementById('mobileMenuBtn');
+        if (menuBtn) {
+          menuBtn.addEventListener('click', () => {
+            document.getElementById('sidebar')?.classList.toggle('open');
           });
         }
-      }
 
-      function getRulesArray(driver) {
-        if (!driver) return [];
-        if (window.VindoxAPI && typeof window.VindoxAPI.rulesToArray === 'function') {
-          return window.VindoxAPI.rulesToArray(driver.rules);
-        }
-        if (Array.isArray(driver.rules)) return driver.rules;
-        if (driver.rules && typeof driver.rules === 'object') {
-          return Object.keys(driver.rules).filter((k) => Boolean(driver.rules[k]));
-        }
-        return [];
-      }
-
-      function getDriverPasswordValue(driver) {
-        if (!driver) return '';
-        return String(driver.password || driver.passwort || driver.password_hash || '').trim();
-      }
-
-      function switchTab(tabName) {
-        state.activeTab = tabName;
-        document.querySelectorAll('.nav-btn').forEach((btn) => {
-          btn.classList.toggle('active', btn.dataset.tab === tabName);
-        });
-        document.querySelectorAll('.tab-panel').forEach((panel) => {
-          panel.classList.toggle('active', panel.id === `tab-${tabName}`);
-        });
-
-        const titles = {
-          overview: ['Übersicht', 'Zentrale Steuerung für Fahrer, Touren & Nachweise'],
-          drivers: ['Fahrer & Pflichtnachweise', 'Fahrer-ID, Passwort & Regeln pro Fahrer festlegen'],
-          tours: ['Touren', 'Beleg auslesen, schnellste Route berechnen & an Fahrer senden'],
-          live: ['Live-Karte & Funk', 'GPS-Telemetrie, aktueller Stopp & Direktnachrichten'],
-          proofs: ['Nachweis-Archiv', 'Dokumentierte Stopps mit Medien, GPS & Hash'],
-          invoices: ['Rechnungen', 'Belege erfassen, Status pflegen & abrechnen'],
-          company: ['Firmendaten', 'Unternehmensprofil & Stammdaten']
-        };
-        const [t, s] = titles[tabName] || titles.overview;
-        document.getElementById('pageTitle').textContent = t;
-        document.getElementById('pageSub').textContent = s;
-
-        document.getElementById('sidebar').classList.remove('open');
-      }
-
-      async function loadAllData(silent = false) {
-        if (!state.user) return;
-        if (!window.VindoxAPI) {
-          setSyncPill(false, 'VindoxAPI nicht geladen');
-          return;
+        const btnSync = document.getElementById('btnForceSync');
+        if (btnSync) {
+          btnSync.addEventListener('click', () => syncAllFromSupabase(false));
         }
 
-        const sharedKey = getEffectiveChefOpenAiKey();
-        if (sharedKey) {
-          syncChefKeyEverywhere(sharedKey);
-        }
-
-        try {
-          const cid = state.companyId;
-          const [drivers, tours, liveRows, proofs, invoices, company] = await Promise.all([
-            window.VindoxAPI.fetchDrivers(cid),
-            window.VindoxAPI.fetchTours(cid),
-            window.VindoxAPI.fetchDriverLive(cid),
-            window.VindoxAPI.fetchProofs(cid),
-            window.VindoxAPI.fetchInvoices(cid),
-            window.VindoxAPI.fetchCompanySettings(cid)
-          ]);
-
-          state.drivers = Array.isArray(drivers) ? drivers : [];
-          state.tours = Array.isArray(tours) ? tours : [];
-          state.driverLive = Array.isArray(liveRows) ? liveRows : [];
-          state.proofs = Array.isArray(proofs) ? proofs : [];
-          state.invoices = Array.isArray(invoices) ? invoices : [];
-          if (company && typeof company === 'object') {
-            state.company = { ...state.company, ...company };
-          }
-
-          if (!state.selectedDriverId && state.drivers.length > 0) {
-            state.selectedDriverId = state.drivers[0].id;
-          }
-
-          setSyncPill(true, 'Supabase Live-Sync aktiv');
-          renderAll();
-          if (!silent) showToast('Daten mit Supabase synchronisiert', 'success');
-        } catch (err) {
-          console.error('Fehler beim Laden:', err);
-          setSyncPill(false, 'Sync-Fehler');
-          if (!silent) showToast('Fehler beim Laden der Daten', 'danger');
-        }
-      }
-
-      function renderAll() {
-        renderCountsAndKpis();
-        renderDriverSelectors();
-        renderOverviewSection();
-        renderDriversTable();
-        renderCurrentTourPreview();
-        renderLiveSection();
-        renderProofsSection();
-        renderInvoicesSection();
-        renderCompanyForm();
-      }
-
-      function renderCountsAndKpis() {
-        document.getElementById('countDrivers').textContent = String(state.drivers.length);
-        document.getElementById('countTours').textContent = String(state.tours.length);
-        document.getElementById('countProofs').textContent = String(state.proofs.length);
-        document.getElementById('countInvoices').textContent = String(state.invoices.length);
-
-        const activeDriversCount = state.drivers.filter((d) => d.status !== 'offline').length;
-        const activeTours = state.tours.filter((t) => t.status === 'active');
-        const totalStops = state.tours.reduce((acc, t) => acc + (Array.isArray(t.stops) ? t.stops.length : 0), 0);
-        const openInvoices = state.invoices.filter((inv) => inv.status !== 'paid');
-        const openSum = openInvoices.reduce((acc, inv) => acc + Number(inv.amount || 0), 0);
-
-        document.getElementById('kpiDrivers').textContent = String(activeDriversCount);
-        document.getElementById('kpiDriversFoot').textContent = `${state.drivers.length} Fahrer registriert`;
-        document.getElementById('kpiActiveTours').textContent = String(activeTours.length);
-        document.getElementById('kpiStopsFoot').textContent = `${totalStops} Stopps gesamt`;
-        document.getElementById('kpiProofs').textContent = String(state.proofs.length);
-        document.getElementById('kpiOpenInvoices').textContent = formatEur(openSum);
-        document.getElementById('kpiInvoiceCountFoot').textContent = `${openInvoices.length} offen`;
-      }
-
-      function renderDriverSelectors() {
-        const selects = [
-          document.getElementById('overviewDriverSelect'),
-          document.getElementById('tourDriverSelect'),
-          document.getElementById('messageDriverSelect')
-        ];
-
-        const optionsHtml = state.drivers.length > 0
-          ? state.drivers.map((d) => `<option value="${escapeHtml(d.id)}">${escapeHtml(d.id)} – ${escapeHtml(d.name || 'Fahrer')}</option>`).join('')
-          : `<option value="">Kein Fahrer angelegt</option>`;
-
-        selects.forEach((sel) => {
-          if (!sel) return;
-          const prev = sel.value || state.selectedDriverId;
-          sel.innerHTML = optionsHtml;
-          if (prev && Array.from(sel.options).some((o) => o.value === prev)) {
-            sel.value = prev;
-          }
-        });
-      }
-
-      function renderOverviewSection() {
-        const driverId = document.getElementById('overviewDriverSelect').value || state.selectedDriverId;
-        const driver = state.drivers.find((d) => d.id === driverId) || state.drivers[0];
-        const activeRules = driver ? getRulesArray(driver) : [];
-
-        const chipsContainer = document.getElementById('overviewRuleChips');
-        chipsContainer.innerHTML = RULE_DEFS.map((r) => {
-          const checked = activeRules.includes(r.key);
-          return `
-            <label class="rule-chip ${checked ? 'active' : ''}">
-              <input type="checkbox" data-rule-key="${r.key}" ${checked ? 'checked' : ''} ${!driver ? 'disabled' : ''} />
-              <span>${escapeHtml(r.label)}</span>
-            </label>
-          `;
-        }).join('');
-
-        chipsContainer.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
-          cb.addEventListener('change', async () => {
-            if (!driver) return;
-            const nextRules = Array.from(chipsContainer.querySelectorAll('input[type="checkbox"]:checked'))
-              .map((el) => el.dataset.ruleKey);
-            await saveDriverRules(driver.id, nextRules);
+        const closeModalBtn = document.getElementById('closeMediaModalBtn');
+        const modalBackdrop = document.getElementById('mediaModalBackdrop');
+        if (closeModalBtn && modalBackdrop) {
+          closeModalBtn.addEventListener('click', () => modalBackdrop.classList.remove('open'));
+          modalBackdrop.addEventListener('click', (e) => {
+            if (e.target === modalBackdrop) modalBackdrop.classList.remove('open');
           });
-        });
-
-        const liveBox = document.getElementById('overviewLiveSummary');
-        if (state.driverLive.length === 0) {
-          liveBox.innerHTML = `<div class="empty-state">Noch keine Live-Telemetrie vorhanden.</div>`;
-          return;
         }
 
-        liveBox.innerHTML = state.driverLive.map((row) => {
-          const idx = Number(row.current_stop_index || 0);
-          const total = Number(row.total_stops || 0);
-          const stopLabel = total > 0 ? `Stopp ${idx}/${total}` : 'Kein aktiver Stopp';
-          return `
-            <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--bg-surface-2); margin-bottom:8px;">
-              <div>
-                <div style="font-weight:700;">${escapeHtml(row.driver_id)} • <span class="badge badge-info mono">${escapeHtml(stopLabel)}</span></div>
-                <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">${escapeHtml(row.current_stop_title || 'Wartet')}</div>
-                <div style="font-size:11px; color:var(--text-muted);" class="mono">${escapeHtml(row.gps_text || `${row.lat ?? '-'}, ${row.lng ?? '-'}`)}</div>
-              </div>
-              <span class="badge badge-success">${escapeHtml(row.tour_status || 'aktiv')}</span>
-            </div>
-          `;
-        }).join('');
-      }
-
-      async function saveDriverRules(driverId, nextRulesArray) {
-        if (!window.VindoxAPI) return;
-        const drv = state.drivers.find((d) => d.id === driverId);
-        if (!drv) return;
-
-        const rulesObj = {
-          photo: nextRulesArray.includes('photo'),
-          video: nextRulesArray.includes('video'),
-          signature: nextRulesArray.includes('signature'),
-          gps: true
-        };
-
-        try {
-          await window.VindoxAPI.upsertDriver({
-            ...drv,
-            id: drv.id,
-            name: drv.name,
-            phone: drv.phone || '',
-            vehicle: drv.vehicle || '',
-            password: getDriverPasswordValue(drv),
-            status: drv.status || 'active',
-            rules: rulesObj,
-            companyId: drv.companyId || state.companyId,
-            ownerId: drv.ownerId || state.companyId
-          });
-          drv.rules = rulesObj;
-          renderOverviewSection();
-          renderDriversTable();
-          showToast(`Pflichtnachweise für ${driverId} gespeichert`, 'success');
-        } catch (err) {
-          console.error('Fehler beim Speichern der Fahrer-Regeln:', err);
-          showToast('Fehler beim Speichern der Pflichtnachweise', 'danger');
-        }
-      }
-
-      function renderDriversTable() {
-        const tbody = document.getElementById('driversTableBody');
-        const statsBox = document.getElementById('driversQuickStats');
-
-        const totalDrivers = state.drivers.length;
-        const activeDrivers = state.drivers.filter((d) => d.status === 'active' || !d.status).length;
-        const withPassword = state.drivers.filter((d) => Boolean(getDriverPasswordValue(d))).length;
-
-        if (statsBox) {
-          statsBox.innerHTML = `
-            <div class="mini-stat">Gesamt: <strong>${totalDrivers}</strong> Fahrer</div>
-            <div class="mini-stat">Einsatzbereit: <strong>${activeDrivers}</strong></div>
-            <div class="mini-stat">App-Zugang aktiv: <strong>${withPassword} / ${totalDrivers}</strong></div>
-          `;
-        }
-
-        if (state.drivers.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:28px;">Keine Fahrer vorhanden. Lege über „+ Fahrer anlegen“ einen Fahrer an.</td></tr>`;
-          return;
-        }
-
-        tbody.innerHTML = state.drivers.map((drv) => {
-          const activeRules = getRulesArray(drv);
-          const ruleHtml = RULE_DEFS.map((r) => {
-            const isChecked = activeRules.includes(r.key);
-            return `
-              <label class="rule-chip ${isChecked ? 'active' : ''}" style="padding:5px 9px; font-size:11.5px;">
-                <input type="checkbox" class="drv-rule-cb" data-driver-id="${escapeHtml(drv.id)}" data-rule-key="${r.key}" ${isChecked ? 'checked' : ''} />
-                <span>${escapeHtml(r.label)}</span>
-              </label>
-            `;
-          }).join('');
-
-          const statusBadge = drv.status === 'offline'
-            ? `<span class="badge badge-neutral">Offline</span>`
-            : drv.status === 'break'
-              ? `<span class="badge badge-warning">Pause</span>`
-              : `<span class="badge badge-success">Aktiv</span>`;
-
-          const pwVal = getDriverPasswordValue(drv);
-          const pwText = pwVal ? escapeHtml(pwVal) : '—';
-
-          return `
-            <tr>
-              <td class="mono" style="font-weight:700; color:var(--text-primary);">${escapeHtml(drv.id)}</td>
-              <td style="font-weight:600; color:var(--text-primary);">${escapeHtml(drv.name || '-')}</td>
-              <td style="color:var(--text-secondary);">${escapeHtml(drv.vehicle || '-')}</td>
-              <td>${statusBadge}</td>
-              <td>
-                <div class="password-cell">
-                  <span class="mono badge badge-neutral" style="font-size:12px;">${pwText}</span>
-                </div>
-              </td>
-              <td><div class="rule-toggle-group">${ruleHtml}</div></td>
-              <td style="text-align:right; white-space:nowrap;">
-                <div style="display:inline-flex; gap:6px;">
-                  <button class="btn btn-sm btn-edit-driver" data-driver-id="${escapeHtml(drv.id)}">Bearbeiten</button>
-                  <button class="btn btn-danger btn-sm btn-delete-driver" data-driver-id="${escapeHtml(drv.id)}">Löschen</button>
-                </div>
-              </td>
-            </tr>
-          `;
-        }).join('');
-
-        tbody.querySelectorAll('.drv-rule-cb').forEach((cb) => {
-          cb.addEventListener('change', async () => {
-            const dId = cb.dataset.driverId;
-            const rowCbs = Array.from(tbody.querySelectorAll(`.drv-rule-cb[data-driver-id="${dId}"]:checked`));
-            const nextRules = rowCbs.map((el) => el.dataset.ruleKey);
-            await saveDriverRules(dId, nextRules);
-          });
-        });
-
-        tbody.querySelectorAll('.btn-edit-driver').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const drv = state.drivers.find((d) => d.id === btn.dataset.driverId);
-            if (drv) openDriverModal(drv);
-          });
-        });
-
-        tbody.querySelectorAll('.btn-delete-driver').forEach((btn) => {
-          btn.addEventListener('click', async () => {
-            const dId = btn.dataset.driverId;
-            if (!confirm(`Fahrer ${dId} wirklich löschen?`)) return;
+        const loginForm = document.getElementById('chefLoginForm');
+        if (loginForm) {
+          loginForm.addEventListener('submit', async (ev) => {
+            ev.preventDefault();
+            showChefLoginError('');
+            const email = document.getElementById('chefEmailInput').value.trim();
+            const password = document.getElementById('chefPasswordInput').value;
+            const submitBtn = document.getElementById('btnChefLoginSubmit');
+            if (!sb) {
+              showChefLoginError('Supabase Client nicht verfügbar.');
+              return;
+            }
+            if (submitBtn) {
+              submitBtn.disabled = true;
+              submitBtn.textContent = 'Wird angemeldet...';
+            }
             try {
-              await window.VindoxAPI.deleteDriver(dId);
-              state.drivers = state.drivers.filter((d) => d.id !== dId);
-              renderAll();
-              showToast(`Fahrer ${dId} gelöscht`, 'success');
-            } catch (err) {
-              console.error(err);
-              showToast('Fahrer konnte nicht gelöscht werden', 'danger');
-            }
-          });
-        });
-      }
-
-      function addStopBuilderRow(stop = {}) {
-        const container = document.getElementById('tourStopsBuilderList');
-        const index = container.children.length + 1;
-        const row = document.createElement('div');
-        row.className = 'stop-row';
-        row.innerHTML = `
-          <div class="stop-seq">${index}</div>
-          <input type="text" class="input stop-street" placeholder="Straße & Hausnummer" value="${escapeHtml(stop.street || stop.title || '')}" />
-          <input type="text" class="input stop-city" placeholder="PLZ & Ort" value="${escapeHtml(stop.city || stop.address || '')}" />
-          <input type="text" class="input stop-note" placeholder="Notiz" value="${escapeHtml(stop.note || '')}" />
-          <button type="button" class="btn btn-danger btn-sm btn-remove-stop" title="Stopp entfernen">✕</button>
-        `;
-
-        row.querySelectorAll('input').forEach((inp) => {
-          inp.addEventListener('input', renderCurrentTourPreview);
-        });
-
-        row.querySelector('.btn-remove-stop').addEventListener('click', () => {
-          row.remove();
-          renumberStopRows();
-          renderCurrentTourPreview();
-        });
-
-        container.appendChild(row);
-        renderCurrentTourPreview();
-      }
-
-      function renumberStopRows() {
-        document.querySelectorAll('#tourStopsBuilderList .stop-row').forEach((row, idx) => {
-          row.querySelector('.stop-seq').textContent = String(idx + 1);
-        });
-      }
-
-      function reverseBuilderStops() {
-        const list = document.getElementById('tourStopsBuilderList');
-        const rows = Array.from(list.querySelectorAll('.stop-row'));
-        if (rows.length < 2) return;
-        const values = rows.reverse().map((row) => ({
-          street: row.querySelector('.stop-street').value,
-          city: row.querySelector('.stop-city').value,
-          note: row.querySelector('.stop-note').value
-        }));
-        list.innerHTML = '';
-        values.forEach((v) => addStopBuilderRow(v));
-        renumberStopRows();
-        renderCurrentTourPreview();
-      }
-
-      function collectCurrentTourDraft() {
-        const tourId = (document.getElementById('tourIdInput').value || '').trim() || 'T-NEU';
-        const driverId = document.getElementById('tourDriverSelect').value || '';
-        const title = (document.getElementById('tourTitleInput').value || '').trim();
-        const status = document.getElementById('tourStatusSelect').value || 'active';
-        const endAddress = (document.getElementById('tourEndAddressInput').value || '').trim();
-        const notes = (document.getElementById('tourNotesInput').value || '').trim();
-
-        const stops = [];
-        document.querySelectorAll('#tourStopsBuilderList .stop-row').forEach((row) => {
-          const street = row.querySelector('.stop-street').value.trim();
-          const city = row.querySelector('.stop-city').value.trim();
-          const note = row.querySelector('.stop-note').value.trim();
-          if (street || city || note) {
-            stops.push({
-              street,
-              city,
-              title: street || city || 'Stopp',
-              address: city || street || '',
-              note
-            });
-          }
-        });
-
-        const drv = state.drivers.find((d) => d.id === driverId);
-        return {
-          id: tourId,
-          driverId,
-          driverName: drv ? drv.name : '',
-          driverRules: drv ? getRulesArray(drv) : [],
-          title,
-          status,
-          endAddress,
-          notes,
-          stops
-        };
-      }
-
-      function renderCurrentTourPreview() {
-        const previewBody = document.getElementById('currentTourPreviewBody');
-        const badge = document.getElementById('previewStopCountBadge');
-        if (!previewBody) return;
-
-        const draft = collectCurrentTourDraft();
-        if (badge) {
-          badge.textContent = `${draft.stops.length} ${draft.stops.length === 1 ? 'Stopp' : 'Stopps'}`;
-        }
-
-        const driverLabel = draft.driverId
-          ? `<span class="mono" style="font-weight:700; color:var(--accent);">${escapeHtml(draft.driverId)}</span>${draft.driverName ? ` · <strong>${escapeHtml(draft.driverName)}</strong>` : ''}`
-          : `<span style="color:var(--warning); font-weight:600;">Kein Fahrer gewählt</span>`;
-
-        const rulesBadges = draft.driverRules.length > 0
-          ? draft.driverRules.map((rk) => `<span class="badge badge-neutral mono" style="font-size:10.5px;">${escapeHtml(rk.toUpperCase())}</span>`).join(' ')
-          : '';
-
-        const stopsHtml = draft.stops.length > 0
-          ? draft.stops.map((s, idx) => `
-              <div class="preview-stop-item">
-                <div class="preview-stop-num">${idx + 1}</div>
-                <div style="min-width:0; flex:1;">
-                  <div style="font-weight:700; font-size:13px; color:var(--text-primary);">${escapeHtml(s.street || s.city || 'Stopp')}</div>
-                  ${s.city && s.street ? `<div style="font-size:12px; color:var(--text-secondary);">${escapeHtml(s.city)}</div>` : ''}
-                  ${s.note ? `<div style="font-size:11.5px; color:var(--accent); margin-top:2px;">${escapeHtml(s.note)}</div>` : ''}
-                </div>
-              </div>
-            `).join('')
-          : `<div class="empty-state">Noch keine Stopps eingetragen.</div>`;
-
-        previewBody.innerHTML = `
-          <div class="preview-meta-box">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-              <span class="mono" style="font-size:12px; font-weight:700; color:var(--text-muted);">${escapeHtml(draft.id)}</span>
-              <span class="badge ${draft.status === 'completed' ? 'badge-success' : 'badge-info'}">${draft.status === 'completed' ? 'Abgeschlossen' : 'Aktiv'}</span>
-            </div>
-            <div style="font-size:15.5px; font-weight:800; font-family:var(--font-display); color:var(--text-primary); margin-bottom:6px;">
-              ${escapeHtml(draft.title || 'Unbenannte Tour')}
-            </div>
-            <div style="font-size:12.5px; color:var(--text-secondary);">
-              Fahrer: ${driverLabel}
-            </div>
-            ${draft.endAddress ? `<div style="font-size:12px; color:var(--text-secondary); margin-top:4px;">Zieladresse: <strong>${escapeHtml(draft.endAddress)}</strong></div>` : ''}
-            ${rulesBadges ? `<div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:8px;">${rulesBadges}</div>` : ''}
-            ${draft.notes ? `<div style="margin-top:8px; padding-top:8px; border-top:1px solid var(--border); font-size:12px; color:var(--text-secondary);">${escapeHtml(draft.notes)}</div>` : ''}
-          </div>
-          <div>${stopsHtml}</div>
-        `;
-      }
-
-      function resetTourForm() {
-        state.editingTourId = null;
-        document.getElementById('tourBuilderTitle').textContent = 'Tour erfassen, optimieren & zuweisen';
-        document.getElementById('tourIdInput').value = 'T-' + Math.floor(1000 + Math.random() * 9000);
-        document.getElementById('tourTitleInput').value = '';
-        document.getElementById('tourStatusSelect').value = 'active';
-        document.getElementById('tourNotesInput').value = '';
-        const banner = document.getElementById('routeOptimizationBanner');
-        if (banner) {
-          banner.style.display = 'none';
-          banner.innerHTML = '';
-        }
-        document.getElementById('tourStopsBuilderList').innerHTML = '';
-        addStopBuilderRow();
-        renderCurrentTourPreview();
-      }
-
-      async function saveTourFromForm() {
-        if (!window.VindoxAPI) return;
-        const tourId = (document.getElementById('tourIdInput').value || '').trim();
-        const driverId = document.getElementById('tourDriverSelect').value;
-        const title = (document.getElementById('tourTitleInput').value || '').trim() || `Tour ${tourId}`;
-        const status = document.getElementById('tourStatusSelect').value || 'active';
-        const endAddress = (document.getElementById('tourEndAddressInput').value || '').trim();
-        const notes = (document.getElementById('tourNotesInput').value || '').trim();
-
-        if (!tourId) {
-          showToast('Bitte eine Tour-ID angeben', 'warning');
-          return;
-        }
-        if (!driverId) {
-          showToast('Bitte zuerst einen Fahrer auswählen', 'warning');
-          return;
-        }
-
-        const stops = [];
-        document.querySelectorAll('#tourStopsBuilderList .stop-row').forEach((row, idx) => {
-          const street = row.querySelector('.stop-street').value.trim();
-          const city = row.querySelector('.stop-city').value.trim();
-          const note = row.querySelector('.stop-note').value.trim();
-          if (street || city) {
-            stops.push({
-              id: Date.now() + idx,
-              seq: stops.length + 1,
-              street,
-              city,
-              title: street || city,
-              address: city,
-              note,
-              status: 'offen'
-            });
-          }
-        });
-
-        if (stops.length === 0) {
-          showToast('Bitte mindestens einen Stopp eintragen', 'warning');
-          return;
-        }
-
-        saveHomeAddress();
-        const sharedKey = getEffectiveChefOpenAiKey();
-        if (sharedKey) {
-          syncChefKeyEverywhere(sharedKey);
-        }
-
-        const drv = state.drivers.find((d) => d.id === driverId);
-
-        try {
-          await window.VindoxAPI.upsertTour({
-            id: tourId,
-            driverId,
-            driverName: drv ? drv.name : `Fahrer ${driverId}`,
-            title,
-            status,
-            homeAddress: endAddress,
-            endAddress,
-            notes,
-            stops,
-            companyId: state.companyId,
-            ownerId: state.companyId
-          });
-          showToast(`Tour ${tourId} an ${driverId} gesendet`, 'success');
-          resetTourForm();
-          await loadAllData(true);
-        } catch (err) {
-          console.error(err);
-          showToast('Tour konnte nicht gesendet werden', 'danger');
-        }
-      }
-
-      function renderLiveSection() {
-        const stage = document.getElementById('liveMapStage');
-        const strip = document.getElementById('liveDriverStrip');
-        const msgSelect = document.getElementById('messageDriverSelect');
-        const badge = document.getElementById('liveOnlineBadge');
-        const boundsLabel = document.getElementById('radarBoundsLabel');
-        const hintLabel = document.getElementById('radarSelectedHint');
-        const detailCard = document.getElementById('selectedDriverLiveCard');
-        const lastMsgBox = document.getElementById('lastDriverMessageBox');
-
-        if (!stage || !msgSelect || !detailCard) return;
-
-        const rows = Array.isArray(state.driverLive) ? state.driverLive : [];
-        if (badge) badge.textContent = `${rows.length} Fahrer`;
-
-        const activeId = msgSelect.value || state.selectedDriverId || (rows[0] && rows[0].driver_id) || '';
-        if (activeId) {
-          state.selectedDriverId = activeId;
-          if (msgSelect.value !== activeId) msgSelect.value = activeId;
-        }
-
-        if (strip) {
-          if (rows.length === 0) {
-            strip.innerHTML = `<span style="font-size:12px; color:var(--text-muted);">Keine aktiven Live-Fahrer</span>`;
-          } else {
-            strip.innerHTML = rows.map((row) => {
-              const cur = Number(row.current_stop_index || 0);
-              const tot = Number(row.total_stops || 0);
-              const isDone = tot > 0 && cur >= tot;
-              const isSel = row.driver_id === activeId;
-              const drv = state.drivers.find((d) => d.id === row.driver_id);
-              const namePart = drv && drv.name ? ` · ${escapeHtml(drv.name.split(' ')[0])}` : '';
-              return `
-                <button type="button" class="live-driver-pill ${isSel ? 'active' : ''}" data-driver-id="${escapeHtml(row.driver_id)}">
-                  <span class="live-status-dot ${isDone ? 'done' : ''}"></span>
-                  <span class="mono">${escapeHtml(row.driver_id)}</span>${namePart}
-                  <span class="mono" style="opacity:0.75;">(${cur}/${tot})</span>
-                </button>
-              `;
-            }).join('');
-
-            strip.querySelectorAll('.live-driver-pill').forEach((btn) => {
-              btn.addEventListener('click', () => {
-                msgSelect.value = btn.dataset.driverId;
-                state.selectedDriverId = btn.dataset.driverId;
-                renderLiveSection();
-              });
-            });
-          }
-        }
-
-        const validCoords = rows
-          .map((r) => ({ id: r.driver_id, lat: Number(r.lat), lng: Number(r.lng) }))
-          .filter((c) => Number.isFinite(c.lat) && Number.isFinite(c.lng) && (c.lat !== 0 || c.lng !== 0));
-
-        let minLat = 50.95, maxLat = 51.02, minLng = 7.42, maxLng = 7.52;
-        if (validCoords.length >= 2) {
-          minLat = Math.min(...validCoords.map((c) => c.lat));
-          maxLat = Math.max(...validCoords.map((c) => c.lat));
-          minLng = Math.min(...validCoords.map((c) => c.lng));
-          maxLng = Math.max(...validCoords.map((c) => c.lng));
-          const latPad = Math.max((maxLat - minLat) * 0.25, 0.015);
-          const lngPad = Math.max((maxLng - minLng) * 0.25, 0.02);
-          minLat -= latPad; maxLat += latPad; minLng -= lngPad; maxLng += lngPad;
-        }
-
-        stage.querySelectorAll('.driver-node, .radar-empty').forEach((el) => el.remove());
-
-        if (rows.length === 0) {
-          const empty = document.createElement('div');
-          empty.className = 'radar-empty';
-          empty.style.cssText = 'position:absolute; inset:0; display:grid; place-items:center; color:var(--text-muted); padding:20px; text-align:center;';
-          empty.textContent = 'Noch keine Live-GPS-Daten empfangen.';
-          stage.appendChild(empty);
-          if (boundsLabel) boundsLabel.textContent = 'Keine Telemetrie';
-        } else {
-          if (boundsLabel) {
-            boundsLabel.textContent = validCoords.length > 0
-              ? `Lat ${minLat.toFixed(2)}–${maxLat.toFixed(2)} · Lng ${minLng.toFixed(2)}–${maxLng.toFixed(2)}`
-              : 'Fallback-Raster (ohne GPS)';
-          }
-
-          rows.forEach((row, idx) => {
-            const lat = Number(row.lat);
-            const lng = Number(row.lng);
-            const hasGps = Number.isFinite(lat) && Number.isFinite(lng) && (lat !== 0 || lng !== 0);
-
-            let leftPct, topPct;
-            if (hasGps && validCoords.length >= 2) {
-              leftPct = 16 + ((lng - minLng) / Math.max(maxLng - minLng, 0.0001)) * 68;
-              topPct = 82 - ((lat - minLat) / Math.max(maxLat - minLat, 0.0001)) * 62;
-            } else {
-              leftPct = 22 + ((idx * 27) % 56);
-              topPct = 28 + ((idx * 22) % 48);
-            }
-
-            const cur = Number(row.current_stop_index || 0);
-            const tot = Number(row.total_stops || 0);
-            const isDone = tot > 0 && cur >= tot;
-            const isSelected = row.driver_id === activeId;
-
-            const node = document.createElement('div');
-            node.className = `driver-node ${isDone ? 'done' : ''} ${isSelected ? 'selected' : ''}`;
-            node.style.left = `${leftPct}%`;
-            node.style.top = `${topPct}%`;
-            node.innerHTML = `
-              <div class="driver-node-ring"></div>
-              <div class="driver-node-tag">
-                <strong>${escapeHtml(row.driver_id)}</strong>
-                <span class="mono">Stopp ${cur}/${tot}</span>
-              </div>
-            `;
-            node.addEventListener('click', () => {
-              msgSelect.value = row.driver_id;
-              state.selectedDriverId = row.driver_id;
-              renderLiveSection();
-            });
-            stage.appendChild(node);
-          });
-        }
-
-        const liveRow = rows.find((r) => r.driver_id === activeId);
-        if (hintLabel) {
-          hintLabel.textContent = liveRow ? `Aktiv: ${liveRow.driver_id}` : 'Kein Fahrer gewählt';
-        }
-
-        if (!liveRow) {
-          detailCard.innerHTML = `<div class="empty-state" style="padding:14px; margin-bottom:12px;">Keine Live-Daten für ${escapeHtml(activeId || 'ausgewählten Fahrer')}.</div>`;
-          if (lastMsgBox) lastMsgBox.innerHTML = `<strong>Letzte Funk-Nachricht:</strong> Keine`;
-          return;
-        }
-
-        const curStop = Number(liveRow.current_stop_index || 0);
-        const totStops = Number(liveRow.total_stops || 0);
-        const pct = totStops > 0 ? Math.min(100, Math.round((curStop / totStops) * 100)) : 0;
-        const drv = state.drivers.find((d) => d.id === liveRow.driver_id);
-        const gpsDisplay = liveRow.gps_text || (
-          Number.isFinite(Number(liveRow.lat)) && Number.isFinite(Number(liveRow.lng))
-            ? `${Number(liveRow.lat).toFixed(6)}, ${Number(liveRow.lng).toFixed(6)}`
-            : '—'
-        );
-
-        detailCard.innerHTML = `
-          <div class="telemetry-hero">
-            <div class="telemetry-top">
-              <div>
-                <div style="font-weight:700; font-size:14px;">
-                  ${escapeHtml(liveRow.driver_id)}${drv && drv.name ? ` · ${escapeHtml(drv.name)}` : ''}
-                </div>
-                <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">
-                  ${escapeHtml(liveRow.current_stop_title || 'Kein aktiver Stopp')}
-                </div>
-              </div>
-              <span class="badge ${totStops > 0 && curStop >= totStops ? 'badge-success' : 'badge-info'} mono">
-                ${curStop}/${totStops} (${pct}%)
-              </span>
-            </div>
-
-            <div class="progress-track">
-              <div class="progress-fill" style="width:${pct}%;"></div>
-            </div>
-
-            <div class="telemetry-tiles" style="margin-top:12px;">
-              <div class="telemetry-tile">
-                <div class="telemetry-tile-label">Adresse</div>
-                <div class="telemetry-tile-val">${escapeHtml(liveRow.current_stop_address || '—')}</div>
-              </div>
-              <div class="telemetry-tile">
-                <div class="telemetry-tile-label">GPS-Koordinaten</div>
-                <div class="telemetry-tile-val mono">${escapeHtml(gpsDisplay)}</div>
-              </div>
-              <div class="telemetry-tile">
-                <div class="telemetry-tile-label">Tour-Status</div>
-                <div class="telemetry-tile-val">${escapeHtml(liveRow.tour_status || 'Aktiv')}</div>
-              </div>
-              <div class="telemetry-tile">
-                <div class="telemetry-tile-label">Fahrzeug</div>
-                <div class="telemetry-tile-val">${escapeHtml((drv && drv.vehicle) || '—')}</div>
-              </div>
-            </div>
-          </div>
-        `;
-
-        if (lastMsgBox) {
-          lastMsgBox.innerHTML = `<strong>Letzte Funk-Nachricht:</strong> ${escapeHtml(liveRow.driver_message || 'Keine')}`;
-        }
-      }
-
-      function openMediaPreview(title, htmlContent) {
-        document.getElementById('mediaPreviewTitle').textContent = title;
-        document.getElementById('mediaPreviewBody').innerHTML = htmlContent;
-        document.getElementById('mediaPreviewModal').classList.add('open');
-      }
-
-      function renderProofsSection() {
-        const container = document.getElementById('proofsListContainer');
-        if (state.proofs.length === 0) {
-          container.innerHTML = `<div class="empty-state">Noch keine Nachweise eingegangen.</div>`;
-          return;
-        }
-
-        container.innerHTML = `<div class="grid-3">` + state.proofs.map((p) => {
-          const mediaList = Array.isArray(p.media) ? p.media : [];
-          const thumbsHtml = mediaList.map((m, i) => {
-            if (m.type === 'video') {
-              return `<video class="proof-thumb" src="${escapeHtml(m.url)}" controls></video>`;
-            }
-            return `<img class="proof-thumb" src="${escapeHtml(m.url)}" alt="Nachweis ${i + 1}" data-full-img="${escapeHtml(m.url)}" />`;
-          }).join('');
-
-          const sigHtml = p.signature
-            ? `<img class="sig-preview" src="${escapeHtml(p.signature)}" alt="Unterschrift" />`
-            : `<div style="font-size:11.5px; color:var(--text-muted); margin-top:8px;">Keine Unterschrift</div>`;
-
-          return `
-            <div style="border:1px solid var(--border); border-radius:var(--radius-md); padding:14px; background:var(--bg-surface-2);">
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                <span class="badge badge-info mono">${escapeHtml(p.driverId || '-')}</span>
-                <span style="font-size:11px; color:var(--text-muted);" class="mono">${escapeHtml(p.timestampLabel || '')}</span>
-              </div>
-              <div style="font-weight:700; font-size:14px; margin-top:8px;">${escapeHtml(p.title || 'Stopp')}</div>
-              <div style="font-size:12px; color:var(--text-secondary);">${escapeHtml(p.address || '')}</div>
-              <div style="font-size:11px; color:var(--text-muted); margin-top:6px;" class="mono">GPS: ${escapeHtml(p.gps || '-')}</div>
-              <div style="font-size:11px; color:var(--text-muted);" class="mono">Hash: ${escapeHtml(p.auditHash || '-')}</div>
-              ${thumbsHtml ? `<div class="proof-media-grid">${thumbsHtml}</div>` : ''}
-              ${sigHtml}
-            </div>
-          `;
-        }).join('') + `</div>`;
-
-        container.querySelectorAll('img[data-full-img]').forEach((img) => {
-          img.addEventListener('click', () => {
-            openMediaPreview('Foto-Nachweis', `<img src="${img.dataset.fullImg}" style="width:100%; border-radius:10px;" />`);
-          });
-        });
-      }
-
-      function renderInvoicesSection() {
-        const tbody = document.getElementById('invoicesTableBody');
-        if (state.invoices.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:20px;">Keine Rechnungen vorhanden.</td></tr>`;
-          return;
-        }
-
-        tbody.innerHTML = state.invoices.map((inv) => {
-          const badge = inv.status === 'paid'
-            ? `<span class="badge badge-success">Bezahlt</span>`
-            : inv.status === 'overdue'
-              ? `<span class="badge badge-danger">Überfällig</span>`
-              : `<span class="badge badge-warning">Offen</span>`;
-
-          const nextStatus = inv.status === 'paid' ? 'open' : 'paid';
-
-          return `
-            <tr>
-              <td class="mono" style="font-weight:700;">${escapeHtml(inv.id)}</td>
-              <td>${escapeHtml(inv.customer || '-')}</td>
-              <td class="mono">${formatEur(inv.amount)}</td>
-              <td>${badge}</td>
-              <td style="display:flex; gap:6px;">
-                <button class="btn btn-sm btn-toggle-inv" data-inv-id="${escapeHtml(inv.id)}" data-next-status="${nextStatus}">${inv.status === 'paid' ? 'Auf Offen' : 'Bezahlt'}</button>
-                <button class="btn btn-sm btn-danger btn-del-inv" data-inv-id="${escapeHtml(inv.id)}">✕</button>
-              </td>
-            </tr>
-          `;
-        }).join('');
-
-        tbody.querySelectorAll('.btn-toggle-inv').forEach((btn) => {
-          btn.addEventListener('click', async () => {
-            const inv = state.invoices.find((i) => i.id === btn.dataset.invId);
-            if (!inv) return;
-            try {
-              await window.VindoxAPI.upsertInvoice({ ...inv, status: btn.dataset.nextStatus, companyId: state.companyId, ownerId: state.companyId });
-              showToast('Rechnungsstatus aktualisiert', 'success');
-              await loadAllData(true);
-            } catch (err) {
-              console.error(err);
-              showToast('Fehler beim Aktualisieren', 'danger');
-            }
-          });
-        });
-
-        tbody.querySelectorAll('.btn-del-inv').forEach((btn) => {
-          btn.addEventListener('click', async () => {
-            try {
-              await window.VindoxAPI.deleteInvoice(btn.dataset.invId);
-              showToast('Rechnung gelöscht', 'success');
-              await loadAllData(true);
-            } catch (err) {
-              console.error(err);
-              showToast('Fehler beim Löschen', 'danger');
-            }
-          });
-        });
-      }
-
-      function renderCompanyForm() {
-        const addrParts = String(state.company.address || '').split(',');
-        const streetPart = addrParts[0] ? addrParts[0].trim() : '';
-        const cityPart = addrParts.slice(1).join(',').trim();
-
-        document.getElementById('companyNameInput').value = state.company.company_name || '';
-        document.getElementById('companyOwnerInput').value = state.company.owner || '';
-        document.getElementById('companyStreetInput').value = streetPart;
-        document.getElementById('companyCityInput').value = cityPart;
-        document.getElementById('companyPhoneInput').value = state.company.phone || '';
-        document.getElementById('companyEmailInput').value = state.company.contact_email || '';
-        document.getElementById('companyTaxInput').value = state.company.tax_id || '';
-      }
-
-      function bindEvents() {
-        document.getElementById('chefLoginForm').addEventListener('submit', handleChefLogin);
-        document.getElementById('btnChefLogout').addEventListener('click', handleChefLogout);
-
-        document.querySelectorAll('.nav-btn').forEach((btn) => {
-          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-        });
-
-        document.getElementById('topbarLogoHome').addEventListener('click', (e) => {
-          e.preventDefault();
-          switchTab('overview');
-        });
-
-        document.getElementById('mobileMenuBtn').addEventListener('click', () => {
-          document.getElementById('sidebar').classList.toggle('open');
-        });
-
-        document.getElementById('btnManualRefresh').addEventListener('click', () => loadAllData(false));
-        document.getElementById('btnQuickNewTour').addEventListener('click', () => {
-          resetTourForm();
-          switchTab('tours');
-        });
-
-        document.getElementById('overviewDriverSelect').addEventListener('change', (e) => {
-          state.selectedDriverId = e.target.value;
-          renderOverviewSection();
-        });
-
-        document.getElementById('messageDriverSelect').addEventListener('change', (e) => {
-          state.selectedDriverId = e.target.value;
-          renderLiveSection();
-        });
-
-        document.getElementById('btnSendDriverMessage').addEventListener('click', async () => {
-          const dId = document.getElementById('messageDriverSelect').value;
-          const msg = document.getElementById('driverMessageInput').value.trim();
-          if (!dId) {
-            showToast('Bitte zuerst einen Fahrer auswählen', 'warning');
-            return;
-          }
-          if (!msg) {
-            showToast('Bitte eine Nachricht eingeben', 'warning');
-            return;
-          }
-          try {
-            await window.VindoxAPI.upsertDriverLive({
-              driverId: dId,
-              driverMessage: msg,
-              companyId: state.companyId,
-              ownerId: state.companyId
-            });
-            document.getElementById('driverMessageInput').value = '';
-            showToast(`Nachricht an ${dId} gesendet`, 'success');
-            await loadAllData(true);
-          } catch (err) {
-            console.error(err);
-            showToast('Nachricht konnte nicht gesendet werden', 'danger');
-          }
-        });
-
-        const newRuleBox = document.getElementById('newDriverRuleChips');
-        newRuleBox.innerHTML = RULE_DEFS.map((r) => `
-          <label class="rule-chip">
-            <input type="checkbox" value="${r.key}" />
-            <span>${escapeHtml(r.label)}</span>
-          </label>
-        `).join('');
-
-        window.openDriverModal = (existingDriver = null) => {
-          if (existingDriver) {
-            state.editingDriverId = existingDriver.id;
-            document.getElementById('driverModalTitle').textContent = `Fahrer bearbeiten (${existingDriver.id})`;
-            document.getElementById('newDriverIdInput').value = existingDriver.id || '';
-            document.getElementById('newDriverIdInput').readOnly = true;
-            document.getElementById('newDriverNameInput').value = existingDriver.name || '';
-            document.getElementById('newDriverPasswordInput').value = getDriverPasswordValue(existingDriver);
-            document.getElementById('newDriverVehicleInput').value = existingDriver.vehicle || '';
-            document.getElementById('newDriverStatusInput').value = existingDriver.status || 'active';
-
-            const activeRules = getRulesArray(existingDriver);
-            newRuleBox.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
-              const isChecked = activeRules.includes(cb.value);
-              cb.checked = isChecked;
-              cb.parentElement.classList.toggle('active', isChecked);
-            });
-          } else {
-            state.editingDriverId = null;
-            document.getElementById('driverModalTitle').textContent = 'Neuen Fahrer anlegen';
-            document.getElementById('newDriverIdInput').value = '';
-            document.getElementById('newDriverIdInput').readOnly = false;
-            document.getElementById('newDriverNameInput').value = '';
-            document.getElementById('newDriverPasswordInput').value = '';
-            document.getElementById('newDriverVehicleInput').value = '';
-            document.getElementById('newDriverStatusInput').value = 'active';
-            newRuleBox.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
-              cb.checked = false;
-              cb.parentElement.classList.remove('active');
-            });
-          }
-          document.getElementById('addDriverModal').classList.add('open');
-        };
-
-        newRuleBox.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
-          cb.addEventListener('change', () => cb.parentElement.classList.toggle('active', cb.checked));
-        });
-
-        document.getElementById('btnOpenAddDriver').addEventListener('click', () => window.openDriverModal(null));
-        document.getElementById('btnCloseDriverModal').addEventListener('click', () => document.getElementById('addDriverModal').classList.remove('open'));
-        document.getElementById('btnCancelDriverModal').addEventListener('click', () => document.getElementById('addDriverModal').classList.remove('open'));
-
-        document.getElementById('btnConfirmAddDriver').addEventListener('click', async () => {
-          const id = document.getElementById('newDriverIdInput').value.trim().toUpperCase();
-          const name = document.getElementById('newDriverNameInput').value.trim();
-          const passwordVal = document.getElementById('newDriverPasswordInput').value.trim();
-          const vehicle = document.getElementById('newDriverVehicleInput').value.trim();
-          const status = document.getElementById('newDriverStatusInput').value;
-          const selectedRules = Array.from(newRuleBox.querySelectorAll('input[type="checkbox"]:checked')).map((c) => c.value);
-
-          if (!id || !name) {
-            showToast('Bitte Fahrer-ID und Name ausfüllen', 'warning');
-            return;
-          }
-
-          if (!state.editingDriverId && !passwordVal) {
-            showToast('Bitte ein Login-Passwort für den Fahrer festlegen', 'warning');
-            return;
-          }
-
-          const sharedKey = getEffectiveChefOpenAiKey();
-          if (sharedKey) {
-            syncChefKeyEverywhere(sharedKey);
-          }
-
-          try {
-            await window.VindoxAPI.upsertDriver({
-              id,
-              name,
-              password: passwordVal,
-              vehicle,
-              status,
-              companyId: state.companyId,
-              ownerId: state.companyId,
-              rules: {
-                photo: selectedRules.includes('photo'),
-                video: selectedRules.includes('video'),
-                signature: selectedRules.includes('signature'),
-                gps: true
+              const { data, error } = await sb.auth.signInWithPassword({ email, password });
+              if (error || !data || !data.user) {
+                throw new Error(error ? error.message : 'Login fehlgeschlagen.');
               }
-            });
-            document.getElementById('addDriverModal').classList.remove('open');
-            showToast(`Fahrer ${id} gespeichert`, 'success');
-            await loadAllData(true);
-          } catch (err) {
-            console.error(err);
-            showToast(err?.message || 'Fahrer konnte nicht gespeichert werden', 'danger');
-          }
-        });
-
-        const dropzone = document.getElementById('ocrDropzone');
-        const fileInput = document.getElementById('ocrFileInput');
-
-        dropzone.addEventListener('click', () => fileInput.click());
-        fileInput.addEventListener('change', (e) => {
-          if (e.target.files && e.target.files[0]) handleOcrFile(e.target.files[0]);
-        });
-
-        dropzone.addEventListener('dragover', (e) => {
-          e.preventDefault();
-          dropzone.classList.add('dragover');
-        });
-        dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
-        dropzone.addEventListener('drop', (e) => {
-          e.preventDefault();
-          dropzone.classList.remove('dragover');
-          if (e.dataTransfer?.files?.[0]) handleOcrFile(e.dataTransfer.files[0]);
-        });
-
-        document.addEventListener('paste', (e) => {
-          if (state.activeTab !== 'tours') return;
-          const items = e.clipboardData?.items || [];
-          for (const item of items) {
-            if (item.type && item.type.startsWith('image/')) {
-              const blob = item.getAsFile();
-              if (blob) {
-                handleOcrFile(blob);
-                break;
-              }
-            }
-          }
-        });
-
-        document.getElementById('btnToggleOpenAiKeyBox').addEventListener('click', () => {
-          const box = document.getElementById('openAiKeyBox');
-          box.style.display = box.style.display === 'none' ? 'block' : 'none';
-        });
-
-        document.getElementById('openAiApiKeyInput').addEventListener('input', saveOpenAiKey);
-        document.getElementById('tourEndAddressInput').addEventListener('input', saveHomeAddress);
-
-        document.getElementById('btnRunOcrScan').addEventListener('click', runTourAppVisionScan);
-        document.getElementById('btnApplyOcrToStops').addEventListener('click', applyOcrStopsToBuilder);
-        document.getElementById('btnClearOcr').addEventListener('click', () => {
-          state.ocrFile = null;
-          state.ocrPreviewUrl = '';
-          state.ocrExtractedStops = [];
-          fileInput.value = '';
-          const img = document.getElementById('ocrImagePreview');
-          if (img) {
-            img.removeAttribute('src');
-            img.style.display = 'none';
-          }
-          renderOcrExtractedOutput();
-        });
-
-        ['tourIdInput', 'tourDriverSelect', 'tourTitleInput', 'tourStatusSelect', 'tourEndAddressInput', 'tourNotesInput'].forEach((elId) => {
-          const el = document.getElementById(elId);
-          if (el) {
-            el.addEventListener('input', renderCurrentTourPreview);
-            el.addEventListener('change', renderCurrentTourPreview);
-          }
-        });
-
-        document.getElementById('btnReverseStops').addEventListener('click', reverseBuilderStops);
-        document.getElementById('btnAddStopRow').addEventListener('click', () => addStopBuilderRow());
-        document.getElementById('btnResetTourForm').addEventListener('click', resetTourForm);
-        document.getElementById('btnOptimizeRouteChef').addEventListener('click', optimizeFastestRouteInCommandCenter);
-        document.getElementById('btnSaveTour').addEventListener('click', saveTourFromForm);
-
-        document.getElementById('btnCreateInvoice').addEventListener('click', async () => {
-          const invoiceNumber = document.getElementById('invoiceNumberInput').value.trim();
-          const customer = document.getElementById('invoiceCustomerInput').value.trim();
-          const amount = Number(document.getElementById('invoiceAmountInput').value || 0);
-          const status = document.getElementById('invoiceStatusInput').value;
-          const dueDate = document.getElementById('invoiceDueDateInput').value;
-
-          if (!invoiceNumber || !customer) {
-            showToast('Bitte Rechnungsnummer und Kunde angeben', 'warning');
-            return;
-          }
-
-          try {
-            await window.VindoxAPI.upsertInvoice({
-              id: invoiceNumber,
-              customer,
-              amount,
-              status,
-              dueDate,
-              companyId: state.companyId,
-              ownerId: state.companyId
-            });
-            document.getElementById('invoiceNumberInput').value = '';
-            document.getElementById('invoiceCustomerInput').value = '';
-            document.getElementById('invoiceAmountInput').value = '';
-            document.getElementById('invoiceDueDateInput').value = '';
-            showToast(`Rechnung ${invoiceNumber} gespeichert`, 'success');
-            await loadAllData(true);
-          } catch (err) {
-            console.error(err);
-            showToast('Rechnung konnte nicht gespeichert werden', 'danger');
-          }
-        });
-
-        document.getElementById('btnSaveCompany').addEventListener('click', async () => {
-          const street = document.getElementById('companyStreetInput').value.trim();
-          const city = document.getElementById('companyCityInput').value.trim();
-          const combinedAddress = [street, city].filter(Boolean).join(', ');
-          const sharedKey = getEffectiveChefOpenAiKey();
-
-          const payload = {
-            id: state.companyId,
-            companyId: state.companyId,
-            ownerId: state.companyId,
-            companyName: document.getElementById('companyNameInput').value.trim(),
-            contactEmail: document.getElementById('companyEmailInput').value.trim(),
-            phone: document.getElementById('companyPhoneInput').value.trim(),
-            address: combinedAddress,
-            taxId: document.getElementById('companyTaxInput').value.trim(),
-            openaiApiKey: sharedKey || undefined
-          };
-
-          try {
-            const saved = await window.VindoxAPI.upsertCompanySettings(payload);
-            state.company = {
-              ...(saved || {}),
-              owner: document.getElementById('companyOwnerInput').value.trim()
-            };
-            showToast('Firmendaten gespeichert', 'success');
-          } catch (err) {
-            console.error(err);
-            showToast('Firmendaten konnten nicht gespeichert werden', 'danger');
-          }
-        });
-
-        document.getElementById('btnCloseMediaPreview').addEventListener('click', () => {
-          document.getElementById('mediaPreviewModal').classList.remove('open');
-        });
-      }
-
-      document.addEventListener('DOMContentLoaded', async () => {
-        bindEvents();
-        loadOpenAiKey();
-        loadSavedHomeAddress();
-        resetTourForm();
-
-        const sb = getSupabaseClient();
-        if (sb && sb.auth) {
-          const { data } = await sb.auth.getSession();
-          const currentUser = data && data.session ? data.session.user : null;
-          applyAuthView(currentUser);
-          if (currentUser) {
-            await loadAllData(true);
-            setupRealtime();
-          }
-
-          sb.auth.onAuthStateChange(async (_event, session) => {
-            const u = session ? session.user : null;
-            applyAuthView(u);
-            if (u) {
-              await loadAllData(true);
+              applyAuthenticatedChefUI(data.user);
               setupRealtime();
+              await syncAllFromSupabase(true);
+              showToast('Erfolgreich im Command Center angemeldet.', 'success');
+            } catch (err) {
+              showChefLoginError(err.message || 'Anmeldung fehlgeschlagen.');
+            } finally {
+              if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'In Command Center einloggen';
+              }
             }
           });
-        } else {
-          applyAuthView(null);
-          setLoginError('Supabase-Client nicht gefunden. Prüfe vindox-api.js.');
+        }
+
+        const logoutBtn = document.getElementById('btnChefLogout');
+        if (logoutBtn) {
+          logoutBtn.addEventListener('click', async () => {
+            if (sb) {
+              try { await sb.auth.signOut(); } catch (_e) {}
+            }
+            showLoginGateUI();
+          });
+        }
+
+        window.addEventListener('online', () => { state.online = true; updateSyncPill(); });
+        window.addEventListener('offline', () => { state.online = false; updateSyncPill(); });
+
+        if (sb && sb.auth) {
+          sb.auth.getSession().then(async ({ data }) => {
+            if (data && data.session && data.session.user) {
+              applyAuthenticatedChefUI(data.session.user);
+              setupRealtime();
+              await syncAllFromSupabase(true);
+            } else {
+              showLoginGateUI();
+            }
+          });
+
+          sb.auth.onAuthStateChange(async (event, session) => {
+            if (event === 'SIGNED_IN' && session && session.user) {
+              applyAuthenticatedChefUI(session.user);
+              setupRealtime();
+              await syncAllFromSupabase(true);
+            } else if (event === 'SIGNED_OUT') {
+              showLoginGateUI();
+            }
+          });
         }
       });
     })();
