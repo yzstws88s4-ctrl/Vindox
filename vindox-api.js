@@ -3,7 +3,7 @@
 
   const SUPABASE_URL = 'https://zfrkwmcsbqofmnmpkmgm.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_7wkrP5KHVAHu4WQdVZ81Ug_qROR9lmD';
-  const OCR_EDGE_FUNCTION_NAME = 'ocr-extract';
+  const OCR_EDGE_FUNCTION_NAME = 'parse-delivery-note';
 
   const sb = (global.supabase && typeof global.supabase.createClient === 'function')
     ? global.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
