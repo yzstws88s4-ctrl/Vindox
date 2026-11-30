@@ -177,6 +177,17 @@
       font-weight: 700;
     }
 
+    .network-badge.offline {
+      background: rgba(245, 158, 11, 0.14);
+      color: #FCD34D;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .network-badge.offline .status-dot {
+      background-color: var(--warn);
+      box-shadow: 0 0 8px var(--warn);
+    }
+
     .status-dot {
       width: 6px;
       height: 6px;
@@ -2982,10 +2993,6 @@
     }
 
     function openScreenshotUploader() {
-      if (!getOpenAiKey()) {
-        alert("Der Scan-Schlüssel wurde noch nicht von der Zentrale übermittelt. Bitte kurz warten oder die Zentrale informieren.");
-        return;
-      }
       document.getElementById('screenshotInput').click();
     }
 
@@ -3035,13 +3042,6 @@
       const file = e.target.files[0];
       if (!file) return;
 
-      const apiKey = getOpenAiKey();
-      if (!apiKey) {
-        alert("Der Scan-Schlüssel wurde noch nicht von der Zentrale übermittelt.");
-        e.target.value = '';
-        return;
-      }
-
       const progressCard = document.getElementById('scanProgressCard');
       const progressBar = document.getElementById('scanProgressBar');
       const percentText = document.getElementById('scanPercent');
@@ -3070,64 +3070,32 @@
           }
         }, 350);
 
-        const systemPrompt = `Du bist ein extrem sorgfältiges deutsches Logistik- & OCR-System für Tourenlisten, Lieferscheine, Screenshots und handschriftliche Zettel.
+        if (!window.VindoxAPI || typeof window.VindoxAPI.extractAddressWithEdgeFunction !== 'function') {
+          throw new Error("VindoxAPI.extractAddressWithEdgeFunction ist nicht verfügbar.");
+        }
 
-AUFGABE:
-Lies jedes Zeichen auf dem Beleg gestochen scharf und extrahiere jede echte Ziel-/Lieferadresse in der exakten Reihenfolge des Dokuments als reines JSON-Array (ohne Markdown, ohne Backticks, ohne Kommentare):
-[{"street":"Straße und Hausnummer","city":"5-stellige PLZ und Ort","note":"Kunde / Zusatz / Ortsteil / Hinweis"}]
-
-STRIKTE REGELN FÜR 100% EXAKTHEIT:
-1. BUCHSTABENGETREUES LESEN ("street") – NIEMALS FALSCH KORRIGIEREN:
-   - Lies jeden einzelnen Buchstaben auf dem Beleg extrem genau! Beispiel: Steht dort "Josefsstr. 3" oder "Josefsstraße 3" (mit Doppel-s), darfst du das zweite "s" NIEMALS weglassen!
-   - Behalte die exakte Schreibweise des Straßennamens (inklusive Fugen-s wie Josefsstr., Doppelbuchstaben, Bindestrichen, Umlauten ä/ö/ü/ß) 1:1 bei. Nur abgekürztes "str." am Wortende darf zu "straße" ausgeschrieben werden (z. B. "Josefsstr. 3" -> "Josefsstraße 3", "Josefstr. 3" -> "Josefstraße 3").
-   - Hausnummer und Hausnummernzusatz (z. B. 3, 12a, 4-6) exakt übernehmen.
-2. POSTLEITZAHL & ORT ("city") – ZUVERLÄSSIGE NAVIGATION:
-   - "city" soll immer aus der deutschen 5-stelligen Postleitzahl und dem Ort bestehen (z. B. "51789 Lindlar", "51766 Engelskirchen", "51515 Kürten", "51643 Gummersbach", "51491 Overath", "51688 Wipperfürth", "51709 Marienheide").
-   - Steht auf dem Beleg nur der Ortsname ohne PLZ (z. B. "Lindlar"), ergänze die korrekte 5-stellige deutsche PLZ dieses Ortes ("51789 Lindlar").
-   - Steht nur ein Ortsteil (z. B. "Frielingsdorf", "Hohkeppel", "Ründeroth", "Loope", "Bechen", "Dürscheid"), ergänze die zugehörige 5-stellige PLZ und den Hauptort (z. B. "51789 Lindlar" oder "51766 Engelskirchen") und übernimm den Ortsteil zusätzlich in "note".
-3. ORIENTIERUNG & HANDSCHRIFT:
-   - Das Dokument kann um 90°, 180° oder 270° gedreht sein oder Handschrift enthalten. Lies in der natürlichen Leserichtung.
-4. HINWEISE ("note"):
-   - Kundenname, Firma, Ortsteil, Klingelschild, Etage oder Lieferhinweise gehören in "note".
-5. FILTER & NULL-ERFINDUNG:
-   - Ignoriere Absender-/Firmenkopf-Adressen, Rechnungsnummern, Telefonnummern, Datumsangaben und Artikelzeilen.
-   - Steht keine echte Lieferadresse im Bild, gib exakt [] zurück. Erfinde niemals Adressen.`;
-
-        const response = await fetch('https://api.openai.com/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${apiKey}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            model: "gpt-4o",
-            temperature: 0,
-            max_tokens: 2500,
-            messages: [
-              { role: "system", content: systemPrompt },
-              {
-                role: "user",
-                content: [
-                  { type: "text", text: "Lies alle Lieferadressen buchstabengetreu (inklusive aller Doppelbuchstaben wie z.B. Josefsstr.) und gib sie mit 5-stelliger deutscher PLZ als reines JSON-Array zurück." },
-                  { type: "image_url", image_url: { url: base64Image, detail: "high" } }
-                ]
-              }
-            ]
-          })
+        const ocrResult = await window.VindoxAPI.extractAddressWithEdgeFunction(base64Image, {
+          companyId: CHEF_COMPANY_ID || undefined,
+          driverId: DRIVER_ID || undefined,
+          source: 'vindox-tour-app'
         });
 
         clearInterval(smoothTimer);
-
-        const data = await response.json();
-        if (data.error) throw new Error(data.error.message || "Scan-Server Fehler");
 
         progressBar.style.width = "92%";
         percentText.innerText = "92%";
         statusText.innerText = "Übernehme Stopps...";
 
-        const rawText = data.choices[0].message.content || "[]";
-        const cleanJson = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
-        const extractedStops = JSON.parse(cleanJson);
+        const extractedStops = [];
+        if (Array.isArray(ocrResult.stops)) {
+          extractedStops.push(...ocrResult.stops);
+        } else if (ocrResult && (ocrResult.address || ocrResult.title)) {
+          extractedStops.push({
+            street: ocrResult.title || "",
+            city: ocrResult.address || "",
+            note: ocrResult.notes || ""
+          });
+        }
 
         if (!Array.isArray(extractedStops) || extractedStops.length === 0) {
           throw new Error("Es konnten keine echten Lieferadressen auf dem Beleg erkannt werden.");
@@ -3135,9 +3103,9 @@ STRIKTE REGELN FÜR 100% EXAKTHEIT:
 
         const addedStops = [];
         extractedStops.forEach((item, index) => {
-          const streetVal = (item.street || "").trim();
-          const cityVal = (item.city || "").trim();
-          const noteVal = (item.note || "").trim();
+          const streetVal = (item.street || item.title || "").trim();
+          const cityVal = (item.city || item.address || "").trim();
+          const noteVal = (item.note || item.notes || "").trim();
           if (!streetVal && !cityVal) return;
 
           const newStop = {
@@ -4247,3 +4215,4 @@ STRIKTE REGELN FÜR 100% EXAKTHEIT:
   </script>
 </body>
 </html>
+```[cite: 10]
