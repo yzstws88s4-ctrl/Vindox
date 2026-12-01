@@ -2599,6 +2599,38 @@
         }
       }
 
+      async function fileToCleanJpegDataUrl(file, maxSide = 1600, quality = 0.85) {
+        const objectUrl = URL.createObjectURL(file);
+        try {
+          const img = await new Promise((resolve, reject) => {
+            const el = new Image();
+            el.onload = () => resolve(el);
+            el.onerror = () => reject(new Error('Bildformat konnte vom Browser nicht gelesen werden. Bitte JPG oder PNG nutzen.'));
+            el.src = objectUrl;
+          });
+
+          let { width, height } = img;
+          if (width > maxSide || height > maxSide) {
+            if (width >= height) {
+              height = Math.round((height * maxSide) / width);
+              width = maxSide;
+            } else {
+              width = Math.round((width * maxSide) / height);
+              height = maxSide;
+            }
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          return canvas.toDataURL('image/jpeg', quality);
+        } finally {
+          URL.revokeObjectURL(objectUrl);
+        }
+      }
+
       async function handleChefOcrFile(file) {
         const progWrap = document.getElementById('chefOcrProgressWrap');
         const progFill = document.getElementById('chefOcrProgressFill');
@@ -2607,27 +2639,18 @@
         if (progWrap) progWrap.style.display = 'block';
         if (progFill) progFill.style.width = '30%';
         if (progPct) progPct.textContent = '30%';
-        if (progText) progText.textContent = 'Lese Beleg...';
+        if (progText) progText.textContent = 'Wandle Beleg in JPEG um...';
 
         try {
-          const dataUrl = await new Promise((resolve, reject) => {
-            const r = new FileReader();
-            r.onload = () => resolve(r.result);
-            r.onerror = reject;
-            r.readAsDataURL(file);
-          });
-          state.ocrPreviewUrl = dataUrl;
+          const cleanDataUrl = await fileToCleanJpegDataUrl(file);
+          state.ocrPreviewUrl = cleanDataUrl;
           if (progFill) progFill.style.width = '65%';
           if (progPct) progPct.textContent = '65%';
           if (progText) progText.textContent = 'Extrahiere Zieladressen...';
 
-          const base64 = typeof dataUrl === 'string' && dataUrl.includes(',') ? dataUrl.split(',')[1] : '';
-          const parsed = await window.VindoxAPI.extractAddressWithEdgeFunction({
-            dataUrl,
-            imageUrl: dataUrl,
-            base64,
-            mimeType: file.type || 'image/jpeg',
-            fileName: file.name || 'beleg.jpg'
+          const parsed = await window.VindoxAPI.extractAddressWithEdgeFunction(cleanDataUrl, {
+            companyId: state.companyId,
+            source: 'vindox-chef'
           });
           state.ocrHits = Array.isArray(parsed)
             ? parsed
