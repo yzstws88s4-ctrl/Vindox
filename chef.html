@@ -1329,7 +1329,7 @@
 
           <button class="nav-btn" data-tab="live">
             <span class="nav-btn-left">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
               Live-Tracking
             </span>
           </button>
@@ -1415,8 +1415,7 @@
 
       const STORAGE_KEYS = {
         activeTab: 'vindox_chef_active_tab_v1',
-        companySettings: 'vindox_chef_company_settings_v1',
-        chefSharedOpenAiKey: 'vindox_chef_shared_openai_key'
+        companySettings: 'vindox_chef_company_settings_v1'
       };
 
       const state = {
@@ -1434,8 +1433,7 @@
           phone: '',
           address: '',
           taxId: '',
-          planTier: 'Starter',
-          openaiApiKey: ''
+          planTier: 'Starter'
         },
         selectedLiveDriverId: null,
         newTourStops: [
@@ -1511,11 +1509,6 @@
       function persistLocalCompanySettings() {
         try {
           localStorage.setItem(STORAGE_KEYS.companySettings, JSON.stringify(state.companySettings));
-          const k = String(state.companySettings.openaiApiKey || '').trim();
-          if (k) {
-            localStorage.setItem(STORAGE_KEYS.chefSharedOpenAiKey, k);
-            localStorage.setItem('vindox_openai_key', k);
-          }
         } catch (_e) {}
       }
 
@@ -1525,10 +1518,6 @@
           if (raw) {
             const parsed = JSON.parse(raw);
             state.companySettings = Object.assign({}, state.companySettings, parsed);
-          }
-          const sharedKey = localStorage.getItem(STORAGE_KEYS.chefSharedOpenAiKey) || localStorage.getItem('vindox_openai_key') || '';
-          if (!state.companySettings.openaiApiKey && sharedKey) {
-            state.companySettings.openaiApiKey = sharedKey;
           }
         } catch (_e) {}
       }
@@ -1596,8 +1585,7 @@
               phone: settings.phone || '',
               address: settings.address || '',
               taxId: settings.tax_id || '',
-              planTier: settings.plan_tier || 'Starter',
-              openaiApiKey: settings.openai_api_key || state.companySettings.openaiApiKey || ''
+              planTier: settings.plan_tier || 'Starter'
             });
             persistLocalCompanySettings();
           } else if (state.chefUser && !state.companySettings.contactEmail) {
@@ -1652,7 +1640,7 @@
           live: ['Live-Tracking', 'Standorte, Stopp-Fortschritt & Funk-Nachrichten'],
           proofs: ['Leistungsnachweise', 'Fotos, Videos, Unterschriften & Prüf-Hashes'],
           billing: ['Abrechnung', 'Rechnungen & Status-Verwaltung'],
-          settings: ['Einstellungen', 'Firmendaten, KI-Scan-Key & System-Status']
+          settings: ['Einstellungen', 'Firmendaten & System-Status']
         };
         const pair = metaMap[state.activeTab] || metaMap.overview;
         if (titleEl) titleEl.textContent = pair[0];
@@ -1911,7 +1899,6 @@
       }
 
       function renderToursView() {
-        const hasKey = Boolean(String(state.companySettings.openaiApiKey || '').trim());
         return `
           <div class="split-grid">
             <div class="card">
@@ -1926,7 +1913,7 @@
                 <div class="ocr-panel-head">
                   <div>
                     <strong style="font-size:13px;">KI-Beleg- &amp; Adress-Scanner</strong>
-                    <div class="card-sub">${hasKey ? 'OpenAI Key aktiv — Beleg oder Handschrift hochladen' : 'Hinweis: OpenAI API Key unter Einstellungen hinterlegen'}</div>
+                    <div class="card-sub">Server-gestützter Beleg- &amp; Handschrift-Scan (direkt einsatzbereit)</div>
                   </div>
                   <button class="btn btn-sm" type="button" id="btnTriggerOcrFile">Beleg wählen</button>
                 </div>
@@ -2352,9 +2339,10 @@
           <div class="card" style="max-width:740px;">
             <div class="card-header">
               <div>
-                <div class="card-title">Unternehmens- &amp; Scanner-Einstellungen</div>
-                <div class="card-sub">Der OpenAI-Key wird für den Beleg-Scan in Command Center &amp; Fahrer-App genutzt</div>
+                <div class="card-title">Unternehmens-Einstellungen</div>
+                <div class="card-sub">Firmendaten für Rechnungen und Leistungsnachweise</div>
               </div>
+              <span class="badge badge-success">KI-Belegscanner aktiv</span>
             </div>
 
             <form id="settingsForm">
@@ -2383,11 +2371,6 @@
               <div class="form-group">
                 <label class="form-label" for="cfgAddress">Firmenanschrift</label>
                 <input class="input" id="cfgAddress" value="${esc(s.address || '')}" />
-              </div>
-
-              <div class="form-group">
-                <label class="form-label" for="cfgOpenAiKey">OpenAI API Key (für Beleg- &amp; Handschrift-OCR)</label>
-                <input class="input mono" type="password" id="cfgOpenAiKey" value="${esc(s.openaiApiKey || '')}" placeholder="sk-..." />
               </div>
 
               <button class="btn btn-primary" type="submit">Einstellungen speichern</button>
@@ -2606,7 +2589,6 @@
               phone: document.getElementById('cfgPhone').value.trim(),
               taxId: document.getElementById('cfgTaxId').value.trim(),
               address: document.getElementById('cfgAddress').value.trim(),
-              openaiApiKey: document.getElementById('cfgOpenAiKey').value.trim(),
               planTier: state.companySettings.planTier || 'Starter'
             };
             state.companySettings = Object.assign({}, state.companySettings, updated);
@@ -2618,11 +2600,6 @@
       }
 
       async function handleChefOcrFile(file) {
-        const key = String(state.companySettings.openaiApiKey || localStorage.getItem(STORAGE_KEYS.chefSharedOpenAiKey) || '').trim();
-        if (!key) {
-          showToast('Bitte zuerst unter Einstellungen den OpenAI API Key hinterlegen.', 'warning');
-          return;
-        }
         const progWrap = document.getElementById('chefOcrProgressWrap');
         const progFill = document.getElementById('chefOcrProgressFill');
         const progText = document.getElementById('chefOcrProgressText');
@@ -2647,12 +2624,14 @@
           const base64 = typeof dataUrl === 'string' && dataUrl.includes(',') ? dataUrl.split(',')[1] : '';
           const parsed = await window.VindoxAPI.extractAddressWithEdgeFunction({
             dataUrl,
+            imageUrl: dataUrl,
             base64,
             mimeType: file.type || 'image/jpeg',
-            fileName: file.name || 'beleg.jpg',
-            apiKey: key
+            fileName: file.name || 'beleg.jpg'
           });
-          state.ocrHits = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.addresses) ? parsed.addresses : []);
+          state.ocrHits = Array.isArray(parsed)
+            ? parsed
+            : (Array.isArray(parsed?.stops) ? parsed.stops : (Array.isArray(parsed?.addresses) ? parsed.addresses : []));
           state.ocrStatusText = `${state.ocrHits.length} Adressen erkannt.`;
           if (progFill) progFill.style.width = '100%';
           if (progPct) progPct.textContent = '100%';
