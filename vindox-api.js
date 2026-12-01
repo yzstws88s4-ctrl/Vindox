@@ -102,6 +102,8 @@
     const { data, error } = await sb.functions.invoke(OCR_EDGE_FUNCTION_NAME, {
       body: {
         imageBase64: cleanImg,
+        imageUrl: cleanImg,
+        dataUrl: cleanImg,
         companyId: resolveCompanyId(extraMeta.companyId),
         driverId: extraMeta.driverId || '',
         source: extraMeta.source || 'vindox-pwa'
@@ -109,16 +111,30 @@
     });
 
     if (error) {
-      throw new Error('Edge Function OCR fehlgeschlagen: ' + (error.message || 'Unbekannter Fehler'));
+      let detail = error.message || 'Unbekannter Fehler';
+      try {
+        if (error.context && typeof error.context.json === 'function') {
+          const errBody = await error.context.json();
+          if (errBody && errBody.error) {
+            detail = errBody.error;
+          }
+        }
+      } catch (_e) {}
+      throw new Error('Edge Function OCR fehlgeschlagen: ' + detail);
     }
+
     if (!data || data.error) {
       throw new Error((data && data.error) || 'Keine verwertbare OCR-Antwort erhalten.');
     }
 
+    const stops = Array.isArray(data.stops) ? data.stops : [];
+    const first = stops[0] || {};
+
     return {
-      title: String(data.title || '').trim(),
-      address: String(data.address || '').trim(),
-      notes: String(data.notes || '').trim(),
+      stops,
+      title: String(data.title || first.note || '').trim(),
+      address: String(data.address || [first.street, first.city].filter(Boolean).join(', ') || '').trim(),
+      notes: String(data.notes || first.note || '').trim(),
       confidence: typeof data.confidence === 'number' ? data.confidence : 0.85,
       rawText: String(data.rawText || '').trim()
     };
