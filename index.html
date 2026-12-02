@@ -14,7 +14,6 @@
   <meta name="theme-color" content="#07090D">
   <style>
     :root {
-      /* Hybrid-Palette: Tiefes Dunkel + klaren Vindox-Blau-Akzenten */
       --bg: #07090D;
       --surface-elevated: #0E131C;
       --card-bg: rgba(14, 19, 28, 0.9);
@@ -74,29 +73,40 @@
     .app-viewport {
       width: 100%;
       max-width: 480px;
-      min-height: 100dvh;
+      height: 100dvh;
+      max-height: 100dvh;
       display: flex;
       flex-direction: column;
       position: relative;
-      padding-bottom: 112px;
+      padding-bottom: 84px;
+      overflow: hidden;
       background:
-        radial-gradient(circle at 50% -12%, rgba(2, 132, 199, 0.15), transparent 50%),
+        radial-gradient(circle at 50% -12%, rgba(2, 132, 199, 0.14), transparent 50%),
         var(--bg);
     }
 
-    /* Dezentere obere Trennlinie */
+    .app-viewport.scrollable-mode {
+      height: auto;
+      min-height: 100dvh;
+      max-height: none;
+      overflow: visible;
+      padding-bottom: 106px;
+    }
+
+    /* Ohne Trennlinie unter dem Header */
     header {
-      padding: 14px 20px;
+      padding: 12px 20px 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+      border-bottom: none;
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(7, 9, 13, 0.88);
+      background: linear-gradient(180deg, rgba(7, 9, 13, 0.95) 75%, rgba(7, 9, 13, 0));
+      flex-shrink: 0;
     }
 
     .brand-group {
@@ -110,8 +120,8 @@
       height: 38px;
       border-radius: 12px;
       object-fit: cover;
-      box-shadow: 0 4px 18px rgba(2, 132, 199, 0.28);
-      border: 1px solid rgba(56, 189, 248, 0.28);
+      box-shadow: 0 4px 18px rgba(2, 132, 199, 0.24);
+      border: 1px solid rgba(56, 189, 248, 0.25);
     }
 
     .brand-text h1 {
@@ -133,7 +143,6 @@
       gap: 8px;
     }
 
-    /* Sauberer Einstellungs-Button ohne verbuggten Badge */
     .btn-settings-header {
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--card-border);
@@ -192,14 +201,15 @@
 
     .pwa-update-banner {
       display: none;
-      margin: 14px 20px 0;
+      margin: 8px 20px 0;
       background: linear-gradient(135deg, rgba(14, 34, 52, 0.96), rgba(14, 19, 28, 0.98));
       border: 1px solid rgba(56, 189, 248, 0.42);
       border-radius: 18px;
-      padding: 14px 16px;
+      padding: 12px 14px;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+      flex-shrink: 0;
     }
 
     .pwa-update-banner.active {
@@ -231,7 +241,7 @@
     .pwa-update-desc {
       font-size: 0.76rem;
       color: #D1D5DB;
-      line-height: 1.4;
+      line-height: 1.35;
     }
 
     .btn-pwa-reload {
@@ -240,42 +250,43 @@
       color: #07090D;
       border: none;
       border-radius: 12px;
-      padding: 11px 14px;
-      font-size: 0.84rem;
+      padding: 10px 14px;
+      font-size: 0.82rem;
       font-weight: 800;
       cursor: pointer;
     }
 
     main {
       flex: 1;
-      padding: 18px 20px 14px;
+      min-height: 0;
+      padding: 6px 20px 4px;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 10px;
     }
 
     .section-title-container {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 2px;
+      flex-shrink: 0;
     }
 
-    /* Große, kräftige Hauptüberschrift ohne „Fahrt & Nachweis“ */
     .section-subtitle-clean {
-      font-size: 2.45rem;
+      font-size: 2.25rem;
       font-weight: 900;
       color: var(--text-main);
       letter-spacing: -0.04em;
-      line-height: 1.04;
+      line-height: 1.02;
     }
 
     .elegant-greeting {
-      font-size: 0.86rem;
+      font-size: 0.8rem;
       font-weight: 700;
       color: var(--text-sub);
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      margin-top: 6px;
+      margin-top: 3px;
       display: none;
       align-items: center;
       gap: 8px;
@@ -297,24 +308,24 @@
       color: var(--accent-soft);
       font-variant-numeric: tabular-nums;
       font-weight: 800;
-      font-size: 0.88rem;
+      font-size: 0.82rem;
       letter-spacing: 0.03em;
       animation: vindoxBluePulseGlow 2.6s ease-in-out infinite;
     }
 
     .hero-panel-container {
       position: relative;
+      flex-shrink: 0;
     }
 
-    /* Weniger Kästchen-Optik: sanfte, fließende Fläche mit dezentem Rahmen */
     .panel-card {
-      background: linear-gradient(180deg, rgba(18, 25, 38, 0.84), rgba(11, 15, 23, 0.9));
-      border: 1px solid rgba(56, 189, 248, 0.22);
-      border-radius: 24px;
-      padding: 18px;
+      background: linear-gradient(180deg, rgba(18, 25, 38, 0.86), rgba(11, 15, 23, 0.92));
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      border-radius: 22px;
+      padding: 15px 16px;
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.05);
       position: relative;
       overflow: hidden;
     }
@@ -456,8 +467,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
-      font-size: 0.72rem;
+      margin-bottom: 7px;
+      font-size: 0.7rem;
       color: var(--text-sub);
       text-transform: uppercase;
       letter-spacing: 0.06em;
@@ -465,46 +476,45 @@
     }
 
     .current-stop-title {
-      font-size: 1.42rem;
+      font-size: 1.32rem;
       font-weight: 800;
       color: var(--text-main);
-      line-height: 1.2;
-      margin-bottom: 4px;
+      line-height: 1.18;
+      margin-bottom: 3px;
     }
 
     .current-stop-address {
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       color: var(--text-sub);
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       display: flex;
       align-items: center;
       gap: 6px;
     }
 
     .current-stop-address svg {
-      width: 15px;
-      height: 15px;
+      width: 14px;
+      height: 14px;
       fill: var(--accent-bright);
       flex-shrink: 0;
     }
 
-    /* Fließende Notiz ohne schweres Kästchen */
     .current-stop-note {
       background: rgba(255, 255, 255, 0.025);
       border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.8rem;
+      padding: 8px 11px;
+      font-size: 0.78rem;
       color: var(--text-sub);
-      margin-bottom: 14px;
+      margin-bottom: 10px;
       border-left: 2.5px solid var(--accent-bright);
     }
 
     .progress-bar-bg {
-      height: 6px;
+      height: 5px;
       background: rgba(255, 255, 255, 0.08);
       border-radius: 3px;
       overflow: hidden;
-      margin-bottom: 8px;
+      margin-bottom: 7px;
     }
 
     .progress-bar-fill {
@@ -518,7 +528,7 @@
     .cockpit-footer {
       display: flex;
       justify-content: space-between;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       color: var(--text-sub);
     }
 
@@ -560,16 +570,17 @@
     .sub-content {
       display: none;
       flex-direction: column;
-      gap: 14px;
+      gap: 10px;
     }
 
     .sub-content.active {
       display: flex;
     }
 
-    /* Cockpit füllt verfügbaren Platz nach unten sauber aus */
+    /* Cockpit füllt die verbleibende Höhe exakt bis zur unteren Navigationsleiste */
     .sub-content#subTab2.active {
       flex: 1;
+      min-height: 0;
       justify-content: space-between;
     }
 
@@ -622,13 +633,14 @@
 
     .chef-dispatch-banner {
       display: none;
-      background: linear-gradient(135deg, rgba(14, 34, 54, 0.96), rgba(14, 19, 28, 0.98));
-      border: 1px solid rgba(56, 189, 248, 0.42);
+      background: linear-gradient(135deg, rgba(13, 24, 38, 0.96), rgba(11, 15, 23, 0.98));
+      border: 1px solid rgba(56, 189, 248, 0.25);
       border-radius: 16px;
-      padding: 12px 14px;
+      padding: 10px 13px;
       flex-direction: column;
-      gap: 8px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+      gap: 5px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+      flex-shrink: 0;
     }
 
     .chef-dispatch-banner.active {
@@ -640,7 +652,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.06em;
@@ -648,77 +660,84 @@
     }
 
     .chef-dispatch-text {
-      font-size: 0.86rem;
+      font-size: 0.82rem;
       font-weight: 700;
       color: #FFFFFF;
-      line-height: 1.38;
+      line-height: 1.3;
     }
 
     .btn-dismiss-dispatch {
       align-self: flex-end;
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.32);
-      color: var(--accent-soft);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-sub);
       border-radius: 999px;
-      padding: 5px 12px;
-      font-size: 0.72rem;
+      padding: 4px 11px;
+      font-size: 0.7rem;
       font-weight: 700;
       cursor: pointer;
     }
 
-    /* Buttons im Cockpit nutzen den Platz sauber nach unten aus */
+    /* Buttons füllen den Platz nach unten bündig aus */
     .cockpit-action-box {
       flex: 1;
+      min-height: 0;
       display: flex;
       flex-direction: column;
-      justify-content: flex-end;
-      gap: 12px;
-      padding-top: 6px;
+      justify-content: stretch;
+      gap: 8px;
     }
 
+    /* Dunkler, edler „Jetzt navigieren“-Button */
     .btn-nav-giant {
       width: 100%;
-      flex: 1;
-      min-height: 88px;
-      max-height: 132px;
-      background: linear-gradient(135deg, #0369A1 0%, #0284C7 60%, #0EA5E9 100%);
-      border: 1px solid rgba(125, 211, 252, 0.45);
-      color: #FFFFFF;
-      padding: 20px 22px;
-      border-radius: 20px;
-      font-size: 1.24rem;
-      font-weight: 900;
-      letter-spacing: -0.02em;
+      flex: 1.35;
+      min-height: 54px;
+      background: linear-gradient(180deg, #0E2238 0%, #081524 100%);
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      color: #F0F9FF;
+      padding: 12px 18px;
+      border-radius: 16px;
+      font-size: 1.06rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 12px;
+      gap: 10px;
       cursor: pointer;
-      box-shadow: 0 12px 30px rgba(2, 132, 199, 0.34), 0 8px 20px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(125, 211, 252, 0.14);
       text-decoration: none;
     }
 
+    .btn-nav-giant:hover {
+      border-color: rgba(56, 189, 248, 0.55);
+      background: linear-gradient(180deg, #132C47 0%, #0A1A2D 100%);
+    }
+
     .btn-nav-giant svg {
-      width: 24px;
-      height: 24px;
-      fill: #FFFFFF;
+      width: 20px;
+      height: 20px;
+      fill: var(--accent-bright);
     }
 
     .btn-next-stop-bright {
       width: 100%;
+      flex: 1;
+      min-height: 46px;
       background: linear-gradient(180deg, #FFFFFF, #E2E8F0);
       color: #07090D;
       border: none;
-      padding: 17px;
-      border-radius: 16px;
-      font-size: 1.02rem;
+      padding: 11px 16px;
+      border-radius: 15px;
+      font-size: 0.96rem;
       font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
       cursor: pointer;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
     }
 
     .btn-next-stop-bright svg {
@@ -729,12 +748,14 @@
 
     .btn-prev-small {
       width: 100%;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--card-border);
+      flex: 0.78;
+      min-height: 38px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.08);
       color: var(--text-sub);
-      padding: 13px;
-      border-radius: 14px;
-      font-size: 0.82rem;
+      padding: 9px 14px;
+      border-radius: 13px;
+      font-size: 0.8rem;
       font-weight: 700;
       display: flex;
       align-items: center;
@@ -784,7 +805,6 @@
       gap: 8px;
     }
 
-    /* Etwas weniger Kästchen-Schwere in der Manager-Liste */
     .manager-card {
       background: rgba(14, 19, 28, 0.72);
       border: 1px solid rgba(255, 255, 255, 0.055);
@@ -879,7 +899,7 @@
       display: none;
     }
 
-    /* Dezente Trennlinie oben an der Bottom-Nav */
+    /* Ohne Trennlinie über der unteren Navigationsleiste */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -887,34 +907,34 @@
       transform: translateX(-50%);
       width: 100%;
       max-width: 480px;
-      background: rgba(7, 9, 13, 0.94);
+      background: linear-gradient(180deg, rgba(7, 9, 13, 0.84) 0%, rgba(7, 9, 13, 0.98) 35%);
       backdrop-filter: blur(28px);
       -webkit-backdrop-filter: blur(28px);
-      border-top: 1px solid rgba(255, 255, 255, 0.065);
+      border-top: none;
       display: flex;
       justify-content: space-around;
-      padding: 13px 0 22px;
+      padding: 10px 0 18px;
       z-index: 90;
-      box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.8);
+      box-shadow: 0 -16px 32px rgba(7, 9, 13, 0.95);
     }
 
     .nav-item {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       color: var(--text-muted);
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
       cursor: pointer;
       width: 33%;
       position: relative;
-      padding: 4px 0;
+      padding: 2px 0;
     }
 
     .nav-item svg {
-      width: 25px;
-      height: 25px;
+      width: 24px;
+      height: 24px;
       fill: var(--text-muted);
       transition: fill 0.2s ease, transform 0.2s ease;
     }
@@ -932,7 +952,7 @@
     .nav-item.active::before {
       content: '';
       position: absolute;
-      top: -13px;
+      top: -10px;
       width: 34px;
       height: 3px;
       background: var(--accent-bright);
@@ -1735,7 +1755,7 @@
   <input type="file" id="cameraPhotoInput" accept="image/*" capture="environment" style="display: none;" onchange="handleCapturedPhoto(event)">
   <input type="file" id="cameraVideoInput" accept="video/*" capture="environment" style="display: none;" onchange="handleCapturedVideo(event)">
 
-  <div class="app-viewport">
+  <div class="app-viewport" id="appViewport">
     <header>
       <div class="brand-group">
         <img src="4570730E-A0A2-4546-B316-B15BE9DD5EE4.png" alt="Vindox Logo" class="brand-logo-img">
@@ -1747,7 +1767,7 @@
       <div class="header-right-group">
         <button type="button" class="btn-driver-logout-header" id="btnDriverLogout" onclick="logoutDriverSession()">Logout</button>
         <button class="btn-settings-header" id="settingsHeaderBtn" onclick="openSettingsModal()" title="Einstellungen &amp; Standort">
-          <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l-2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l-2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c-.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
         </button>
         <div class="network-badge">
           <span class="status-dot"></span> Online
@@ -1994,7 +2014,7 @@
     </div>
   </div>
 
-  <!-- MODAL: FAHRER-EINSTELLUNGEN (OHNE KAMERA-BERECHTIGUNGS-BUTTON) -->
+  <!-- MODAL: FAHRER-EINSTELLUNGEN -->
   <div class="modal-overlay" id="settingsModal">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -3628,6 +3648,10 @@
 
     function switchNavTab(tabNum) {
       const sub = getSubtitles(tabNum);
+      const viewport = document.getElementById('appViewport');
+      if (viewport) {
+        viewport.classList.toggle('scrollable-mode', tabNum !== 2);
+      }
 
       document.getElementById('sectionSubtitleText').innerText = sub.main;
 
