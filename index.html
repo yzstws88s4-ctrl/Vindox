@@ -1625,72 +1625,127 @@
       line-height: 1.45;
     }
 
+    /* RAHMENLOSER FULLSCREEN FAHRER-LOGIN */
     .driver-login-gate {
       position: fixed;
       inset: 0;
       z-index: 9999;
       background:
-        radial-gradient(circle at 50% 0%, rgba(2, 132, 199, 0.14), transparent 55%),
+        radial-gradient(circle at 50% 24%, rgba(2, 132, 199, 0.22), transparent 56%),
+        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.10), transparent 42%),
         var(--bg);
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 20px;
+      justify-content: space-between;
+      padding: max(28px, env(safe-area-inset-top)) 26px max(34px, env(safe-area-inset-bottom));
+      overflow-y: auto;
     }
 
     .driver-login-gate.hidden {
       display: none;
     }
 
-    .driver-login-card {
+    .driver-login-hero {
+      flex: 2 1 0%;
       width: 100%;
       max-width: 400px;
-      background: var(--card-bg);
-      border: 1px solid rgba(56, 189, 248, 0.34);
-      border-radius: 24px;
-      padding: 24px;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px 0 18px;
+      gap: 18px;
+    }
+
+    .driver-login-logo-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .driver-login-logo-wrap::before {
+      content: '';
+      position: absolute;
+      inset: -18px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.26) 0%, rgba(2, 132, 199, 0.08) 48%, transparent 72%);
+      filter: blur(10px);
+      pointer-events: none;
+    }
+
+    .driver-login-logo-hero {
+      position: relative;
+      width: clamp(148px, 40vw, 196px);
+      height: clamp(148px, 40vw, 196px);
+      border-radius: 38px;
+      object-fit: cover;
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      box-shadow:
+        0 24px 55px rgba(0, 0, 0, 0.8),
+        0 0 40px rgba(2, 132, 199, 0.26);
+    }
+
+    .driver-login-hero-text {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .driver-login-hero-text h2 {
+      font-size: 1.75rem;
+      font-weight: 900;
+      letter-spacing: -0.035em;
+      color: #FFFFFF;
+      line-height: 1.08;
+    }
+
+    .driver-login-hero-text p {
+      font-size: 0.84rem;
+      color: var(--text-sub);
+      font-weight: 500;
+      max-width: 290px;
+      line-height: 1.4;
+    }
+
+    .driver-login-form-area {
+      flex: 1 0 auto;
+      width: 100%;
+      max-width: 400px;
       display: flex;
       flex-direction: column;
       gap: 14px;
+      padding-bottom: 6px;
     }
 
-    .driver-login-brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    .driver-login-form-area .input-field {
+      background: rgba(14, 19, 28, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      padding: 15px 16px;
+      border-radius: 16px;
+      font-size: 0.95rem;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
     }
 
-    .driver-login-brand img {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      object-fit: cover;
-      border: 1px solid rgba(56, 189, 248, 0.28);
-    }
-
-    .driver-login-brand h2 {
-      font-size: 1.1rem;
-      font-weight: 800;
-      color: #FFFFFF;
-    }
-
-    .driver-login-brand p {
-      font-size: 0.75rem;
-      color: var(--text-sub);
+    .driver-login-form-area .input-field:focus {
+      border-color: var(--accent-bright);
+      background: rgba(14, 26, 42, 0.88);
     }
 
     .driver-login-error {
       display: none;
-      background: rgba(239, 68, 68, 0.15);
-      border: 1px solid rgba(239, 68, 68, 0.45);
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.42);
       color: #FCA5A5;
-      border-radius: 12px;
-      padding: 10px 12px;
+      border-radius: 14px;
+      padding: 11px 14px;
       font-size: 0.78rem;
       font-weight: 600;
+      text-align: center;
     }
 
     .driver-login-error.active {
@@ -1714,17 +1769,19 @@
 </head>
 <body>
 
-  <!-- FAHRER LOGIN MASKE -->
+  <!-- FAHRER LOGIN MASKE (RAHMENLOS) -->
   <div class="driver-login-gate" id="driverLoginGate">
-    <form class="driver-login-card" id="driverLoginForm">
-      <div class="driver-login-brand">
-        <img src="4570730E-A0A2-4546-B316-B15BE9DD5EE4.png" alt="Vindox Logo">
-        <div>
-          <h2>Vindox Fahrer-Login</h2>
-          <p>Mit vom Chef angelegter ID &amp; Passwort anmelden</p>
-        </div>
+    <div class="driver-login-hero">
+      <div class="driver-login-logo-wrap">
+        <img src="4570730E-A0A2-4546-B316-B15BE9DD5EE4.png" alt="Vindox Logo" class="driver-login-logo-hero">
       </div>
+      <div class="driver-login-hero-text">
+        <h2>Vindox Tour App</h2>
+        <p>Melde dich mit deiner Fahrer-ID &amp; deinem Passwort an</p>
+      </div>
+    </div>
 
+    <form class="driver-login-form-area" id="driverLoginForm">
       <div class="driver-login-error" id="driverLoginError"></div>
 
       <div class="input-group">
@@ -1737,7 +1794,7 @@
         <input type="password" id="loginDriverPasswordInput" class="input-field" placeholder="Passwort vom Chef" autocomplete="current-password" required>
       </div>
 
-      <button type="submit" class="btn-action-primary" id="btnDriverLoginSubmit" style="margin-top: 4px;">
+      <button type="submit" class="btn-action-primary" id="btnDriverLoginSubmit" style="margin-top: 6px; padding: 16px;">
         Einloggen &amp; Tour laden
       </button>
     </form>
