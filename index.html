@@ -95,7 +95,7 @@
 
     /* Nahtloser Header ohne Trennlinie */
     header {
-      padding: 16px 22px 12px;
+      padding: 16px 22px 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -256,37 +256,37 @@
       cursor: pointer;
     }
 
-    /* Mehr Luft oben und unten um den mittleren Bereich */
+    /* Einheitliches Mittelmaß über alle Module hinweg */
     main {
       flex: 1;
       min-height: 0;
-      padding: 10px 24px 12px;
+      padding: 12px 22px 14px;
       display: flex;
       flex-direction: column;
-      justify-content: center;
-      gap: 9px;
+      justify-content: flex-start;
+      gap: 12px;
     }
 
     .section-title-container {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 3px;
       flex-shrink: 0;
     }
 
     .section-subtitle-clean {
-      font-size: 1.9rem;
+      font-size: 1.92rem;
       font-weight: 900;
       color: var(--text-main);
       letter-spacing: -0.035em;
-      line-height: 1.05;
+      line-height: 1.06;
     }
 
     .elegant-greeting {
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 700;
       color: var(--text-sub);
-      letter-spacing: 0.04em;
+      letter-spacing: 0.045em;
       text-transform: uppercase;
       margin-top: 2px;
       display: none;
@@ -310,7 +310,7 @@
       color: var(--accent-soft);
       font-variant-numeric: tabular-nums;
       font-weight: 800;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       letter-spacing: 0.03em;
       animation: vindoxBluePulseGlow 2.6s ease-in-out infinite;
     }
@@ -323,8 +323,8 @@
     .panel-card {
       background: linear-gradient(180deg, rgba(18, 25, 38, 0.86), rgba(11, 15, 23, 0.92));
       border: 1px solid rgba(56, 189, 248, 0.2);
-      border-radius: 20px;
-      padding: 13px 15px;
+      border-radius: 22px;
+      padding: 16px 17px;
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.05);
@@ -361,7 +361,7 @@
       background: rgba(255, 255, 255, 0.025);
       border: 1px solid var(--card-border);
       border-radius: 14px;
-      padding: 16px 10px;
+      padding: 15px 10px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -421,7 +421,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      margin-top: 6px;
+      margin-top: 4px;
     }
 
     .btn-route-sort {
@@ -430,7 +430,7 @@
       border: 1px solid rgba(56, 189, 248, 0.34);
       color: var(--accent-soft);
       border-radius: 14px;
-      padding: 14px 12px;
+      padding: 13px 12px;
       font-size: 0.88rem;
       font-weight: 800;
       cursor: pointer;
@@ -469,8 +469,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 5px;
-      font-size: 0.68rem;
+      margin-bottom: 7px;
+      font-size: 0.7rem;
       color: var(--text-sub);
       text-transform: uppercase;
       letter-spacing: 0.06em;
@@ -478,36 +478,36 @@
     }
 
     .current-stop-title {
-      font-size: 1.22rem;
+      font-size: 1.32rem;
       font-weight: 800;
       color: var(--text-main);
       line-height: 1.18;
-      margin-bottom: 2px;
+      margin-bottom: 4px;
     }
 
     .current-stop-address {
-      font-size: 0.82rem;
+      font-size: 0.85rem;
       color: var(--text-sub);
-      margin-bottom: 7px;
+      margin-bottom: 10px;
       display: flex;
       align-items: center;
       gap: 6px;
     }
 
     .current-stop-address svg {
-      width: 14px;
-      height: 14px;
+      width: 15px;
+      height: 15px;
       fill: var(--accent-bright);
       flex-shrink: 0;
     }
 
     .current-stop-note {
       background: rgba(255, 255, 255, 0.025);
-      border-radius: 9px;
-      padding: 7px 10px;
-      font-size: 0.76rem;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.8rem;
       color: var(--text-sub);
-      margin-bottom: 8px;
+      margin-bottom: 11px;
       border-left: 2.5px solid var(--accent-bright);
     }
 
@@ -516,7 +516,7 @@
       background: rgba(255, 255, 255, 0.08);
       border-radius: 3px;
       overflow: hidden;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
 
     .progress-bar-fill {
@@ -530,7 +530,7 @@
     .cockpit-footer {
       display: flex;
       justify-content: space-between;
-      font-size: 0.7rem;
+      font-size: 0.73rem;
       color: var(--text-sub);
     }
 
@@ -572,7 +572,7 @@
     .sub-content {
       display: none;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
     }
 
     .sub-content.active {
@@ -581,17 +581,17 @@
 
     .sub-content#subTab2.active {
       flex-shrink: 0;
-      gap: 8px;
+      gap: 10px;
     }
 
     .status-card-clean {
       background: var(--card-bg);
       border: 1px solid var(--card-border);
       border-radius: 20px;
-      padding: 18px;
+      padding: 16px 17px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
     }
@@ -623,9 +623,9 @@
       background: linear-gradient(180deg, #FFFFFF, #E2E8F0);
       border: 1px solid #FFFFFF;
       color: #07090D;
-      padding: 16px;
+      padding: 15px 16px;
       border-radius: 16px;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       font-weight: 800;
       cursor: pointer;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
@@ -636,7 +636,7 @@
       background: linear-gradient(135deg, rgba(13, 24, 38, 0.96), rgba(11, 15, 23, 0.98));
       border: 1px solid rgba(56, 189, 248, 0.24);
       border-radius: 16px;
-      padding: 9px 12px;
+      padding: 10px 13px;
       flex-direction: column;
       gap: 4px;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.52);
@@ -660,7 +660,7 @@
     }
 
     .chef-dispatch-text {
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 700;
       color: #FFFFFF;
       line-height: 1.25;
@@ -678,23 +678,23 @@
       cursor: pointer;
     }
 
-    /* Kompakter Button-Block – nicht riesig, sondern sauber proportioniert */
+    /* Perfektes Mittelmaß für Cockpit-Buttons */
     .cockpit-action-box {
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 9px;
       flex-shrink: 0;
     }
 
     .btn-nav-giant {
       width: 100%;
-      height: 52px;
+      height: 54px;
       background: linear-gradient(180deg, #0E2238 0%, #081524 100%);
       border: 1px solid rgba(56, 189, 248, 0.34);
       color: #F0F9FF;
       padding: 0 16px;
-      border-radius: 15px;
-      font-size: 0.98rem;
+      border-radius: 16px;
+      font-size: 1.0rem;
       font-weight: 800;
       letter-spacing: -0.015em;
       display: flex;
@@ -719,13 +719,13 @@
 
     .btn-next-stop-bright {
       width: 100%;
-      height: 46px;
+      height: 48px;
       background: linear-gradient(180deg, #FFFFFF, #E2E8F0);
       color: #07090D;
       border: none;
       padding: 0 16px;
-      border-radius: 14px;
-      font-size: 0.92rem;
+      border-radius: 15px;
+      font-size: 0.94rem;
       font-weight: 800;
       display: flex;
       align-items: center;
@@ -743,13 +743,13 @@
 
     .btn-prev-small {
       width: 100%;
-      height: 38px;
+      height: 40px;
       background: rgba(255, 255, 255, 0.035);
       border: 1px solid rgba(255, 255, 255, 0.08);
       color: var(--text-sub);
       padding: 0 14px;
-      border-radius: 12px;
-      font-size: 0.78rem;
+      border-radius: 13px;
+      font-size: 0.8rem;
       font-weight: 700;
       display: flex;
       align-items: center;
@@ -1791,7 +1791,7 @@
         <div class="panel-card">
           <!-- Hero Content 1 -->
           <div class="hero-content active" id="heroTab1">
-            <div style="font-size: 0.94rem; font-weight: 800;">Intelligente Touren-Erfassung</div>
+            <div style="font-size: 0.95rem; font-weight: 800;">Intelligente Touren-Erfassung</div>
             <div style="font-size: 0.78rem; color: var(--text-sub); margin-top: 4px; line-height: 1.4;">Lade eine Adressliste, einen Lieferschein, eine Datei oder ein Foto hoch. Das System filtert alle echten Zieladressen heraus.</div>
 
             <div class="import-action-grid">
@@ -1843,7 +1843,7 @@
 
           <!-- Hero Content 3 -->
           <div class="hero-content" id="heroTab3">
-            <div style="font-size: 0.94rem; font-weight: 800;">Touren-Manager &amp; Korrektur</div>
+            <div style="font-size: 0.95rem; font-weight: 800;">Touren-Manager &amp; Korrektur</div>
             <div style="font-size: 0.78rem; color: var(--text-sub); margin-top: 4px;">Tippe auf die <strong style="color:var(--accent-bright);">Blaue Nummer</strong> für Direkt-Sprung, nutze die Pfeile oder tippe auf den Stopp zum Bearbeiten.</div>
 
             <div class="manager-hero-stats">
