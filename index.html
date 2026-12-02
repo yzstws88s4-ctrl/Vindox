@@ -78,7 +78,7 @@
       display: flex;
       flex-direction: column;
       position: relative;
-      padding-bottom: 84px;
+      padding-bottom: 92px;
       overflow: hidden;
       background:
         radial-gradient(circle at 50% -12%, rgba(2, 132, 199, 0.14), transparent 50%),
@@ -93,9 +93,9 @@
       padding-bottom: 106px;
     }
 
-    /* Ohne Trennlinie unter dem Header */
+    /* Nahtloser Header ohne Trennlinie */
     header {
-      padding: 12px 20px 10px;
+      padding: 16px 22px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -105,7 +105,7 @@
       position: sticky;
       top: 0;
       z-index: 50;
-      background: linear-gradient(180deg, rgba(7, 9, 13, 0.95) 75%, rgba(7, 9, 13, 0));
+      background: linear-gradient(180deg, rgba(7, 9, 13, 0.96) 75%, rgba(7, 9, 13, 0));
       flex-shrink: 0;
     }
 
@@ -201,7 +201,7 @@
 
     .pwa-update-banner {
       display: none;
-      margin: 8px 20px 0;
+      margin: 8px 22px 0;
       background: linear-gradient(135deg, rgba(14, 34, 52, 0.96), rgba(14, 19, 28, 0.98));
       border: 1px solid rgba(56, 189, 248, 0.42);
       border-radius: 18px;
@@ -256,13 +256,15 @@
       cursor: pointer;
     }
 
+    /* Mehr Luft oben und unten um den mittleren Bereich */
     main {
       flex: 1;
       min-height: 0;
-      padding: 6px 20px 4px;
+      padding: 10px 24px 12px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      justify-content: center;
+      gap: 9px;
     }
 
     .section-title-container {
@@ -273,23 +275,23 @@
     }
 
     .section-subtitle-clean {
-      font-size: 2.25rem;
+      font-size: 1.9rem;
       font-weight: 900;
       color: var(--text-main);
-      letter-spacing: -0.04em;
-      line-height: 1.02;
+      letter-spacing: -0.035em;
+      line-height: 1.05;
     }
 
     .elegant-greeting {
-      font-size: 0.8rem;
+      font-size: 0.76rem;
       font-weight: 700;
       color: var(--text-sub);
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      margin-top: 3px;
+      margin-top: 2px;
       display: none;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
     .elegant-greeting.active {
       display: flex;
@@ -308,7 +310,7 @@
       color: var(--accent-soft);
       font-variant-numeric: tabular-nums;
       font-weight: 800;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       letter-spacing: 0.03em;
       animation: vindoxBluePulseGlow 2.6s ease-in-out infinite;
     }
@@ -321,11 +323,11 @@
     .panel-card {
       background: linear-gradient(180deg, rgba(18, 25, 38, 0.86), rgba(11, 15, 23, 0.92));
       border: 1px solid rgba(56, 189, 248, 0.2);
-      border-radius: 22px;
-      padding: 15px 16px;
+      border-radius: 20px;
+      padding: 13px 15px;
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.05);
       position: relative;
       overflow: hidden;
     }
@@ -467,8 +469,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 7px;
-      font-size: 0.7rem;
+      margin-bottom: 5px;
+      font-size: 0.68rem;
       color: var(--text-sub);
       text-transform: uppercase;
       letter-spacing: 0.06em;
@@ -476,17 +478,17 @@
     }
 
     .current-stop-title {
-      font-size: 1.32rem;
+      font-size: 1.22rem;
       font-weight: 800;
       color: var(--text-main);
       line-height: 1.18;
-      margin-bottom: 3px;
+      margin-bottom: 2px;
     }
 
     .current-stop-address {
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       color: var(--text-sub);
-      margin-bottom: 8px;
+      margin-bottom: 7px;
       display: flex;
       align-items: center;
       gap: 6px;
@@ -501,11 +503,11 @@
 
     .current-stop-note {
       background: rgba(255, 255, 255, 0.025);
-      border-radius: 10px;
-      padding: 8px 11px;
-      font-size: 0.78rem;
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 0.76rem;
       color: var(--text-sub);
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       border-left: 2.5px solid var(--accent-bright);
     }
 
@@ -514,7 +516,7 @@
       background: rgba(255, 255, 255, 0.08);
       border-radius: 3px;
       overflow: hidden;
-      margin-bottom: 7px;
+      margin-bottom: 6px;
     }
 
     .progress-bar-fill {
@@ -528,7 +530,7 @@
     .cockpit-footer {
       display: flex;
       justify-content: space-between;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       color: var(--text-sub);
     }
 
@@ -570,18 +572,16 @@
     .sub-content {
       display: none;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
 
     .sub-content.active {
       display: flex;
     }
 
-    /* Cockpit füllt die verbleibende Höhe exakt bis zur unteren Navigationsleiste */
     .sub-content#subTab2.active {
-      flex: 1;
-      min-height: 0;
-      justify-content: space-between;
+      flex-shrink: 0;
+      gap: 8px;
     }
 
     .status-card-clean {
@@ -634,12 +634,12 @@
     .chef-dispatch-banner {
       display: none;
       background: linear-gradient(135deg, rgba(13, 24, 38, 0.96), rgba(11, 15, 23, 0.98));
-      border: 1px solid rgba(56, 189, 248, 0.25);
+      border: 1px solid rgba(56, 189, 248, 0.24);
       border-radius: 16px;
-      padding: 10px 13px;
+      padding: 9px 12px;
       flex-direction: column;
-      gap: 5px;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+      gap: 4px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.52);
       flex-shrink: 0;
     }
 
@@ -652,7 +652,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.06em;
@@ -660,10 +660,10 @@
     }
 
     .chef-dispatch-text {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 700;
       color: #FFFFFF;
-      line-height: 1.3;
+      line-height: 1.25;
     }
 
     .btn-dismiss-dispatch {
@@ -672,41 +672,37 @@
       border: 1px solid rgba(255, 255, 255, 0.12);
       color: var(--text-sub);
       border-radius: 999px;
-      padding: 4px 11px;
-      font-size: 0.7rem;
+      padding: 3px 10px;
+      font-size: 0.68rem;
       font-weight: 700;
       cursor: pointer;
     }
 
-    /* Buttons füllen den Platz nach unten bündig aus */
+    /* Kompakter Button-Block – nicht riesig, sondern sauber proportioniert */
     .cockpit-action-box {
-      flex: 1;
-      min-height: 0;
       display: flex;
       flex-direction: column;
-      justify-content: stretch;
-      gap: 8px;
+      gap: 7px;
+      flex-shrink: 0;
     }
 
-    /* Dunkler, edler „Jetzt navigieren“-Button */
     .btn-nav-giant {
       width: 100%;
-      flex: 1.35;
-      min-height: 54px;
+      height: 52px;
       background: linear-gradient(180deg, #0E2238 0%, #081524 100%);
       border: 1px solid rgba(56, 189, 248, 0.34);
       color: #F0F9FF;
-      padding: 12px 18px;
-      border-radius: 16px;
-      font-size: 1.06rem;
+      padding: 0 16px;
+      border-radius: 15px;
+      font-size: 0.98rem;
       font-weight: 800;
       letter-spacing: -0.015em;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 9px;
       cursor: pointer;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(125, 211, 252, 0.14);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(125, 211, 252, 0.14);
       text-decoration: none;
     }
 
@@ -716,46 +712,44 @@
     }
 
     .btn-nav-giant svg {
-      width: 20px;
-      height: 20px;
+      width: 18px;
+      height: 18px;
       fill: var(--accent-bright);
     }
 
     .btn-next-stop-bright {
       width: 100%;
-      flex: 1;
-      min-height: 46px;
+      height: 46px;
       background: linear-gradient(180deg, #FFFFFF, #E2E8F0);
       color: #07090D;
       border: none;
-      padding: 11px 16px;
-      border-radius: 15px;
-      font-size: 0.96rem;
+      padding: 0 16px;
+      border-radius: 14px;
+      font-size: 0.92rem;
       font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
       cursor: pointer;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.48);
     }
 
     .btn-next-stop-bright svg {
-      width: 18px;
-      height: 18px;
+      width: 17px;
+      height: 17px;
       fill: #07090D;
     }
 
     .btn-prev-small {
       width: 100%;
-      flex: 0.78;
-      min-height: 38px;
+      height: 38px;
       background: rgba(255, 255, 255, 0.035);
       border: 1px solid rgba(255, 255, 255, 0.08);
       color: var(--text-sub);
-      padding: 9px 14px;
-      border-radius: 13px;
-      font-size: 0.8rem;
+      padding: 0 14px;
+      border-radius: 12px;
+      font-size: 0.78rem;
       font-weight: 700;
       display: flex;
       align-items: center;
@@ -899,7 +893,7 @@
       display: none;
     }
 
-    /* Ohne Trennlinie über der unteren Navigationsleiste */
+    /* Nahtlose Bottom-Nav ohne Trennlinie */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -907,15 +901,14 @@
       transform: translateX(-50%);
       width: 100%;
       max-width: 480px;
-      background: linear-gradient(180deg, rgba(7, 9, 13, 0.84) 0%, rgba(7, 9, 13, 0.98) 35%);
+      background: linear-gradient(180deg, rgba(7, 9, 13, 0) 0%, rgba(7, 9, 13, 0.95) 28%, rgba(7, 9, 13, 0.99) 100%);
       backdrop-filter: blur(28px);
       -webkit-backdrop-filter: blur(28px);
       border-top: none;
       display: flex;
       justify-content: space-around;
-      padding: 10px 0 18px;
+      padding: 12px 0 20px;
       z-index: 90;
-      box-shadow: 0 -16px 32px rgba(7, 9, 13, 0.95);
     }
 
     .nav-item {
@@ -952,7 +945,7 @@
     .nav-item.active::before {
       content: '';
       position: absolute;
-      top: -10px;
+      top: -12px;
       width: 34px;
       height: 3px;
       background: var(--accent-bright);
