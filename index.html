@@ -10,25 +10,27 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Vindox">
   
-  <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIlZpbmRveCBUb3VyIEFwcCIsCiAgInNob3J0X25hbWUiOiAiVmluZG94IiwKICAic3RhcnRfdXJsIjogIi4iLAogICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLAogICJiYWNrZ3JvdW5kX2NvbG9yIjogIiMwMDAwMDAiLAogICJ0aGVtZV9jb2xvciI6ICIjMDAwMDAwIiwKICAiaWNvbnMiOiBbCiAgICB7CiAgICAgICJzcmMiOiAiNDU3MDczMEUtQTBBMi00NTQ2LUIzMTYtQjE1QkU5REQ1RUU0LnBuZyIsCiAgICAgICJzaXplcyI6ICI1MTJ4NTEyIiwKICAgICAgInR5cGUiOiAiaW1hZ2UvcG5nIiwKICAgICAgInB1cnBvc2UiOiAiYW55IG1hc2thYmxlIgogICAgfQogIF0KfQ==">
-  <meta name="theme-color" content="#000000">
+  <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIlZpbmRveCBUb3VyIEFwcCIsCiAgInNob3J0X25hbWUiOiAiVmluZG94IiwKICAic3RhcnRfdXJsIjogIi4iLAogICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLAogICJiYWNrZ3JvdW5kX2NvbG9yIjogIiMwOTBBMEQiLAogICJ0aGVtZV9jb2xvciI6ICIjMDkwQTBEIiwKICAiaWNvbnMiOiBbCiAgICB7CiAgICAgICJzcmMiOiAiNDU3MDczMEUtQTBBMi00NTQ2LUIzMTYtQjE1QkU5REQ1RUU0LnBuZyIsCiAgICAgICJzaXplcyI6ICI1MTJ4NTEyIiwKICAgICAgInR5cGUiOiAiaW1hZ2UvcG5nIiwKICAgICAgInB1cnBvc2UiOiAiYW55IG1hc2thYmxlIgogICAgfQogIF0KfQ==">
+  <meta name="theme-color" content="#090A0D">
   <style>
     :root {
-      --bg: #000000;
-      --card-bg: rgba(8, 11, 18, 0.72);
-      --card-border: rgba(255, 255, 255, 0.07);
-      --card-border-active: rgba(19, 49, 130, 0.45);
+      --bg: #090A0D;
+      --surface-elevated: #111318;
+      --card-bg: rgba(17, 19, 24, 0.88);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --card-border-active: rgba(245, 158, 11, 0.45);
       
-      --accent-main: #0D2463;
-      --accent-bright: #133182;
-      --accent-light: #3B6CE7;
-      --accent-glow: rgba(13, 36, 99, 0.42);
+      --accent-main: #B45309;
+      --accent-bright: #D97706;
+      --accent-light: #F59E0B;
+      --accent-soft: #FBBF24;
+      --accent-glow: rgba(245, 158, 11, 0.28);
       
-      --text-main: #FFFFFF;
-      --text-sub: #94A3B8;
-      --text-muted: #64748B;
+      --text-main: #F8FAFC;
+      --text-sub: #A1A8B3;
+      --text-muted: #6B7280;
       --success: #10B981;
-      --success-bg: rgba(16, 185, 129, 0.12);
+      --success-bg: rgba(16, 185, 129, 0.14);
       --warn: #F59E0B;
       --danger: #EF4444;
     }
@@ -55,7 +57,7 @@
       background: transparent;
     }
     ::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(245, 158, 11, 0.22);
       border-radius: 4px;
     }
 
@@ -76,7 +78,7 @@
       flex-direction: column;
       position: relative;
       padding-bottom: 130px;
-      background: #000000;
+      background: radial-gradient(circle at 50% -10%, rgba(217, 119, 6, 0.08), transparent 45%), var(--bg);
     }
 
     header {
@@ -90,7 +92,7 @@
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(0, 0, 0, 0.88);
+      background: rgba(9, 10, 13, 0.9);
     }
 
     .brand-group {
@@ -105,7 +107,7 @@
       border-radius: 12px;
       object-fit: cover;
       box-shadow: 0 4px 20px var(--accent-glow);
-      border: 1px solid rgba(255,255,255,0.12);
+      border: 1px solid rgba(245, 158, 11, 0.28);
     }
 
     .brand-text h1 {
@@ -142,8 +144,8 @@
     }
 
     .btn-settings-header.configured {
-      border-color: rgba(59, 108, 231, 0.45);
-      color: var(--accent-light);
+      border-color: rgba(245, 158, 11, 0.5);
+      color: var(--accent-soft);
     }
 
     .btn-settings-header.perm-warning::after {
@@ -170,7 +172,7 @@
       border-radius: 20px;
       background: var(--success-bg);
       color: var(--success);
-      border: 1px solid rgba(16, 185, 129, 0.25);
+      border: 1px solid rgba(16, 185, 129, 0.28);
       display: flex;
       align-items: center;
       gap: 6px;
@@ -178,9 +180,9 @@
     }
 
     .network-badge.offline {
-      background: rgba(245, 158, 11, 0.14);
-      color: #FCD34D;
-      border-color: rgba(245, 158, 11, 0.35);
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--accent-soft);
+      border-color: rgba(245, 158, 11, 0.38);
     }
 
     .network-badge.offline .status-dot {
@@ -200,13 +202,13 @@
     .pwa-update-banner {
       display: none;
       margin: 14px 22px 0;
-      background: linear-gradient(135deg, rgba(13, 36, 99, 0.85), rgba(37, 84, 199, 0.45));
-      border: 1px solid rgba(59, 108, 231, 0.75);
+      background: linear-gradient(135deg, rgba(180, 83, 9, 0.55), rgba(17, 19, 24, 0.95));
+      border: 1px solid rgba(245, 158, 11, 0.7);
       border-radius: 18px;
       padding: 14px 16px;
       flex-direction: column;
       gap: 10px;
-      box-shadow: 0 10px 30px rgba(13, 36, 99, 0.55);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
     }
 
     .pwa-update-banner.active {
@@ -231,20 +233,20 @@
       font-weight: 800;
       padding: 3px 8px;
       border-radius: 99px;
-      background: rgba(255, 255, 255, 0.14);
-      color: #93C5FD;
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--accent-soft);
     }
 
     .pwa-update-desc {
       font-size: 0.76rem;
-      color: #E2E8F0;
+      color: #E5E7EB;
       line-height: 1.4;
     }
 
     .btn-pwa-reload {
       width: 100%;
-      background: #FFFFFF;
-      color: #000000;
+      background: linear-gradient(135deg, var(--accent-soft), var(--accent-light));
+      color: #090A0D;
       border: none;
       border-radius: 12px;
       padding: 11px 14px;
@@ -270,7 +272,7 @@
       font-size: 0.72rem;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: var(--text-muted);
+      color: var(--accent-light);
       font-weight: 700;
     }
 
@@ -285,7 +287,7 @@
     .elegant-greeting {
       font-size: 0.88rem;
       font-weight: 700;
-      color: #CBD5E1;
+      color: var(--text-sub);
       letter-spacing: 0.04em;
       text-transform: uppercase;
       margin-top: 8px;
@@ -297,22 +299,22 @@
       display: flex;
     }
 
-    @keyframes pureWhiteGlow {
+    @keyframes warmAmberGlow {
       0%, 100% {
-        text-shadow: 0 0 8px rgba(255, 255, 255, 0.5), 0 0 18px rgba(255, 255, 255, 0.22);
+        text-shadow: 0 0 8px rgba(245, 158, 11, 0.45), 0 0 18px rgba(217, 119, 6, 0.22);
       }
       50% {
-        text-shadow: 0 0 12px rgba(255, 255, 255, 0.9), 0 0 26px rgba(255, 255, 255, 0.4);
+        text-shadow: 0 0 12px rgba(251, 191, 36, 0.78), 0 0 24px rgba(245, 158, 11, 0.35);
       }
     }
 
     .live-clock-white {
-      color: #FFFFFF;
+      color: var(--accent-soft);
       font-variant-numeric: tabular-nums;
       font-weight: 800;
       font-size: 0.9rem;
       letter-spacing: 0.03em;
-      animation: pureWhiteGlow 2.4s ease-in-out infinite;
+      animation: warmAmberGlow 2.6s ease-in-out infinite;
     }
 
     .hero-panel-container {
@@ -327,7 +329,7 @@
       padding: 18px;
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
       position: relative;
       overflow: hidden;
     }
@@ -349,16 +351,16 @@
     }
 
     button, .btn-import-option, .nav-item, .manager-card, .btn-reorder, .btn-proof-trio, .btn-route-sort, .pos-jump-badge {
-      transition: transform 0.12s ease, background-color 0.15s ease;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
     }
 
     button:active, .btn-import-option:active, .nav-item:active, .manager-card:active, .btn-reorder:active, .btn-proof-trio:active, .btn-route-sort:active, .pos-jump-badge:active {
       transform: scale(0.96) !important;
-      filter: brightness(1.15);
+      filter: brightness(1.1);
     }
 
     .btn-import-option {
-      background: rgba(255, 255, 255, 0.025);
+      background: rgba(255, 255, 255, 0.03);
       border: 1px solid var(--card-border);
       border-radius: 14px;
       padding: 16px 10px;
@@ -373,6 +375,11 @@
       text-align: center;
     }
 
+    .btn-import-option:hover {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.07);
+    }
+
     .btn-import-option svg {
       width: 22px;
       height: 22px;
@@ -381,8 +388,8 @@
 
     .scan-progress-card {
       display: none;
-      background: rgba(13, 36, 99, 0.18);
-      border: 1px solid rgba(19, 49, 130, 0.45);
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.42);
       border-radius: 14px;
       padding: 14px;
       margin-top: 12px;
@@ -394,7 +401,7 @@
       font-size: 0.75rem;
       font-weight: 700;
       margin-bottom: 8px;
-      color: #93C5FD;
+      color: var(--accent-soft);
     }
 
     .scan-progress-bar-bg {
@@ -407,7 +414,7 @@
     .scan-progress-bar-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, var(--accent-main), var(--accent-bright));
+      background: linear-gradient(90deg, var(--accent-main), var(--accent-soft));
       border-radius: 3px;
       transition: width 0.25s ease;
     }
@@ -422,7 +429,7 @@
     .btn-route-sort {
       width: 100%;
       background: linear-gradient(135deg, var(--accent-main), var(--accent-bright));
-      border: 1px solid rgba(59, 108, 231, 0.55);
+      border: 1px solid rgba(251, 191, 36, 0.45);
       color: #FFFFFF;
       border-radius: 14px;
       padding: 15px 12px;
@@ -450,9 +457,9 @@
     .route-summary-pill {
       display: none;
       font-size: 0.76rem;
-      color: #93C5FD;
-      background: rgba(13, 36, 99, 0.2);
-      border: 1px solid rgba(19, 49, 130, 0.45);
+      color: var(--accent-soft);
+      background: rgba(245, 158, 11, 0.11);
+      border: 1px solid rgba(245, 158, 11, 0.38);
       border-radius: 12px;
       padding: 12px;
       margin-top: 10px;
@@ -497,18 +504,18 @@
     }
 
     .current-stop-note {
-      background: rgba(255, 255, 255, 0.025);
+      background: rgba(255, 255, 255, 0.03);
       border-radius: 10px;
       padding: 10px 12px;
       font-size: 0.78rem;
       color: var(--text-sub);
       margin-bottom: 14px;
-      border-left: 3px solid var(--accent-bright);
+      border-left: 3px solid var(--accent-light);
     }
 
     .progress-bar-bg {
       height: 6px;
-      background: rgba(255, 255, 255, 0.07);
+      background: rgba(255, 255, 255, 0.08);
       border-radius: 3px;
       overflow: hidden;
       margin-bottom: 8px;
@@ -517,7 +524,7 @@
     .progress-bar-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, var(--accent-main), var(--accent-light));
+      background: linear-gradient(90deg, var(--accent-bright), var(--accent-soft));
       border-radius: 3px;
       transition: width 0.4s ease;
     }
@@ -542,7 +549,7 @@
     }
 
     .manager-stat-box {
-      background: rgba(255, 255, 255, 0.025);
+      background: rgba(255, 255, 255, 0.03);
       border: 1px solid var(--card-border);
       border-radius: 14px;
       padding: 12px;
@@ -601,9 +608,9 @@
     .status-badge-pill {
       font-size: 0.75rem;
       font-weight: 800;
-      color: #93C5FD;
-      background: rgba(13, 36, 99, 0.28);
-      border: 1px solid rgba(59, 108, 231, 0.4);
+      color: var(--accent-soft);
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.38);
       padding: 4px 12px;
       border-radius: 20px;
     }
@@ -611,7 +618,7 @@
     .btn-action-primary {
       width: 100%;
       background: linear-gradient(135deg, var(--accent-main), var(--accent-bright));
-      border: 1px solid rgba(59, 108, 231, 0.4);
+      border: 1px solid rgba(251, 191, 36, 0.42);
       color: #FFFFFF;
       padding: 16px;
       border-radius: 16px;
@@ -624,13 +631,13 @@
     /* FUNK-BANNER VON DER ZENTRALE IM COCKPIT */
     .chef-dispatch-banner {
       display: none;
-      background: rgba(13, 36, 99, 0.36);
-      border: 1px solid rgba(59, 108, 231, 0.75);
+      background: linear-gradient(135deg, rgba(180, 83, 9, 0.28), rgba(17, 19, 24, 0.95));
+      border: 1px solid rgba(245, 158, 11, 0.65);
       border-radius: 16px;
       padding: 12px 14px;
       flex-direction: column;
       gap: 8px;
-      box-shadow: 0 8px 24px rgba(13, 36, 99, 0.45);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
     }
 
     .chef-dispatch-banner.active {
@@ -646,7 +653,7 @@
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: #93C5FD;
+      color: var(--accent-soft);
     }
 
     .chef-dispatch-text {
@@ -660,7 +667,7 @@
       align-self: flex-end;
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid rgba(255, 255, 255, 0.16);
-      color: #E2E8F0;
+      color: #F3F4F6;
       border-radius: 999px;
       padding: 5px 12px;
       font-size: 0.72rem;
@@ -676,8 +683,8 @@
 
     .btn-nav-giant {
       width: 100%;
-      background: linear-gradient(135deg, #091A4A, #0D2463, #133182);
-      border: 1px solid rgba(59, 108, 231, 0.45);
+      background: linear-gradient(135deg, #92400E, #B45309, #D97706);
+      border: 1px solid rgba(251, 191, 36, 0.45);
       color: #FFFFFF;
       padding: 18px;
       border-radius: 16px;
@@ -688,7 +695,7 @@
       justify-content: center;
       gap: 10px;
       cursor: pointer;
-      box-shadow: 0 8px 25px rgba(9, 26, 74, 0.65);
+      box-shadow: 0 8px 25px rgba(217, 119, 6, 0.35);
       text-decoration: none;
     }
 
@@ -700,8 +707,8 @@
 
     .btn-next-stop-bright {
       width: 100%;
-      background: linear-gradient(135deg, #FFFFFF, #E2E8F0);
-      color: #000000;
+      background: linear-gradient(135deg, #FBBF24, #F59E0B);
+      color: #090A0D;
       border: none;
       padding: 16px;
       border-radius: 16px;
@@ -712,18 +719,18 @@
       justify-content: center;
       gap: 8px;
       cursor: pointer;
-      box-shadow: 0 4px 20px rgba(255, 255, 255, 0.14);
+      box-shadow: 0 6px 22px rgba(245, 158, 11, 0.28);
     }
 
     .btn-next-stop-bright svg {
       width: 18px;
       height: 18px;
-      fill: #000000;
+      fill: #090A0D;
     }
 
     .btn-prev-small {
       width: 100%;
-      background: rgba(255, 255, 255, 0.025);
+      background: rgba(255, 255, 255, 0.03);
       border: 1px solid var(--card-border);
       color: var(--text-sub);
       padding: 12px;
@@ -794,16 +801,16 @@
 
     .manager-card.active {
       border-color: var(--card-border-active);
-      box-shadow: 0 0 20px rgba(13, 36, 99, 0.25);
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.16);
     }
 
     .pos-jump-badge {
       min-width: 38px;
       height: 38px;
       border-radius: 11px;
-      background: rgba(13, 36, 99, 0.34);
-      border: 1px solid rgba(59, 108, 231, 0.5);
-      color: #93C5FD;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.48);
+      color: var(--accent-soft);
       font-size: 0.92rem;
       font-weight: 900;
       display: flex;
@@ -861,12 +868,12 @@
     }
 
     .btn-reorder.extreme {
-      color: #93C5FD;
-      border-color: rgba(59, 108, 231, 0.3);
+      color: var(--accent-soft);
+      border-color: rgba(245, 158, 11, 0.34);
     }
 
     .inapp-error-msg {
-      color: #F87171;
+      color: #FCA5A5;
       font-size: 0.76rem;
       font-weight: 700;
       display: none;
@@ -879,7 +886,7 @@
       transform: translateX(-50%);
       width: 100%;
       max-width: 480px;
-      background: rgba(0, 0, 0, 0.94);
+      background: rgba(9, 10, 13, 0.95);
       backdrop-filter: blur(30px);
       -webkit-backdrop-filter: blur(30px);
       border-top: 1px solid rgba(255, 255, 255, 0.1);
@@ -916,9 +923,9 @@
     }
 
     .nav-item.active svg {
-      fill: #3B6CE7;
+      fill: var(--accent-soft);
       transform: scale(1.08);
-      filter: drop-shadow(0 0 8px rgba(19, 49, 130, 0.8));
+      filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.55));
     }
 
     .nav-item.active::before {
@@ -927,15 +934,15 @@
       top: -14px;
       width: 36px;
       height: 3px;
-      background: #2554C7;
+      background: var(--accent-light);
       border-radius: 3px;
-      box-shadow: 0 0 14px rgba(37, 84, 199, 0.9);
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.85);
     }
 
     .modal-overlay {
       position: fixed;
       top: 0; left: 0; right: 0; bottom: 0;
-      background: rgba(0, 0, 0, 0.88);
+      background: rgba(9, 10, 13, 0.88);
       backdrop-filter: blur(25px);
       z-index: 100;
       display: flex;
@@ -955,8 +962,8 @@
     .modal-sheet {
       width: 100%;
       max-width: 480px;
-      background: #05070C;
-      border: 1px solid rgba(19, 49, 130, 0.5);
+      background: var(--surface-elevated);
+      border: 1px solid rgba(245, 158, 11, 0.42);
       border-radius: 28px;
       padding: 18px 22px 26px;
       max-height: 85vh;
@@ -965,7 +972,7 @@
       justify-content: space-between;
       transform: translateY(20px) scale(0.95);
       transition: transform 0.35s cubic-bezier(0.15, 0.85, 0.35, 1.2);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9), 0 0 30px rgba(13, 36, 99, 0.25);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.88), 0 0 30px rgba(245, 158, 11, 0.14);
     }
 
     .modal-overlay.active .modal-sheet {
@@ -1075,8 +1082,8 @@
     }
 
     .input-field {
-      background: rgba(255, 255, 255, 0.025);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 14px;
       padding: 13px 15px;
       color: var(--text-main);
@@ -1088,11 +1095,11 @@
 
     .input-field:focus {
       border-color: var(--accent-light);
-      background: rgba(13, 36, 99, 0.14);
+      background: rgba(245, 158, 11, 0.09);
     }
 
     .permissions-card-clean {
-      background: rgba(255, 255, 255, 0.02);
+      background: rgba(255, 255, 255, 0.025);
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 18px;
       padding: 14px;
@@ -1114,7 +1121,7 @@
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.07em;
-      color: #93C5FD;
+      color: var(--accent-soft);
     }
 
     .btn-perm-refresh {
@@ -1129,8 +1136,8 @@
     }
 
     .perm-tile {
-      background: rgba(0, 0, 0, 0.45);
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(9, 10, 13, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.07);
       border-radius: 14px;
       padding: 11px 12px;
       display: flex;
@@ -1150,8 +1157,8 @@
       width: 34px;
       height: 34px;
       border-radius: 10px;
-      background: rgba(13, 36, 99, 0.32);
-      border: 1px solid rgba(59, 108, 231, 0.35);
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.34);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1161,7 +1168,7 @@
     .perm-icon-box svg {
       width: 17px;
       height: 17px;
-      fill: #93C5FD;
+      fill: var(--accent-soft);
     }
 
     .perm-text-stack {
@@ -1208,14 +1215,14 @@
     }
 
     .perm-status-chip.prompt {
-      background: rgba(245, 158, 11, 0.14);
-      color: #FCD34D;
-      border: 1px solid rgba(245, 158, 11, 0.32);
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--accent-soft);
+      border: 1px solid rgba(245, 158, 11, 0.35);
     }
 
     .btn-perm-action {
       background: linear-gradient(135deg, var(--accent-main), var(--accent-bright));
-      border: 1px solid rgba(59, 108, 231, 0.5);
+      border: 1px solid rgba(251, 191, 36, 0.42);
       color: #FFFFFF;
       font-size: 0.7rem;
       font-weight: 800;
@@ -1232,12 +1239,12 @@
 
     .os-guide-card {
       display: none;
-      background: rgba(13, 36, 99, 0.25);
-      border: 1px solid rgba(59, 108, 231, 0.45);
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.42);
       border-radius: 12px;
       padding: 11px 12px;
       font-size: 0.74rem;
-      color: #E2E8F0;
+      color: #F3F4F6;
       line-height: 1.45;
     }
 
@@ -1248,12 +1255,12 @@
     /* CHEF-PFLICHTEN IM NACHWEIS-MODAL */
     .chef-mandate-banner {
       display: none;
-      background: rgba(13, 36, 99, 0.28);
-      border: 1px solid rgba(59, 108, 231, 0.55);
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.52);
       border-radius: 14px;
       padding: 10px 12px;
       font-size: 0.75rem;
-      color: #DBEAFE;
+      color: #FEF3C7;
       line-height: 1.4;
       font-weight: 600;
     }
@@ -1285,9 +1292,9 @@
     }
 
     .btn-proof-trio.chef-required {
-      border: 2px solid #3B6CE7;
-      background: rgba(19, 49, 130, 0.24);
-      box-shadow: 0 0 18px rgba(59, 108, 231, 0.38);
+      border: 2px solid var(--accent-soft);
+      background: rgba(245, 158, 11, 0.16);
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.28);
     }
 
     .btn-proof-trio.chef-required.fulfilled {
@@ -1303,13 +1310,13 @@
       letter-spacing: 0.05em;
       padding: 2px 6px;
       border-radius: 99px;
-      background: #2554C7;
-      color: #FFFFFF;
+      background: var(--accent-light);
+      color: #090A0D;
     }
 
     .btn-proof-trio.chef-required.fulfilled .mandate-pill {
       background: var(--success);
-      color: #000000;
+      color: #090A0D;
     }
 
     .btn-proof-trio svg {
@@ -1340,7 +1347,7 @@
     .captured-item-thumb {
       position: relative;
       height: 76px;
-      background: rgba(0, 0, 0, 0.6);
+      background: rgba(9, 10, 13, 0.75);
       border: 1px solid var(--card-border-active);
       border-radius: 12px;
       overflow: hidden;
@@ -1357,8 +1364,8 @@
       position: absolute;
       top: 5px;
       left: 5px;
-      background: rgba(0, 0, 0, 0.88);
-      color: #93C5FD;
+      background: rgba(9, 10, 13, 0.9);
+      color: var(--accent-soft);
       font-size: 0.58rem;
       font-weight: 800;
       padding: 2px 5px;
@@ -1370,7 +1377,7 @@
       position: absolute;
       top: 5px;
       right: 5px;
-      background: rgba(239, 68, 68, 0.9);
+      background: rgba(239, 68, 68, 0.92);
       border: none;
       color: #FFF;
       width: 18px;
@@ -1387,7 +1394,7 @@
       display: none;
       flex-direction: column;
       gap: 6px;
-      background: rgba(255, 255, 255, 0.02);
+      background: rgba(255, 255, 255, 0.025);
       border: 1px solid var(--card-border);
       border-radius: 14px;
       padding: 10px 12px;
@@ -1398,8 +1405,8 @@
     }
 
     .signature-container.chef-required {
-      border: 2px solid #3B6CE7;
-      box-shadow: 0 0 18px rgba(59, 108, 231, 0.3);
+      border: 2px solid var(--accent-soft);
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.22);
     }
 
     .signature-container.chef-required.fulfilled {
@@ -1423,7 +1430,7 @@
     .btn-clear-sig {
       background: none;
       border: none;
-      color: var(--accent-light);
+      color: var(--accent-soft);
       font-size: 0.7rem;
       font-weight: 700;
       cursor: pointer;
@@ -1432,7 +1439,7 @@
     .signature-pad {
       width: 100%;
       height: 86px;
-      background: rgba(0, 0, 0, 0.65);
+      background: rgba(9, 10, 13, 0.82);
       border: 1px solid var(--card-border);
       border-radius: 12px;
       touch-action: none;
@@ -1443,17 +1450,17 @@
       overflow: visible;
       border: 1px solid var(--card-border);
       border-radius: 14px;
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(9, 10, 13, 0.78);
     }
 
     .metadata-card {
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(9, 10, 13, 0.78);
       border-radius: 14px;
       overflow: hidden;
     }
 
     .metadata-card-header {
-      background: rgba(13, 36, 99, 0.25);
+      background: rgba(245, 158, 11, 0.14);
       padding: 7px 12px;
       display: flex;
       justify-content: space-between;
@@ -1466,13 +1473,13 @@
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: #93C5FD;
+      color: var(--accent-soft);
     }
 
     .metadata-sync-pill {
       font-size: 0.62rem;
       color: var(--success);
-      background: rgba(16, 185, 129, 0.12);
+      background: rgba(16, 185, 129, 0.14);
       padding: 2px 8px;
       border-radius: 99px;
       font-weight: 700;
@@ -1515,36 +1522,36 @@
     .meta-mono {
       font-family: monospace;
       font-size: 0.68rem;
-      color: #93C5FD;
+      color: var(--accent-soft);
     }
 
     .btn-submit {
       width: 100%;
-      background: linear-gradient(135deg, #1D4ED8, #3B6CE7);
-      border: 1px solid rgba(147, 197, 253, 0.55);
+      background: linear-gradient(135deg, var(--accent-main), var(--accent-bright));
+      border: 1px solid rgba(251, 191, 36, 0.5);
       color: #FFFFFF;
       padding: 15px 16px;
       border-radius: 16px;
       font-size: 0.98rem;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 8px 26px rgba(29, 78, 216, 0.55);
+      box-shadow: 0 8px 26px var(--accent-glow);
       margin-top: 10px;
       flex-shrink: 0;
       transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .btn-submit.blocked {
-      background: #27303F;
-      border-color: rgba(148, 163, 184, 0.28);
-      color: #94A3B8;
+      background: #232730;
+      border-color: rgba(161, 168, 179, 0.28);
+      color: var(--text-sub);
       box-shadow: none;
     }
 
     .success-popup-overlay {
       position: fixed;
       top: 0; left: 0; right: 0; bottom: 0;
-      background: rgba(0, 0, 0, 0.9);
+      background: rgba(9, 10, 13, 0.9);
       backdrop-filter: blur(20px);
       z-index: 200;
       display: flex;
@@ -1564,7 +1571,7 @@
     .success-popup-card {
       width: 100%;
       max-width: 380px;
-      background: #05070C;
+      background: var(--surface-elevated);
       border: 1px solid rgba(16, 185, 129, 0.45);
       border-radius: 26px;
       padding: 26px;
@@ -1573,7 +1580,7 @@
       align-items: center;
       text-align: center;
       gap: 14px;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.9);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85);
     }
 
     .success-icon-circle {
@@ -1611,8 +1618,8 @@
       inset: 0;
       z-index: 9999;
       background:
-        radial-gradient(circle at 50% 0%, rgba(19, 49, 130, 0.35), transparent 55%),
-        #000000;
+        radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.18), transparent 55%),
+        var(--bg);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1626,11 +1633,11 @@
     .driver-login-card {
       width: 100%;
       max-width: 400px;
-      background: rgba(8, 11, 18, 0.94);
-      border: 1px solid rgba(59, 108, 231, 0.45);
+      background: var(--card-bg);
+      border: 1px solid rgba(245, 158, 11, 0.42);
       border-radius: 24px;
       padding: 24px;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85);
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -1649,7 +1656,7 @@
       height: 42px;
       border-radius: 12px;
       object-fit: cover;
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.28);
     }
 
     .driver-login-brand h2 {
@@ -1827,7 +1834,7 @@
           <!-- Hero Content 3 -->
           <div class="hero-content" id="heroTab3">
             <div style="font-size: 0.92rem; font-weight: 700;">Touren-Manager & Korrektur</div>
-            <div style="font-size: 0.78rem; color: var(--text-sub); margin-top: 4px;">Tippe auf die <strong style="color:#93C5FD;">blaue Nummer</strong> für Direkt-Sprung, nutze die Pfeile oder tippe auf den Stopp zum Bearbeiten.</div>
+            <div style="font-size: 0.78rem; color: var(--text-sub); margin-top: 4px;">Tippe auf die <strong style="color:var(--accent-soft);">bernsteinfarbene Nummer</strong> für Direkt-Sprung, nutze die Pfeile oder tippe auf den Stopp zum Bearbeiten.</div>
             
             <div class="manager-hero-stats">
               <div class="manager-stat-box">
@@ -1845,7 +1852,7 @@
 
       <!-- UNTERER INHALT TAB 1 -->
       <div class="sub-content active" id="subTab1">
-        <div class="status-card-clean" id="chefAssignedTourCard" style="display: none; border-color: rgba(59, 108, 231, 0.45);">
+        <div class="status-card-clean" id="chefAssignedTourCard" style="display: none; border-color: rgba(245, 158, 11, 0.45);">
           <div class="status-card-top">
             <h4>Tour von der Zentrale</h4>
             <div class="status-badge-pill" id="chefAssignedTourBadge">Bereit</div>
@@ -1974,7 +1981,7 @@
       <div class="modal-header">
         <div class="modal-title-box">
           <h3>Stopp-Position festlegen</h3>
-          <p id="jumpModalStopLabel" style="font-size:0.76rem; color:#93C5FD; font-weight:700; margin-top:2px;">Stopp</p>
+          <p id="jumpModalStopLabel" style="font-size:0.76rem; color:var(--accent-soft); font-weight:700; margin-top:2px;">Stopp</p>
         </div>
         <button class="close-btn" onclick="closePositionJumpModal()">
           <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
@@ -2084,7 +2091,7 @@
         <input type="text" id="editAddressInput" class="input-field" placeholder="PLZ & Ort">
         <input type="text" id="editNoteInput" class="input-field" placeholder="Notiz / Hinweis für den Fahrer">
         <div style="display: flex; gap: 10px; margin-top: 6px;">
-          <button class="btn-action-primary" style="background: rgba(239, 68, 68, 0.2); color: #EF4444; border: 1px solid rgba(239, 68, 68, 0.4); box-shadow: none;" onclick="deleteStopFromModal()">Löschen</button>
+          <button class="btn-action-primary" style="background: rgba(239, 68, 68, 0.2); color: #FCA5A5; border: 1px solid rgba(239, 68, 68, 0.4); box-shadow: none;" onclick="deleteStopFromModal()">Löschen</button>
           <button class="btn-action-primary" onclick="saveEditedStop()">Speichern</button>
         </div>
       </div>
@@ -2118,7 +2125,7 @@
       <div class="modal-header">
         <div class="modal-title-box">
           <h3>Leistungsnachweis erfassen</h3>
-          <p id="proofModalSubtitle" style="font-size:0.75rem; color:#93C5FD; font-weight:700; margin-top:2px;">Stopp</p>
+          <p id="proofModalSubtitle" style="font-size:0.75rem; color:var(--accent-soft); font-weight:700; margin-top:2px;">Stopp</p>
         </div>
         <button class="close-btn" onclick="closeProofModal()">
           <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
@@ -2146,7 +2153,7 @@
           </button>
         </div>
 
-        <div class="inapp-error-msg" id="proofMandateErrorMsg">Bitte zuerst alle blau umrandeten Pflicht-Nachweise der Zentrale erfassen.</div>
+        <div class="inapp-error-msg" id="proofMandateErrorMsg">Bitte zuerst alle bernsteinfarben umrandeten Pflicht-Nachweise der Zentrale erfassen.</div>
 
         <div class="media-section-label" id="mediaListLabel" style="display:none;">Erfasste Medien</div>
         <div class="captured-items-grid" id="capturedItemsGrid"></div>
@@ -2476,7 +2483,7 @@
 
       const stopCount = pendingChefTourCandidate.stops.length;
       const titleText = pendingChefTourCandidate.title || 'Zugewiesene Tour';
-      const noteText = pendingChefTourCandidate.notes ? `<br><span style="color:#93C5FD;">Hinweis:</span> ${pendingChefTourCandidate.notes}` : '';
+      const noteText = pendingChefTourCandidate.notes ? `<br><span style="color:var(--accent-soft);">Hinweis:</span> ${pendingChefTourCandidate.notes}` : '';
       badge.innerText = `${stopCount} Stopps`;
       details.innerHTML = `<strong style="color:#FFFFFF;">${titleText}</strong> liegt für dich in der Zentrale bereit.${noteText}`;
       card.style.display = 'flex';
@@ -4019,7 +4026,7 @@
       sigCtx = sigCanvas.getContext('2d');
       sigCanvas.width = sigCanvas.offsetWidth || 380;
       sigCanvas.height = sigCanvas.offsetHeight || 86;
-      sigCtx.strokeStyle = "#3B6CE7";
+      sigCtx.strokeStyle = "#F59E0B";
       sigCtx.lineWidth = 2.5;
       sigCtx.lineCap = "round";
 
@@ -4074,7 +4081,7 @@
       if (missing.length > 0) {
         const errMsg = document.getElementById('proofMandateErrorMsg');
         if (errMsg) {
-          errMsg.innerText = `Abschluss gesperrt: Bitte zuerst ${missing.join(' & ')} (blau umrandete Pflicht der Zentrale) erfassen.`;
+          errMsg.innerText = `Abschluss gesperrt: Bitte zuerst ${missing.join(' & ')} (bernsteinfarben umrandete Pflicht der Zentrale) erfassen.`;
           errMsg.style.display = 'block';
         }
         return;
@@ -4215,4 +4222,3 @@
   </script>
 </body>
 </html>
-
