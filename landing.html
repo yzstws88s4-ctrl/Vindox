@@ -304,35 +304,32 @@
       line-height: 1.6;
     }
 
-    /* Vergleichsbox */
+    /* Vergleichsbox (ohne störenden helleren Außenkasten) */
     .comparison-box {
-      margin: 60px 0;
-      background: var(--surface-solid);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 30px;
+      margin: 70px 0;
+      padding: 6px 0;
     }
 
     .comparison-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 20px;
+      gap: 22px;
     }
 
     .comp-card {
       padding: 24px;
-      border-radius: 14px;
+      border-radius: 18px;
     }
 
     .comp-card.before {
-      background: rgba(15, 23, 42, 0.6);
-      border: 1px solid rgba(239, 68, 68, 0.35);
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(239, 68, 68, 0.42);
     }
 
     .comp-card.after {
-      background: linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(30, 41, 59, 0.6) 100%);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      box-shadow: 0 10px 30px -10px rgba(16, 185, 129, 0.1);
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(16, 185, 129, 0.42);
+      box-shadow: 0 12px 30px -12px rgba(16, 185, 129, 0.12);
     }
 
     .comp-title {
@@ -880,42 +877,42 @@
 
     <!-- Vorher / Nachher Vergleich -->
     <div class="comparison-box" id="comparison">
-      <h2 style="text-align:center; margin-top:0; font-size:22px; font-weight:800;">Der Vindox Unterschied im Alltag</h2>
-      <p style="text-align:center; color:var(--text-sub); margin-bottom:24px; font-size:14px;">Warum herkömmliche Workarounds und teure Altsysteme ausgedient haben.</p>
+      <h2 class="section-title" style="margin-top: 0;">Der Vindox Unterschied im Alltag</h2>
+      <p class="section-subtitle">Wo klassische Zettelwirtschaft und Chat-Workarounds im Betrieb Zeit und Geld kosten – und was ein klares System verändert.</p>
 
       <div class="comparison-grid">
         <div class="comp-card before">
           <div class="comp-title">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-            <span style="color: #ffffff;">Ohne Vindox (Bisherig)</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            <span style="color: #fca5a5;">Ohne Vindox (Bisherig)</span>
           </div>
           <ul class="comp-list">
             <li>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.5" style="flex-shrink:0; margin-top:4px;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.5" style="flex-shrink:0; margin-top:4px;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
               <div>
                 <strong>Aussage gegen Aussage:</strong>
-                <p>Kunden behaupten, die Lieferung war beschädigt oder kam zu spät.</p>
+                <p>Bei Beanstandungen, fehlenden Nachweisen oder strittigen Zeiten fehlen belastbare Belege.</p>
               </div>
             </li>
             <li>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.5" style="flex-shrink:0; margin-top:4px;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.5" style="flex-shrink:0; margin-top:4px;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
               <div>
-                <strong>WhatsApp & Zettel-Chaos:</strong>
-                <p>Adressen werden mühsam über Chatgruppen verteilt, Fahrer verfahren sich.</p>
+                <strong>Chat- &amp; Zettel-Chaos:</strong>
+                <p>Stopps werden verstreut weitergegeben, Reihenfolgen sind unklar und Rückfragen bremsen die Tour.</p>
               </div>
             </li>
             <li>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.5" style="flex-shrink:0; margin-top:4px;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.5" style="flex-shrink:0; margin-top:4px;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
               <div>
-                <strong>Blinder Fleck im Büro:</strong>
-                <p>Der Chef weiß nie genau, wo sich seine Fahrer gerade befinden.</p>
+                <strong>Blinder Fleck in der Dispo:</strong>
+                <p>Ohne Live-Status erfährt das Büro oft erst spät, wo ein Stopp hängt oder ob eine Tour planmäßig läuft.</p>
               </div>
             </li>
             <li>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.5" style="flex-shrink:0; margin-top:4px;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.5" style="flex-shrink:0; margin-top:4px;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
               <div>
-                <strong>Mühsame Abrechnung:</strong>
-                <p>Stundenlanges Zusammensuchen von Belegen für die Monatsrechnung.</p>
+                <strong>Zähe Abrechnung:</strong>
+                <p>Fahrerlisten, Notizen und Belege müssen mühsam zusammengetragen und geprüft werden.</p>
               </div>
             </li>
           </ul>
@@ -930,29 +927,29 @@
             <li>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" style="flex-shrink:0; margin-top:4px;"><polyline points="20 6 9 17 4 12"/></svg>
               <div>
-                <strong>Gerichtsfeste Beweise:</strong>
-                <p>SHA-256 Hash, GPS & Fotobeweis schlagen jede unberechtigte Reklamation.</p>
+                <strong>Nachvollziehbare Nachweise:</strong>
+                <p>GPS-Koordinaten, Zeitstempel, Foto, Unterschrift und SHA-256-Hash sichern jeden Stopp ab.</p>
               </div>
             </li>
             <li>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" style="flex-shrink:0; margin-top:4px;"><polyline points="20 6 9 17 4 12"/></svg>
               <div>
-                <strong>Perfekte Routen in Sekunden:</strong>
-                <p>KI liest Zettel ein, OSRM optimiert die Straße inkl. Heimweg automatisch.</p>
+                <strong>Strukturierte Touren &amp; Routing:</strong>
+                <p>Adressen per KI/OCR erfassen und mit OSRM inkl. Heimweg sinnvoll auf der Straße planen.</p>
               </div>
             </li>
             <li>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" style="flex-shrink:0; margin-top:4px;"><polyline points="20 6 9 17 4 12"/></svg>
               <div>
-                <strong>Live-Monitor im Büro:</strong>
-                <p>Volle Flottenübersicht in Echtzeit, während Sie Ihren Kaffee trinken.</p>
+                <strong>Klarer Überblick im Büro:</strong>
+                <p>Fortschritt und Status laufender Touren im Command Center einsehen, statt ständig nachzufragen.</p>
               </div>
             </li>
             <li>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" style="flex-shrink:0; margin-top:4px;"><polyline points="20 6 9 17 4 12"/></svg>
               <div>
-                <strong>Rechnung per Mausklick:</strong>
-                <p>Saubere PDFs direkt aus den erfassten Touren generieren und versenden.</p>
+                <strong>Schnellere Rechnungsstellung:</strong>
+                <p>Erledigte Touren sauber gebündelt übernehmen und PDF-Rechnungen direkt erstellen.</p>
               </div>
             </li>
           </ul>
@@ -1344,7 +1341,6 @@
       const annualIncidents = isYear ? incidentsInput : (incidentsInput * 12);
       const annualCourtCases = courtCases;
 
-      // Konservative, praxisnahe Richtwerte
       const savingTourAnnual = Math.round(annualTours * 1.10);
       const savingSpritAnnual = Math.round(annualTours * 0.45);
       const savingReklamationAnnual = Math.round(annualIncidents * 55);
@@ -1366,7 +1362,6 @@
       const dispGericht = Math.round(savingGerichtAnnual * uiMultiplier);
       const dispCost = Math.round(softwareCostAnnual * uiMultiplier);
 
-      const totalSavingsAnnual = savingTourAnnual + savingSpritAnnual + savingReklamationAnnual + savingGerichtAnnual;
       const dispGrossSavings = dispTour + dispSprit + dispReklamation + dispGericht;
       const dispNetProfit = dispGrossSavings - dispCost;
 
