@@ -155,7 +155,7 @@
       width: 100%;
     }
 
-    /* NEUES ATF (Above The Fold) DESIGN – Kompromisslos & Präsent */
+    /* ATF Hero */
     .hero {
       text-align: center;
       padding: 70px 0 60px 0;
@@ -376,11 +376,253 @@
       padding: 0;
     }
 
+    /* Wirtschaftlichkeitsrechner */
+    .calc-box {
+      background: linear-gradient(135deg, #0b1329 0%, #030712 100%);
+      border: 1px solid rgba(37, 99, 235, 0.32);
+      border-radius: 24px;
+      padding: 36px;
+      margin: 60px 0;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+    }
+
+    .calc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    .calc-period-toggle {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .calc-toggle-btn {
+      background: transparent;
+      color: #9ca3af;
+      border: none;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 7px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s ease;
+    }
+
+    .calc-toggle-btn.active {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    .calc-main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .calc-inputs-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      padding: 24px;
+      border-radius: 18px;
+    }
+
+    .calc-slider-item {
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .calc-slider-item:last-of-type {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .calc-slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-weight: 700;
+      font-size: 13.5px;
+      margin-bottom: 5px;
+      color: #f9fafb;
+    }
+
+    .calc-slider-val {
+      color: #60a5fa;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .calc-slider-hint {
+      font-size: 11.5px;
+      color: #9ca3af;
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+
+    .calc-range {
+      width: 100%;
+      height: 6px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.12);
+      accent-color: #2563eb;
+      cursor: pointer;
+    }
+
+    .calc-preset-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .calc-preset-btn {
+      background: rgba(37, 99, 235, 0.1);
+      border: 1px solid rgba(37, 99, 235, 0.3);
+      color: #93c5fd;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s ease;
+    }
+
+    .calc-preset-btn:hover {
+      background: rgba(37, 99, 235, 0.22);
+      color: #ffffff;
+    }
+
+    .calc-results-panel {
+      background: rgba(37, 99, 235, 0.05);
+      border: 1px solid rgba(37, 99, 235, 0.3);
+      border-radius: 18px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .calc-cat-card {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .calc-cat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 4px;
+    }
+
+    .calc-cat-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #f9fafb;
+    }
+
+    .calc-cat-amount {
+      font-size: 14px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .calc-cat-desc {
+      font-size: 12px;
+      color: #9ca3af;
+      line-height: 1.45;
+      margin-bottom: 8px;
+    }
+
+    .calc-bar-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .calc-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+      width: 0%;
+    }
+
+    .calc-summary-box {
+      margin-top: 4px;
+      padding: 18px;
+      border-radius: 16px;
+      background: rgba(3, 7, 18, 0.65);
+      border: 1px solid rgba(37, 99, 235, 0.4);
+    }
+
+    .calc-summary-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: #9ca3af;
+      margin-bottom: 8px;
+    }
+
+    .calc-net-box {
+      text-align: center;
+      padding-top: 12px;
+      margin-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .calc-details-toggle {
+      background: transparent;
+      border: none;
+      color: #93c5fd;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 0 0 0;
+      font-family: inherit;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .calc-details-box {
+      display: none;
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 11.5px;
+      color: #cbd5e1;
+      line-height: 1.55;
+    }
+
+    .calc-details-box.open {
+      display: block;
+    }
+
     @media (max-width: 840px) {
       .comparison-grid { grid-template-columns: 1fr; }
       .nav-links { display: none; }
       header { padding: 12px 16px; }
       .calc-main-grid { grid-template-columns: 1fr !important; }
+      .calc-box { padding: 22px 16px; }
+      .calc-inputs-panel, .calc-results-panel { padding: 18px 16px; }
       .hero-stats-row { gap: 20px; }
     }
 
@@ -531,7 +773,7 @@
 
   <div class="container">
     
-    <!-- Hero Section (Neues, extrem sauberes ATF Design) -->
+    <!-- Hero Section -->
     <section class="hero">
       <div class="hero-pretitle">
         <span>B2B Operations & Beweissicherung</span>
@@ -541,7 +783,6 @@
         Vindox verbindet ultraleichte mobile Fahrer-Apps mit einem kompromisslosen Kontrollzentrum für Flotten und Servicebetriebe. Inklusive KI-Zettelleser, OSRM-Straßenrouting und SHA-256 Audit-Trail.
       </p>
 
-      <!-- Subtiler Trust-Row unter der Subline -->
       <div class="hero-stats-row">
         <div class="hero-stat-item">
           <div class="hero-stat-num">100%</div>
@@ -696,106 +937,145 @@
       </div>
     </div>
 
-    <!-- Wirtschaftlichkeits-Rechner (4 Kategorien: Fahrer, Stopps, Reklamationen, Gerichtsfälle) -->
-    <div class="calc-box" id="roi" style="background: linear-gradient(135deg, #0b1329 0%, #030712 100%); border: 1px solid rgba(37, 99, 235, 0.3); border-radius: 24px; padding: 36px; margin: 60px 0; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.8);">
+    <!-- Wirtschaftlichkeits-Rechner -->
+    <div class="calc-box" id="roi">
       
-      <!-- Header -->
-      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 32px; flex-wrap: wrap; gap: 20px;">
+      <div class="calc-header">
         <div>
           <span style="font-size: 11px; font-weight: 800; color: #60a5fa; text-transform: uppercase; letter-spacing: 0.1em; display: block; margin-bottom: 6px;">ROI & Wirtschaftlichkeit</span>
           <h2 style="margin: 0; font-size: 26px; font-weight: 800; color: #f9fafb; letter-spacing: -0.02em;">Der Ersparnis- & Mehrwert-Rechner</h2>
-          <p style="color: #9ca3af; margin: 6px 0 0 0; font-size: 14px;">Ermitteln Sie Ihren echten Netto-Vorteil – sauber aufgeschlüsselt nach Ihren tatsächlichen Betriebswerten.</p>
+          <p style="color: #9ca3af; margin: 6px 0 0 0; font-size: 14px; max-width: 650px;">Jede Kategorie einzeln aufgeschlüsselt: Sie sehen sofort, wo Vindox Zeit, Kraftstoff, Reklamationen und Streitkosten spart.</p>
         </div>
         
-        <!-- Toggle (Monatlich / Jährlich) -->
-        <div style="display: flex; flex-direction: column; gap: 12px; align-items: flex-end;">
-          <div style="display: inline-flex; background: rgba(255, 255, 255, 0.05); padding: 4px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.08);">
-            <button id="btnPeriodMonth" class="calc-toggle-btn active" onclick="setPeriod('month')" style="background: #2563eb; color: #fff; border: none; padding: 6px 14px; font-size: 12px; font-weight: 700; border-radius: 7px; cursor: pointer;">Monatlich</button>
-            <button id="btnPeriodYear" class="calc-toggle-btn" onclick="setPeriod('year')" style="background: transparent; color: #9ca3af; border: none; padding: 6px 14px; font-size: 12px; font-weight: 700; border-radius: 7px; cursor: pointer;">J&auml;hrlich</button>
-          </div>
+        <div class="calc-period-toggle">
+          <button id="btnPeriodMonth" class="calc-toggle-btn active" onclick="setPeriod('month')">Monatlich</button>
+          <button id="btnPeriodYear" class="calc-toggle-btn" onclick="setPeriod('year')">J&auml;hrlich</button>
         </div>
       </div>
 
-      <!-- Grid: Links die 4 Kategorien (Regler), Rechts das Ergebnis -->
-      <div style="display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 36px; align-items: center;" class="calc-main-grid">
+      <div class="calc-main-grid">
         
-        <!-- Linke Seite: Die 4 Kategorien -->
-        <div style="display: flex; flex-direction: column; gap: 20px; background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.06); padding: 24px; border-radius: 18px;">
-          
-          <!-- Kategorie 1: Fahrer -->
-          <div>
-            <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 13.5px; margin-bottom: 6px; color: #f9fafb;">
-              <span>1. Fahrer / Fahrzeuge:</span>
-              <span id="valDrivers" style="color: #60a5fa; font-size: 15px;">5</span>
-            </div>
-            <input type="range" id="inputDrivers" min="1" max="50" value="5" oninput="calculateROI()" style="width: 100%; height: 6px; border-radius: 5px; background: rgba(255,255,255,0.1); accent-color: #2563eb; cursor: pointer;">
+        <!-- Linke Seite: Eingaben & Schnell-Szenarien -->
+        <div class="calc-inputs-panel">
+          <div style="font-size: 12px; font-weight: 800; color: #93c5fd; text-transform: uppercase; letter-spacing: 0.05em;">1. Ihre Betriebswerte anpassen</div>
+
+          <div class="calc-preset-row">
+            <button type="button" class="calc-preset-btn" onclick="applyPreset('solo')">Solo-Fahrer (1)</button>
+            <button type="button" class="calc-preset-btn" onclick="applyPreset('small')">Kleinflotte (5)</button>
+            <button type="button" class="calc-preset-btn" onclick="applyPreset('fleet')">Größere Flotte (15)</button>
           </div>
 
-          <!-- Kategorie 2: Stopps / Touren -->
-          <div>
-            <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 13.5px; margin-bottom: 6px; color: #f9fafb;">
-              <span>2. Stopps / Auftr&auml;ge (<span id="lblTourPeriod">pro Monat</span>):</span>
-              <span id="valTours" style="color: #60a5fa; font-size: 15px;">150</span>
+          <div class="calc-slider-item">
+            <div class="calc-slider-head">
+              <span>Fahrer / Fahrzeuge</span>
+              <span id="valDrivers" class="calc-slider-val">5</span>
             </div>
-            <input type="range" id="inputTours" min="20" max="2000" step="10" value="150" oninput="calculateROI()" style="width: 100%; height: 6px; border-radius: 5px; background: rgba(255,255,255,0.1); accent-color: #2563eb; cursor: pointer;">
+            <div class="calc-slider-hint">Steuert automatisch den passenden Tarif (Solo 49 &euro; bis 1 Fahrer, Flotte 149 &euro; ab 2 Fahrern).</div>
+            <input type="range" id="inputDrivers" class="calc-range" min="1" max="50" value="5" oninput="calculateROI()">
           </div>
 
-          <!-- Kategorie 3: Reklamationen -->
-          <div>
-            <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 13.5px; margin-bottom: 6px; color: #f9fafb;">
-              <span>3. Reklamationen (<span id="lblReklamationPeriod">pro Monat</span>):</span>
-              <span id="valIncidents" style="color: #60a5fa; font-size: 15px;">4</span>
+          <div class="calc-slider-item">
+            <div class="calc-slider-head">
+              <span>Stopps / Auftr&auml;ge (<span id="lblTourPeriod">pro Monat</span>)</span>
+              <span id="valTours" class="calc-slider-val">150</span>
             </div>
-            <input type="range" id="inputIncidents" min="0" max="30" value="4" oninput="calculateROI()" style="width: 100%; height: 6px; border-radius: 5px; background: rgba(255,255,255,0.1); accent-color: #2563eb; cursor: pointer;">
+            <div class="calc-slider-hint">Basis für OSRM-Routenoptimierung, weniger Fehlfahrten und schnellere Disposition/Abrechnung.</div>
+            <input type="range" id="inputTours" class="calc-range" min="20" max="2000" step="10" value="150" oninput="calculateROI()">
           </div>
 
-          <!-- Kategorie 4: Gerichtsfälle -->
-          <div>
-            <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 13.5px; margin-bottom: 6px; color: #f9fafb;">
-              <span>4. Gerichtsfälle / Streitfälle (<span id="lblCourtPeriod">pro Jahr</span>):</span>
-              <span id="valCourt" style="color: #60a5fa; font-size: 15px;">1</span>
+          <div class="calc-slider-item">
+            <div class="calc-slider-head">
+              <span>Reklamationen (<span id="lblReklamationPeriod">pro Monat</span>)</span>
+              <span id="valIncidents" class="calc-slider-val">4</span>
             </div>
-            <input type="range" id="inputCourt" min="0" max="10" value="1" oninput="calculateROI()" style="width: 100%; height: 6px; border-radius: 5px; background: rgba(255,255,255,0.1); accent-color: #2563eb; cursor: pointer;">
+            <div class="calc-slider-hint">Unberechtigte Beanstandungen, Gutschriften oder Nachfahrten ohne lückenlosen Nachweis.</div>
+            <input type="range" id="inputIncidents" class="calc-range" min="0" max="30" value="4" oninput="calculateROI()">
           </div>
 
-          <div style="font-size: 11.5px; color: #9ca3af; line-height: 1.4; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 10px;">
-            ℹ️ <strong>Transparente Logik:</strong> Automatische Tarif-Erkennung (Solo 49 &euro; bis 1 Fahrer, Flotte 149 &euro; ab 2 Fahrern).
+          <div class="calc-slider-item">
+            <div class="calc-slider-head">
+              <span>Gerichtsfälle / Streitfälle (<span id="lblCourtPeriod">pro Jahr</span>)</span>
+              <span id="valCourt" class="calc-slider-val">1</span>
+            </div>
+            <div class="calc-slider-hint">Eskalierte Streitfälle oder Forderungsausfälle, bei denen harte Beweise den Ausschlag geben.</div>
+            <input type="range" id="inputCourt" class="calc-range" min="0" max="10" value="1" oninput="calculateROI()">
+          </div>
+
+          <div style="font-size: 11.5px; color: #9ca3af; line-height: 1.45; background: rgba(37, 99, 235, 0.08); border: 1px solid rgba(37, 99, 235, 0.2); padding: 10px 12px; border-radius: 10px;">
+            Aktiver Tarif in der Kalkulation: <strong id="lblActiveTariff" style="color: #f9fafb;">Vindox Flotte (149 &euro; / Monat netto)</strong>
           </div>
         </div>
 
-        <!-- Rechte Seite: Aufschlüsselung & Netto-Vorteil -->
-        <div style="background: rgba(37, 99, 235, 0.06); border: 1px solid rgba(37, 99, 235, 0.3); border-radius: 18px; padding: 26px; display: flex; flex-direction: column; justify-content: space-between;">
-          
-          <div style="font-size: 12px; font-weight: 800; color: #93c5fd; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 16px;">Wertschöpfung & Ersparnis</div>
+        <!-- Rechte Seite: Aufschlüsselung nach Kategorien & Netto-Ergebnis -->
+        <div class="calc-results-panel">
+          <div style="font-size: 12px; font-weight: 800; color: #93c5fd; text-transform: uppercase; letter-spacing: 0.05em;">2. Aufschlüsselung nach Nutzen-Kategorien</div>
 
-          <div style="display: flex; flex-direction: column; gap: 10px; font-size: 13px;">
-            <div style="display: flex; justify-content: space-between; padding-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.06);">
-              <span style="color: #9ca3af;">Abgewendete Reklamationen:</span>
-              <span id="resReklamation" style="color: #f87171; font-weight: 700;">300 &euro;</span>
+          <!-- Kategorie 1 -->
+          <div class="calc-cat-card">
+            <div class="calc-cat-top">
+              <span class="calc-cat-title">Abgewendete Reklamationen</span>
+              <span id="resReklamation" class="calc-cat-amount" style="color: #f87171;">3.600 &euro;</span>
             </div>
-            <div style="display: flex; justify-content: space-between; padding-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.06);">
-              <span style="color: #9ca3af;">Sprit & Weg (OSRM-Routing):</span>
-              <span id="resSprit" style="color: #34d399; font-weight: 700;">120 &euro;</span>
-            </div>
-            <div style="display: flex; justify-content: space-between; padding-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.06);">
-              <span style="color: #9ca3af;">Bürozeit & Zettel-Entlastung:</span>
-              <span id="resTour" style="color: #fbbf24; font-weight: 700;">225 &euro;</span>
-            </div>
-            <div style="display: flex; justify-content: space-between; padding-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.06);">
-              <span style="color: #9ca3af;">Abgewendete Gerichtskosten:</span>
-              <span id="resGericht" style="color: #a78bfa; font-weight: 700;">1.500 &euro;</span>
-            </div>
-            <div style="display: flex; justify-content: space-between; padding-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.06);">
-              <span style="color: #9ca3af;">Vindox Software-Invest:</span>
-              <span id="resCost" style="color: #93c5fd; font-weight: 700;">- 1.788 &euro;</span>
-            </div>
+            <div class="calc-cat-desc">GPS-Koordinaten, Zeitstempel, Foto und Unterschrift (SHA-256) widerlegen unberechtigte Beanstandungen und sparen Nachfahrten sowie Gutschriften.</div>
+            <div class="calc-bar-track"><div id="barReklamation" class="calc-bar-fill" style="background: #f87171;"></div></div>
           </div>
 
-          <!-- Endergebnis Box -->
-          <div style="margin-top: 18px; padding-top: 18px; border-top: 1px solid rgba(37, 99, 235, 0.4); text-align: center;">
-            <div style="font-size: 11px; font-weight: 800; color: #9ca3af; letter-spacing: 0.08em; text-transform: uppercase;" id="lblResultTitle">Netto-Vorteil (Zeit & Geld)</div>
-            <div style="font-size: clamp(30px, 4vw, 40px); font-weight: 800; color: #60a5fa; margin: 4px 0;" id="resProfit">357 &euro;</div>
-            <div style="font-size: 11.5px; color: #9ca3af;" id="lblProfitSubtitle">Echtes Ersparnis-Plus nach Abzug aller Kosten</div>
+          <!-- Kategorie 2 -->
+          <div class="calc-cat-card">
+            <div class="calc-cat-top">
+              <span class="calc-cat-title">Sprit & Weg (OSRM-Routing)</span>
+              <span id="resSprit" class="calc-cat-amount" style="color: #34d399;">1.440 &euro;</span>
+            </div>
+            <div class="calc-cat-desc">Schnellere Straßen-Routen ab Live-GPS, weniger Umwege und automatischer Heimweg zur Firmenadresse senken Kilometer und Kraftstoffkosten.</div>
+            <div class="calc-bar-track"><div id="barSprit" class="calc-bar-fill" style="background: #34d399;"></div></div>
+          </div>
+
+          <!-- Kategorie 3 -->
+          <div class="calc-cat-card">
+            <div class="calc-cat-top">
+              <span class="calc-cat-title">Bürozeit, Dispo & Abrechnung</span>
+              <span id="resTour" class="calc-cat-amount" style="color: #fbbf24;">2.700 &euro;</span>
+            </div>
+            <div class="calc-cat-desc">KI-Zettelleser, Live-Monitor im Büro und PDF-Rechnungen auf Knopfdruck ersetzen Abtippen, Rückfragen und langes Belegsuchen.</div>
+            <div class="calc-bar-track"><div id="barTour" class="calc-bar-fill" style="background: #fbbf24;"></div></div>
+          </div>
+
+          <!-- Kategorie 4 -->
+          <div class="calc-cat-card">
+            <div class="calc-cat-top">
+              <span class="calc-cat-title">Abgewendete Gerichtskosten & Streit</span>
+              <span id="resGericht" class="calc-cat-amount" style="color: #a78bfa;">1.500 &euro;</span>
+            </div>
+            <div class="calc-cat-desc">Manipulationsgeschützte Protokolle statt „Aussage gegen Aussage“ stärken Ihre Position bei Streitfällen und Forderungen.</div>
+            <div class="calc-bar-track"><div id="barGericht" class="calc-bar-fill" style="background: #a78bfa;"></div></div>
+          </div>
+
+          <!-- Gesamtergebnis -->
+          <div class="calc-summary-box">
+            <div class="calc-summary-row">
+              <span>Brutto-Ersparnis &amp; Mehrwert (alle Kategorien):</span>
+              <strong id="resGrossSavings" style="color: #f9fafb;">9.240 &euro;</strong>
+            </div>
+            <div class="calc-summary-row" style="margin-bottom: 0;">
+              <span>Vindox Software-Invest:</span>
+              <strong id="resCost" style="color: #93c5fd;">- 1.788 &euro;</strong>
+            </div>
+
+            <div class="calc-net-box">
+              <div style="font-size: 11px; font-weight: 800; color: #9ca3af; letter-spacing: 0.08em; text-transform: uppercase;" id="lblResultTitle">Monatlicher Netto-Vorteil</div>
+              <div style="font-size: clamp(30px, 4vw, 40px); font-weight: 800; color: #60a5fa; margin: 4px 0;" id="resProfit">621 &euro;</div>
+              <div style="font-size: 11.5px; color: #9ca3af;" id="lblProfitSubtitle">Echtes Ersparnis-Plus nach Abzug aller Monatskosten</div>
+
+              <button type="button" class="calc-details-toggle" onclick="toggleCalcDetails()">Rechenlogik &amp; Annahmen einsehen</button>
+              <div id="calcDetailsBox" class="calc-details-box">
+                <strong>So wird gerechnet (konservative Richtwerte):</strong><br>
+                • <strong>Reklamationen:</strong> 75 &euro; durchschnittlicher Aufwand/Schaden pro Fall.<br>
+                • <strong>Sprit &amp; Weg:</strong> 0,80 &euro; Kraftstoff-/Streckenersparnis pro Stopp durch OSRM-Routing.<br>
+                • <strong>Bürozeit &amp; Abrechnung:</strong> 1,50 &euro; Zeit-/Verwaltungswert pro Stopp durch KI-Erfassung, Live-Monitor &amp; PDF-Rechnung.<br>
+                • <strong>Gerichtsfälle:</strong> 1.500 &euro; abgewendeter Streit-/Kostenaufwand pro Fall.<br>
+                • <strong>Tarif:</strong> 49 &euro;/Monat (1 Fahrer) bzw. 149 &euro;/Monat (ab 2 Fahrern). Alle Werte sind Richtwerte zur Orientierung.
+              </div>
+            </div>
           </div>
 
         </div>
@@ -935,10 +1215,8 @@
 
     function setPeriod(period) {
       currentPeriod = period;
-      document.getElementById('btnPeriodMonth').style.background = period === 'month' ? '#2563eb' : 'transparent';
-      document.getElementById('btnPeriodMonth').style.color = period === 'month' ? '#fff' : '#9ca3af';
-      document.getElementById('btnPeriodYear').style.background = period === 'year' ? '#2563eb' : 'transparent';
-      document.getElementById('btnPeriodYear').style.color = period === 'year' ? '#fff' : '#9ca3af';
+      document.getElementById('btnPeriodMonth').classList.toggle('active', period === 'month');
+      document.getElementById('btnPeriodYear').classList.toggle('active', period === 'year');
 
       if (period === 'year') {
         document.getElementById('lblTourPeriod').innerText = 'pro Jahr';
@@ -951,6 +1229,36 @@
       }
 
       calculateROI();
+    }
+
+    function applyPreset(type) {
+      const driversEl = document.getElementById('inputDrivers');
+      const toursEl = document.getElementById('inputTours');
+      const incidentsEl = document.getElementById('inputIncidents');
+      const courtEl = document.getElementById('inputCourt');
+
+      if (type === 'solo') {
+        driversEl.value = 1;
+        toursEl.value = currentPeriod === 'year' ? 1200 : 100;
+        incidentsEl.value = currentPeriod === 'year' ? 12 : 1;
+        courtEl.value = 0;
+      } else if (type === 'small') {
+        driversEl.value = 5;
+        toursEl.value = currentPeriod === 'year' ? 1800 : 150;
+        incidentsEl.value = currentPeriod === 'year' ? 48 : 4;
+        courtEl.value = 1;
+      } else if (type === 'fleet') {
+        driversEl.value = 15;
+        toursEl.value = currentPeriod === 'year' ? 5400 : 450;
+        incidentsEl.value = currentPeriod === 'year' ? 120 : 10;
+        courtEl.value = 2;
+      }
+
+      calculateROI();
+    }
+
+    function toggleCalcDetails() {
+      document.getElementById('calcDetailsBox').classList.toggle('open');
     }
 
     function calculateROI() {
@@ -978,6 +1286,11 @@
       const softwareCostMonthly = (drivers === 1) ? 49 : 149;
       const softwareCostAnnual = softwareCostMonthly * 12;
 
+      document.getElementById('lblActiveTariff').innerText =
+        (drivers === 1)
+          ? 'Vindox Solo (49 € / Monat netto)'
+          : 'Vindox Flotte & Team (149 € / Monat netto)';
+
       const uiMultiplier = isYear ? 1 : (1 / 12);
 
       const dispReklamation = Math.round(savingReklamationAnnual * uiMultiplier);
@@ -987,18 +1300,31 @@
       const dispCost = Math.round(softwareCostAnnual * uiMultiplier);
 
       const totalSavingsAnnual = savingReklamationAnnual + savingSpritAnnual + savingTourAnnual + savingGerichtAnnual;
+      const dispGrossSavings = Math.round(totalSavingsAnnual * uiMultiplier);
       const netProfitAnnual = totalSavingsAnnual - softwareCostAnnual;
       const dispNetProfit = Math.round(netProfitAnnual * uiMultiplier);
 
-      document.getElementById('lblResultTitle').innerText = isYear ? "J&auml;hrlicher Netto-Vorteil" : "Monatlicher Netto-Vorteil";
-      document.getElementById('lblProfitSubtitle').innerText = isYear ? "Gesamtersparnis minus Jahres-Softwarekosten" : "Echtes Ersparnis-Plus nach Abzug aller Monatskosten";
+      const maxCat = Math.max(dispReklamation, dispSprit, dispTour, dispGericht, 1);
+      document.getElementById('barReklamation').style.width = Math.round((dispReklamation / maxCat) * 100) + '%';
+      document.getElementById('barSprit').style.width = Math.round((dispSprit / maxCat) * 100) + '%';
+      document.getElementById('barTour').style.width = Math.round((dispTour / maxCat) * 100) + '%';
+      document.getElementById('barGericht').style.width = Math.round((dispGericht / maxCat) * 100) + '%';
+
+      document.getElementById('lblResultTitle').innerText = isYear ? "Jährlicher Netto-Vorteil" : "Monatlicher Netto-Vorteil";
+      document.getElementById('lblProfitSubtitle').innerText = isYear
+        ? "Gesamtersparnis minus Jahres-Softwarekosten"
+        : "Echtes Ersparnis-Plus nach Abzug aller Monatskosten";
 
       document.getElementById('resReklamation').innerText = dispReklamation.toLocaleString('de-DE') + ' €';
       document.getElementById('resSprit').innerText = dispSprit.toLocaleString('de-DE') + ' €';
       document.getElementById('resTour').innerText = dispTour.toLocaleString('de-DE') + ' €';
       document.getElementById('resGericht').innerText = dispGericht.toLocaleString('de-DE') + ' €';
+      document.getElementById('resGrossSavings').innerText = dispGrossSavings.toLocaleString('de-DE') + ' €';
       document.getElementById('resCost').innerText = '- ' + dispCost.toLocaleString('de-DE') + ' €';
-      document.getElementById('resProfit').innerText = dispNetProfit.toLocaleString('de-DE') + ' €';
+
+      const profitEl = document.getElementById('resProfit');
+      profitEl.innerText = (dispNetProfit > 0 ? '+ ' : '') + dispNetProfit.toLocaleString('de-DE') + ' €';
+      profitEl.style.color = dispNetProfit >= 0 ? '#60a5fa' : '#f87171';
     }
 
     function openLegalModal(tab) {
