@@ -93,7 +93,6 @@
       padding-bottom: 106px;
     }
 
-    /* Nahtloser Header ohne Trennlinie */
     header {
       padding: 16px 22px 10px;
       display: flex;
@@ -256,7 +255,6 @@
       cursor: pointer;
     }
 
-    /* Einheitliches Mittelmaß über alle Module hinweg */
     main {
       flex: 1;
       min-height: 0;
@@ -631,20 +629,26 @@
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
     }
 
+    /* 2-WEGE FUNK-BANNER IM COCKPIT */
     .chef-dispatch-banner {
       display: none;
-      background: linear-gradient(135deg, rgba(13, 24, 38, 0.96), rgba(11, 15, 23, 0.98));
-      border: 1px solid rgba(56, 189, 248, 0.24);
+      background: linear-gradient(135deg, rgba(13, 24, 38, 0.97), rgba(11, 15, 23, 0.99));
+      border: 1px solid rgba(56, 189, 248, 0.32);
       border-radius: 16px;
-      padding: 10px 13px;
+      padding: 11px 13px;
       flex-direction: column;
-      gap: 4px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.52);
+      gap: 7px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.56);
       flex-shrink: 0;
     }
 
     .chef-dispatch-banner.active {
       display: flex;
+    }
+
+    .chef-dispatch-banner.urgent {
+      border-color: rgba(239, 68, 68, 0.58);
+      background: linear-gradient(135deg, rgba(42, 14, 18, 0.96), rgba(14, 15, 22, 0.99));
     }
 
     .chef-dispatch-top {
@@ -659,26 +663,115 @@
       color: var(--accent-bright);
     }
 
+    .chef-dispatch-banner.urgent .chef-dispatch-top {
+      color: #FCA5A5;
+    }
+
     .chef-dispatch-text {
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       font-weight: 700;
       color: #FFFFFF;
-      line-height: 1.25;
+      line-height: 1.3;
+    }
+
+    .chef-dispatch-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chef-dispatch-receipt {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--success);
+    }
+
+    .chef-dispatch-receipt.unread {
+      color: var(--warn);
     }
 
     .btn-dismiss-dispatch {
-      align-self: flex-end;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      color: var(--text-sub);
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      color: var(--accent-soft);
       border-radius: 999px;
-      padding: 3px 10px;
+      padding: 4px 11px;
       font-size: 0.68rem;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
     }
 
-    /* Perfektes Mittelmaß für Cockpit-Buttons */
+    .driver-quick-replies {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .btn-quick-reply {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.69rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-quick-reply:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(2, 132, 199, 0.15);
+    }
+
+    .driver-reply-form {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .driver-reply-input {
+      flex: 1;
+      min-width: 0;
+      background: rgba(7, 9, 13, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 11px;
+      padding: 7px 10px;
+      color: var(--text-main);
+      font-size: 0.78rem;
+      outline: none;
+    }
+
+    .driver-reply-input:focus {
+      border-color: var(--accent-bright);
+    }
+
+    .btn-driver-reply-send {
+      background: linear-gradient(180deg, #38BDF8, #0284C7);
+      border: none;
+      color: #07090D;
+      border-radius: 11px;
+      padding: 7px 12px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .driver-sent-reply-box {
+      font-size: 0.72rem;
+      color: var(--accent-soft);
+      background: rgba(2, 132, 199, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 10px;
+      padding: 6px 9px;
+      line-height: 1.3;
+    }
+
     .cockpit-action-box {
       display: flex;
       flex-direction: column;
@@ -893,7 +986,6 @@
       display: none;
     }
 
-    /* Nahtlose Bottom-Nav ohne Trennlinie */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -1625,7 +1717,6 @@
       line-height: 1.45;
     }
 
-    /* RAHMENLOSER FULLSCREEN FAHRER-LOGIN */
     .driver-login-gate {
       position: fixed;
       inset: 0;
@@ -1846,7 +1937,6 @@
       <!-- HERO PANEL -->
       <div class="hero-panel-container">
         <div class="panel-card">
-          <!-- Hero Content 1 -->
           <div class="hero-content active" id="heroTab1">
             <div style="font-size: 0.95rem; font-weight: 800;">Intelligente Touren-Erfassung</div>
             <div style="font-size: 0.78rem; color: var(--text-sub); margin-top: 4px; line-height: 1.4;">Lade eine Adressliste, einen Lieferschein, eine Datei oder ein Foto hoch. Das System filtert alle echten Zieladressen heraus.</div>
@@ -1873,7 +1963,6 @@
             </div>
           </div>
 
-          <!-- Hero Content 2: COCKPIT -->
           <div class="hero-content" id="heroTab2">
             <div class="cockpit-header">
               <span id="cockpitStateLabel">Fahrt im Gange</span>
@@ -1898,7 +1987,6 @@
             </div>
           </div>
 
-          <!-- Hero Content 3 -->
           <div class="hero-content" id="heroTab3">
             <div style="font-size: 0.95rem; font-weight: 800;">Touren-Manager &amp; Korrektur</div>
             <div style="font-size: 0.78rem; color: var(--text-sub); margin-top: 4px;">Tippe auf die <strong style="color:var(--accent-bright);">Blaue Nummer</strong> für Direkt-Sprung, nutze die Pfeile oder tippe auf den Stopp zum Bearbeiten.</div>
@@ -1959,11 +2047,25 @@
       <div class="sub-content" id="subTab2">
         <div class="chef-dispatch-banner" id="chefDispatchBanner">
           <div class="chef-dispatch-top">
-            <span>Nachricht von der Zentrale</span>
+            <span id="chefDispatchTitleLabel">Funk von der Zentrale</span>
             <span id="chefDispatchTime"></span>
           </div>
           <div class="chef-dispatch-text" id="chefDispatchText"></div>
-          <button type="button" class="btn-dismiss-dispatch" onclick="dismissChefDispatchBanner()">Gelesen</button>
+          <div class="chef-dispatch-meta-row">
+            <span class="chef-dispatch-receipt unread" id="chefDispatchReceipt">Ungelesen</span>
+            <button type="button" class="btn-dismiss-dispatch" id="btnAckDispatch" onclick="acknowledgeChefDispatch()">Gelesen &amp; quittieren</button>
+          </div>
+          <div class="driver-quick-replies">
+            <button type="button" class="btn-quick-reply" onclick="sendDriverDispatchReply('Bin unterwegs')">Bin unterwegs</button>
+            <button type="button" class="btn-quick-reply" onclick="sendDriverDispatchReply('5 Min. Verzögerung')">5 Min. Verzögerung</button>
+            <button type="button" class="btn-quick-reply" onclick="sendDriverDispatchReply('Stopp erledigt')">Stopp erledigt</button>
+            <button type="button" class="btn-quick-reply" onclick="sendDriverDispatchReply('Bitte kurz anrufen')">Bitte anrufen</button>
+          </div>
+          <form class="driver-reply-form" onsubmit="handleDriverReplySubmit(event)">
+            <input type="text" id="driverReplyInput" class="driver-reply-input" placeholder="Antwort an Zentrale tippen...">
+            <button type="submit" class="btn-driver-reply-send">Senden</button>
+          </form>
+          <div class="driver-sent-reply-box" id="driverSentReplyBox" style="display: none;"></div>
         </div>
 
         <div class="cockpit-action-box">
@@ -2257,7 +2359,8 @@
 
     let vindoxActiveTourId = null;
     let vindoxActiveTourUpdatedAt = "";
-    let lastSeenChefMessage = "";
+    let currentActiveDispatchMsg = null;
+    let lastAlertedDispatchMsgId = "";
     let driverRealtimeUnsub = null;
 
     function getDriverSession() {
@@ -2355,8 +2458,9 @@
       tourData = [];
       vindoxActiveTourId = null;
       vindoxActiveTourUpdatedAt = '';
-      lastSeenChefMessage = '';
-      dismissChefDispatchBanner();
+      currentActiveDispatchMsg = null;
+      lastAlertedDispatchMsgId = '';
+      renderDispatchBanner(null);
       if (typeof driverRealtimeUnsub === 'function') {
         driverRealtimeUnsub();
         driverRealtimeUnsub = null;
@@ -2689,31 +2793,148 @@
       });
     }
 
-    function dismissChefDispatchBanner() {
+    function formatClockShort(isoStr) {
+      if (!isoStr) return '';
+      const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return '';
+      return d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
+    }
+
+    function renderDispatchBanner(msg) {
       const banner = document.getElementById('chefDispatchBanner');
-      if (banner) banner.classList.remove('active');
+      const titleEl = document.getElementById('chefDispatchTitleLabel');
+      const textEl = document.getElementById('chefDispatchText');
+      const timeEl = document.getElementById('chefDispatchTime');
+      const receiptEl = document.getElementById('chefDispatchReceipt');
+      const ackBtn = document.getElementById('btnAckDispatch');
+      const replyBox = document.getElementById('driverSentReplyBox');
+
+      if (!banner || !textEl) return;
+
+      if (!msg || !msg.text) {
+        currentActiveDispatchMsg = null;
+        banner.classList.remove('active', 'urgent');
+        if (replyBox) {
+          replyBox.style.display = 'none';
+          replyBox.textContent = '';
+        }
+        return;
+      }
+
+      currentActiveDispatchMsg = msg;
+      banner.classList.add('active');
+      banner.classList.toggle('urgent', Boolean(msg.urgent));
+
+      if (titleEl) {
+        titleEl.textContent = msg.urgent ? 'Dringender Funk von der Zentrale' : 'Funk von der Zentrale';
+      }
+      textEl.textContent = msg.text;
+      if (timeEl) {
+        timeEl.textContent = formatClockShort(msg.sentAt);
+      }
+
+      if (receiptEl) {
+        if (msg.readAt) {
+          receiptEl.textContent = `✓ Gelesen (${formatClockShort(msg.readAt)})`;
+          receiptEl.classList.remove('unread');
+        } else {
+          receiptEl.textContent = 'Ungelesen';
+          receiptEl.classList.add('unread');
+        }
+      }
+
+      if (ackBtn) {
+        ackBtn.textContent = msg.readAt ? 'Gelesen ✓' : 'Gelesen & quittieren';
+      }
+
+      if (replyBox) {
+        if (msg.replyText) {
+          replyBox.style.display = 'block';
+          replyBox.textContent = `Deine Antwort (${formatClockShort(msg.replyAt)}): „${msg.replyText}“` ;
+        } else {
+          replyBox.style.display = 'none';
+          replyBox.textContent = '';
+        }
+      }
+    }
+
+    async function acknowledgeChefDispatch() {
+      if (!window.VindoxAPI || !DRIVER_ID || !currentActiveDispatchMsg) return;
+      const updatedRow = await VindoxAPI.acknowledgeChefDispatchMessage(
+        DRIVER_ID,
+        currentActiveDispatchMsg.id,
+        CHEF_COMPANY_ID || undefined
+      );
+      if (updatedRow && typeof VindoxAPI.getDispatchStateFromLiveRow === 'function') {
+        const state = VindoxAPI.getDispatchStateFromLiveRow(updatedRow);
+        renderDispatchBanner(state.activeMessage);
+      } else if (currentActiveDispatchMsg && !currentActiveDispatchMsg.readAt) {
+        renderDispatchBanner({ ...currentActiveDispatchMsg, readAt: new Date().toISOString() });
+      }
+    }
+
+    async function sendDriverDispatchReply(customText) {
+      if (!window.VindoxAPI || !DRIVER_ID) return;
+      const cleanText = String(customText || '').trim();
+      if (!cleanText) return;
+
+      const updatedRow = await VindoxAPI.replyToChefDispatchMessage(
+        DRIVER_ID,
+        cleanText,
+        currentActiveDispatchMsg ? currentActiveDispatchMsg.id : undefined,
+        CHEF_COMPANY_ID || undefined
+      );
+
+      if (updatedRow && typeof VindoxAPI.getDispatchStateFromLiveRow === 'function') {
+        const state = VindoxAPI.getDispatchStateFromLiveRow(updatedRow);
+        renderDispatchBanner(state.activeMessage);
+      } else if (currentActiveDispatchMsg) {
+        const nowIso = new Date().toISOString();
+        renderDispatchBanner({
+          ...currentActiveDispatchMsg,
+          readAt: currentActiveDispatchMsg.readAt || nowIso,
+          replyText: cleanText,
+          replyAt: nowIso
+        });
+      }
+    }
+
+    async function handleDriverReplySubmit(event) {
+      event.preventDefault();
+      const input = document.getElementById('driverReplyInput');
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      await sendDriverDispatchReply(text);
     }
 
     async function checkChefLiveMessageFromSupabase() {
       if (!window.VindoxAPI || !DRIVER_ID) return;
       adoptChefOpenAiKeySilently(null);
       const live = await VindoxAPI.fetchDriverLiveById(DRIVER_ID, CHEF_COMPANY_ID || undefined);
-      const msg = (live && live.driver_message) ? String(live.driver_message).trim() : '';
-      if (msg && msg !== lastSeenChefMessage) {
-        lastSeenChefMessage = msg;
-        const banner = document.getElementById('chefDispatchBanner');
-        const textEl = document.getElementById('chefDispatchText');
-        const timeEl = document.getElementById('chefDispatchTime');
-        if (banner && textEl) {
-          textEl.textContent = msg;
-          if (timeEl) {
-            const ts = live.driver_message_at ? new Date(live.driver_message_at) : new Date();
-            timeEl.textContent = ts.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
-          }
-          banner.classList.add('active');
-        }
+      if (!live) {
+        renderDispatchBanner(null);
+        return;
+      }
+
+      const state = typeof VindoxAPI.getDispatchStateFromLiveRow === 'function'
+        ? VindoxAPI.getDispatchStateFromLiveRow(live)
+        : { activeMessage: live.driver_message ? { id: live.driver_message_at || live.driver_message, text: live.driver_message, sentAt: live.driver_message_at, readAt: null, replyText: '' } : null };
+
+      const activeMsg = state.activeMessage;
+      renderDispatchBanner(activeMsg);
+
+      if (activeMsg && activeMsg.id && activeMsg.id !== lastAlertedDispatchMsgId && !activeMsg.readAt) {
+        lastAlertedDispatchMsgId = activeMsg.id;
         if (navigator.vibrate) {
           navigator.vibrate([120, 60, 120]);
+        }
+        if (document.getElementById('navTab2')?.classList.contains('active') && typeof VindoxAPI.acknowledgeChefDispatchMessage === 'function') {
+          const ackRow = await VindoxAPI.acknowledgeChefDispatchMessage(DRIVER_ID, activeMsg.id, CHEF_COMPANY_ID || undefined);
+          if (ackRow && typeof VindoxAPI.getDispatchStateFromLiveRow === 'function') {
+            renderDispatchBanner(VindoxAPI.getDispatchStateFromLiveRow(ackRow).activeMessage);
+          }
         }
       }
     }
@@ -3709,6 +3930,9 @@
       if (tabNum === 2) {
         updateGreetingClock();
         greetingEl.classList.add('active');
+        if (currentActiveDispatchMsg && !currentActiveDispatchMsg.readAt && window.VindoxAPI && DRIVER_ID) {
+          acknowledgeChefDispatch();
+        }
       } else {
         greetingEl.classList.remove('active');
       }
