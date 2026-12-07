@@ -715,7 +715,6 @@
       background: var(--bg-surface-2);
     }
 
-    /* Nachweise: Aufgeräumte Filter- & Aktionsleiste */
     .proofs-toolbar {
       background: var(--bg-surface-2);
       border: 1px solid var(--border);
@@ -1388,7 +1387,7 @@
       overflow-y: auto;
     }
 
-    /* Imposantes Vindox Beweis- & Leistungsprotokoll für PDF / Druck */
+    /* Mehrseitiges Vindox Leistungs- & Beweisprotokoll für PDF / Druck */
     .pdf-export-sheet {
       display: none;
     }
@@ -1396,13 +1395,13 @@
     @media print {
       @page {
         size: A4 portrait;
-        margin: 12mm;
+        margin: 10mm 10mm 12mm 10mm;
       }
 
       body {
         background: #ffffff !important;
         color: #0f172a !important;
-        font-size: 10.5pt !important;
+        font-size: 9pt !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
@@ -1416,33 +1415,34 @@
 
       .pdf-export-sheet {
         display: block !important;
+        width: 100%;
         color: #0f172a;
         background: #ffffff;
       }
 
-      .vdx-pdf-banner {
-        background: linear-gradient(135deg, #0b192c 0%, #0369a1 65%, #0284c7 100%);
-        color: #ffffff;
-        border-radius: 10px;
-        padding: 16px 20px;
+      .vdx-pdf-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        gap: 16px;
-        margin-bottom: 14px;
+        gap: 12px;
+        padding: 10px 14px;
+        border-radius: 7px;
+        background: var(--pdf-brand-color, #0284c7);
+        color: #ffffff;
+        margin-bottom: 8px;
       }
 
-      .vdx-pdf-brand {
+      .vdx-pdf-header-left {
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: 10px;
       }
 
-      .vdx-pdf-logo-box {
-        width: 44px;
-        height: 44px;
-        border-radius: 10px;
-        background: rgba(255, 255, 255, 0.14);
+      .vdx-pdf-logo {
+        width: 34px;
+        height: 34px;
+        border-radius: 7px;
+        background: rgba(255, 255, 255, 0.18);
         border: 1px solid rgba(255, 255, 255, 0.35);
         display: grid;
         place-items: center;
@@ -1450,129 +1450,152 @@
         flex-shrink: 0;
       }
 
-      .vdx-pdf-logo-box img {
+      .vdx-pdf-logo img {
         width: 100%;
         height: 100%;
         object-fit: cover;
       }
 
-      .vdx-pdf-meta-grid {
+      .vdx-pdf-top-meta {
         display: grid;
-        grid-template-columns: 1.2fr 1fr;
-        gap: 12px;
-        margin-bottom: 14px;
+        grid-template-columns: 1.25fr 1fr;
+        gap: 8px;
+        margin-bottom: 8px;
       }
 
-      .vdx-pdf-box {
+      .vdx-pdf-panel {
         border: 1px solid #cbd5e1;
-        border-left: 4px solid var(--pdf-brand-color, #0284c7);
-        border-radius: 8px;
-        padding: 11px 14px;
+        border-radius: 6px;
+        padding: 7px 10px;
         background: #f8fafc;
-        font-size: 9.8pt;
-        line-height: 1.45;
+        font-size: 8.3pt;
+        line-height: 1.35;
       }
 
-      .vdx-pdf-box-title {
-        font-size: 8.5pt;
+      .vdx-pdf-panel-title {
+        font-size: 7.4pt;
         font-weight: 800;
         text-transform: uppercase;
-        letter-spacing: 0.06em;
+        letter-spacing: 0.05em;
         color: var(--pdf-brand-color, #0369a1);
-        margin-bottom: 5px;
+        margin-bottom: 3px;
       }
 
-      .vdx-pdf-kpi-strip {
+      .vdx-pdf-summary-bar {
         display: grid;
         grid-template-columns: repeat(4, 1fr);
-        gap: 8px;
-        margin-bottom: 14px;
+        gap: 6px;
+        margin-bottom: 8px;
       }
 
-      .vdx-pdf-kpi {
+      .vdx-pdf-stat {
         border: 1px solid #cbd5e1;
-        border-radius: 8px;
-        padding: 8px 10px;
+        border-radius: 6px;
+        padding: 5px 8px;
         background: #ffffff;
       }
 
-      .vdx-pdf-kpi-lbl {
-        font-size: 8pt;
+      .vdx-pdf-stat-lbl {
+        font-size: 7pt;
         color: #64748b;
         text-transform: uppercase;
         font-weight: 700;
       }
 
-      .vdx-pdf-kpi-val {
-        font-size: 11pt;
+      .vdx-pdf-stat-val {
+        font-size: 9.8pt;
         font-weight: 800;
         color: #0f172a;
-        margin-top: 2px;
       }
 
-      .pdf-proof-card {
+      .vdx-pdf-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 4px;
+        font-size: 7.8pt;
+      }
+
+      .vdx-pdf-table thead {
+        display: table-header-group;
+      }
+
+      .vdx-pdf-table th {
+        background: #e2e8f0 !important;
+        color: #0f172a !important;
+        font-size: 7.2pt;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: 5px 6px;
+        border: 1px solid #94a3b8;
+        text-align: left;
+      }
+
+      .vdx-pdf-table td {
+        padding: 4.5px 6px;
         border: 1px solid #cbd5e1;
-        border-left: 4px solid var(--pdf-brand-color, #0284c7);
-        border-radius: 8px;
-        padding: 11px 14px;
-        margin-bottom: 12px;
-        background: #ffffff;
+        vertical-align: top;
+        line-height: 1.28;
+        word-break: break-word;
+      }
+
+      .vdx-pdf-table tr {
         page-break-inside: avoid;
         break-inside: avoid;
       }
 
-      .pdf-proof-head {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        gap: 10px;
-        border-bottom: 1px solid #e2e8f0;
-        padding-bottom: 6px;
-        margin-bottom: 8px;
-      }
-
-      .pdf-proof-grid {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 5px 14px;
-        font-size: 9.6pt;
-      }
-
-      .pdf-photo-row {
-        display: flex;
-        gap: 10px;
-        flex-wrap: wrap;
-        margin-top: 7px;
-      }
-
-      .pdf-photo-row img {
-        max-height: 145px;
-        max-width: 220px;
-        object-fit: contain;
-        border: 1px solid #cbd5e1;
-        border-radius: 5px;
+      .vdx-pdf-table tbody tr:nth-child(even) td {
         background: #f8fafc;
       }
 
-      .pdf-sig-img {
-        max-height: 68px;
-        max-width: 220px;
-        object-fit: contain;
-        border: 1px solid #cbd5e1;
-        padding: 4px;
-        border-radius: 5px;
-        background: #ffffff;
+      .vdx-pdf-appendix {
+        page-break-before: always;
+        break-before: page;
       }
 
-      .pdf-legal-footer {
-        margin-top: 14px;
-        padding: 10px 12px;
-        border-radius: 8px;
+      .vdx-pdf-appendix-title {
+        font-size: 10pt;
+        font-weight: 800;
+        margin-bottom: 8px;
+        padding-bottom: 4px;
+        border-bottom: 2px solid var(--pdf-brand-color, #0284c7);
+      }
+
+      .vdx-pdf-media-card {
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        padding: 8px 10px;
+        margin-bottom: 8px;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      .vdx-pdf-media-row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 6px;
+      }
+
+      .vdx-pdf-media-row img {
+        max-height: 120px;
+        max-width: 180px;
+        object-fit: contain;
+        border: 1px solid #cbd5e1;
+        border-radius: 4px;
+      }
+
+      .vdx-pdf-footer {
+        margin-top: 8px;
+        padding: 6px 9px;
+        border-radius: 6px;
         background: #f1f5f9;
         border: 1px solid #cbd5e1;
-        font-size: 8.8pt;
+        font-size: 7.6pt;
         color: #334155;
-        line-height: 1.45;
+        line-height: 1.35;
+        page-break-inside: avoid;
+        break-inside: avoid;
       }
     }
 
@@ -1742,7 +1765,6 @@
 
   <div class="toast-container" id="toastContainer"></div>
 
-  <!-- Großes Detail-Modal für Nachweise & Medien -->
   <div class="modal-backdrop" id="mediaModalBackdrop">
     <div class="modal-box" style="max-width:780px;">
       <div class="card-header">
@@ -1756,7 +1778,6 @@
     </div>
   </div>
 
-  <!-- Imposantes Vindox PDF-Dokumentationsblatt -->
   <div class="pdf-export-sheet" id="pdfExportSheet"></div>
 
   <script>
@@ -1786,7 +1807,7 @@
           address: '',
           taxId: '',
           brandColor: '#0284c7',
-          archiveNote: 'Original-Aufnahmen, Rohdaten und Prüfprotokolle werden revisionssicher archiviert und können bei berechtigtem Interesse über die Geschäftsführung angefordert werden.',
+          archiveNote: 'Original-Aufnahmen und vollständige Prüfprotokolle werden archiviert und können bei berechtigtem Interesse über die verantwortliche Stelle angefordert werden.',
           planTier: 'Starter'
         },
         proofFilters: {
@@ -1819,6 +1840,13 @@
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;')
           .replace(/'/g, '&#39;');
+      }
+
+      function shortHash(h) {
+        if (!h) return '—';
+        const s = String(h);
+        if (s.length <= 22) return s;
+        return s.slice(0, 14) + '…' + s.slice(-6);
       }
 
       function showToast(message, type) {
@@ -2003,7 +2031,7 @@
           drivers: ['Fahrer & Vorgaben', 'Fahrer-Accounts, Passwörter & Pflicht-Nachweise verwalten'],
           tours: ['Tourenplaner', 'Touren erstellen, Belege per KI scannen & Route optimieren'],
           live: ['Live-Tracking', 'Standorte, Stopp-Fortschritt & Funk-Nachrichten'],
-          proofs: ['Leistungsnachweise', 'Kompakte Kacheln, Filter, Auswahl & Vindox PDF-Dokumentation'],
+          proofs: ['Leistungsnachweise', 'Kompakte Kacheln, Filter, Auswahl & mehrseitiger PDF-Export'],
           billing: ['Abrechnung', 'Rechnungen & Status-Verwaltung'],
           settings: ['Einstellungen', 'Vollständige Firmendaten, Markenfarbe & PDF-Stammdaten']
         };
@@ -2625,7 +2653,7 @@
             <div class="card-header">
               <div>
                 <div class="card-title">Dokumentierte Leistungsnachweise</div>
-                <div class="card-sub">Kompakte Kacheln • Klick öffnet Vollansicht • Auswahl oder Filter direkt als Vindox-PDF ausgeben</div>
+                <div class="card-sub">Kompakte Kacheln • Klick öffnet Vollansicht • Mehrseitiger Tabellen-PDF-Export</div>
               </div>
               <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
                 <span class="badge badge-info mono">${filtered.length} / ${state.proofs.length} Treffer</span>
@@ -2846,137 +2874,152 @@
         const photoTotal = proofsList.reduce((sum, p) => sum + getProofMediaFlags(p).media.filter(m => m && m.type !== 'video').length, 0);
         const sigTotal = proofsList.filter(p => getProofMediaFlags(p).hasSignature).length;
         const driversInDoc = Array.from(new Set(proofsList.map(p => p.driverId).filter(Boolean)));
-
         const companyNameDisplay = s.companyName || 'Vindox Betrieb / Auftragnehmer';
 
-        const itemsHtml = proofsList.map((p, index) => {
+        const filterDescParts = [];
+        if (state.proofFilters.query && state.proofFilters.query.trim()) filterDescParts.push(`Suchbegriff: "${state.proofFilters.query.trim()}"`);
+        if (state.proofFilters.driverId && state.proofFilters.driverId !== 'all') filterDescParts.push(`Fahrer: ${state.proofFilters.driverId}`);
+        if (state.proofFilters.mediaType && state.proofFilters.mediaType !== 'all') filterDescParts.push(`Art: ${state.proofFilters.mediaType}`);
+        if (state.proofFilters.dateFrom) filterDescParts.push(`Ab Datum: ${state.proofFilters.dateFrom}`);
+        const filterSummary = filterDescParts.length > 0 ? filterDescParts.join(' • ') : docScopeLabel;
+
+        const tableRowsHtml = proofsList.map((p, idx) => {
           const flags = getProofMediaFlags(p);
-          const photos = flags.media.filter(m => m && m.type !== 'video' && m.url);
-          const videos = flags.media.filter(m => m && m.type === 'video');
-          const origRef = `ORIG-${p.id || (index + 1)}`;
+          const mediaTags = [];
+          if (flags.hasPhoto) mediaTags.push(`${flags.media.filter(m => m.type !== 'video').length} Foto`);
+          if (flags.hasVideo) mediaTags.push(`${flags.media.filter(m => m.type === 'video').length} Video`);
+          if (flags.hasSignature) mediaTags.push('Signatur');
+          if (mediaTags.length === 0) mediaTags.push('Protokoll');
 
           return `
-            <div class="pdf-proof-card">
-              <div class="pdf-proof-head">
-                <div>
-                  <div style="font-size:11pt; font-weight:800;">Nachweis #${index + 1}: ${esc(p.title || 'Leistungsnachweis')}</div>
-                  <div style="font-size:9.3pt; color:#475569;">${esc(p.address || 'Adresse nicht hinterlegt')}</div>
-                </div>
-                <span class="mono" style="font-size:9pt; font-weight:700; padding:3px 8px; border-radius:999px; background:#f1f5f9; border:1px solid #cbd5e1;">
-                  Fahrer: ${esc(p.driverId || '—')}
-                </span>
-              </div>
-
-              <div class="pdf-proof-grid">
-                <div><strong>Nachweis-ID:</strong> <span class="mono">${esc(p.id || '—')}</span></div>
-                <div><strong>Zeitstempel:</strong> <span class="mono">${esc(p.timestampLabel || '—')}</span></div>
-                <div><strong>GPS-Koordinaten:</strong> <span class="mono">${esc(p.gps || 'Nicht erfasst')}</span></div>
-                <div><strong>Archiv-Referenz:</strong> <span class="mono">${esc(origRef)}</span></div>
-                <div style="grid-column: 1 / -1;"><strong>Integritäts-Hash (SHA-256):</strong> <span class="mono">${esc(p.auditHash || 'Nicht hinterlegt')}</span></div>
-              </div>
-
-              ${(p.note || p.notes) ? `
-                <div style="font-size:9.5pt; margin-top:6px;"><strong>Vermerk:</strong> ${esc(p.note || p.notes)}</div>
-              ` : ''}
-
-              ${photos.length > 0 ? `
-                <div style="margin-top:8px;">
-                  <div style="font-size:9.2pt; font-weight:700;">Dokumentierte Fotos (${photos.length}):</div>
-                  <div class="pdf-photo-row">
-                    ${photos.map((ph, i) => `<img src="${esc(ph.url)}" alt="Foto ${i + 1}" />`).join('')}
-                  </div>
-                </div>
-              ` : ''}
-
-              ${videos.length > 0 ? `
-                <div style="font-size:9.2pt; color:#334155; margin-top:7px;">
-                  <strong>Videoaufnahmen (${videos.length}):</strong> Original-Videodateien sind unter Referenz <span class="mono">${esc(origRef)}</span> im System hinterlegt und können bei berechtigtem Nachweisbedarf bei <strong>${esc(companyNameDisplay)}</strong> angefordert werden.
-                </div>
-              ` : ''}
-
-              ${(photos.length === 0 && videos.length === 0) ? `
-                <div style="font-size:9.2pt; color:#334155; margin-top:7px;">
-                  <strong>Medien / Originalbelege:</strong> Keine Foto- oder Videodatei direkt beigefügt. Sofern weitere Roh- oder Originaldaten vorliegen, können diese unter <span class="mono">${esc(origRef)}</span> über <strong>${esc(companyNameDisplay)}</strong> angefordert werden.
-                </div>
-              ` : ''}
-
-              ${p.signature ? `
-                <div style="margin-top:8px;">
-                  <div style="font-size:9.2pt; font-weight:700; margin-bottom:3px;">Digitale Unterschrift:</div>
-                  <img src="${esc(p.signature)}" alt="Unterschrift" class="pdf-sig-img" />
-                </div>
-              ` : ''}
-            </div>
+            <tr>
+              <td class="mono" style="font-weight:700; width:28px;">${idx + 1}</td>
+              <td class="mono" style="white-space:nowrap;">${esc(p.timestampLabel || '—')}</td>
+              <td>
+                <strong>${esc(p.title || 'Leistungsnachweis')}</strong><br/>
+                <span style="color:#475569;">${esc(p.address || '—')}</span>
+                ${(p.note || p.notes) ? `<br/><span style="color:#334155; font-style:italic;">Hinweis: ${esc(p.note || p.notes)}</span>` : ''}
+              </td>
+              <td class="mono" style="white-space:nowrap;">${esc(p.driverId || '—')}</td>
+              <td class="mono">${esc(p.gps || '—')}</td>
+              <td class="mono">${esc(shortHash(p.auditHash))}</td>
+              <td style="white-space:nowrap;">${esc(mediaTags.join(', '))}</td>
+            </tr>
           `;
         }).join('');
 
+        const mediaItems = proofsList
+          .map((p, idx) => {
+            const flags = getProofMediaFlags(p);
+            const photos = flags.media.filter(m => m && m.type !== 'video' && m.url);
+            if (photos.length === 0 && !p.signature) return '';
+            return `
+              <div class="vdx-pdf-media-card">
+                <div style="font-size:8.6pt; font-weight:800;">
+                  #${idx + 1} • ${esc(p.title || 'Nachweis')} — ${esc(p.address || '')} (${esc(p.timestampLabel || '')}, Fahrer ${esc(p.driverId || '—')})
+                </div>
+                ${photos.length > 0 ? `
+                  <div class="vdx-pdf-media-row">
+                    ${photos.map((ph, i) => `<img src="${esc(ph.url)}" alt="Foto ${i + 1}" />`).join('')}
+                  </div>
+                ` : ''}
+                ${p.signature ? `
+                  <div style="margin-top:6px;">
+                    <div style="font-size:7.6pt; font-weight:700; color:#475569;">Unterschrift:</div>
+                    <img src="${esc(p.signature)}" alt="Unterschrift" style="max-height:54px; max-width:180px; object-fit:contain; border:1px solid #cbd5e1; padding:3px; border-radius:4px;" />
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          })
+          .filter(Boolean)
+          .join('');
+
         sheet.innerHTML = `
-          <div class="vdx-pdf-banner">
-            <div class="vdx-pdf-brand">
-              <div class="vdx-pdf-logo-box">
-                <img src="logo.png" alt="Vindox" onerror="this.style.display='none'; this.parentElement.innerHTML='<strong style=\\'font-size:15pt;\\'>V</strong>';" />
+          <div class="vdx-pdf-header">
+            <div class="vdx-pdf-header-left">
+              <div class="vdx-pdf-logo">
+                <img src="logo.png" alt="Vindox" onerror="this.style.display='none'; this.parentElement.innerHTML='<strong style=\\'font-size:13pt;\\'>V</strong>';" />
               </div>
               <div>
-                <div style="font-size:8pt; text-transform:uppercase; letter-spacing:0.12em; opacity:0.85; font-weight:700;">VINDOX PROOF &amp; AUDIT PROTOCOL</div>
-                <div style="font-size:15pt; font-weight:800; line-height:1.15;">Offizielle Leistungsdokumentation</div>
-                <div style="font-size:9.5pt; opacity:0.92;">Ausgestellt für <strong>${esc(companyNameDisplay)}</strong></div>
+                <div style="font-size:7.2pt; text-transform:uppercase; letter-spacing:0.1em; opacity:0.88; font-weight:700;">VINDOX LEISTUNGSPROTOKOLL</div>
+                <div style="font-size:12.5pt; font-weight:800; line-height:1.15;">${esc(companyNameDisplay)}</div>
               </div>
             </div>
-            <div style="text-align:right; font-size:9.2pt; line-height:1.45;">
-              <div class="mono" style="font-weight:700;">Dok.-Nr.: ${esc(docRef)}</div>
+            <div style="text-align:right; font-size:8pt; line-height:1.35;">
+              <div class="mono" style="font-weight:700;">Beleg-Nr.: ${esc(docRef)}</div>
               <div>Erstellt: ${esc(createdAtStr)}</div>
-              <div>Scope: ${esc(docScopeLabel)}</div>
             </div>
           </div>
 
-          <div class="vdx-pdf-meta-grid">
-            <div class="vdx-pdf-box">
-              <div class="vdx-pdf-box-title">Auftragnehmer &amp; verantwortliche Stelle</div>
-              <div style="font-size:10.5pt; font-weight:800;">${esc(companyNameDisplay)}</div>
-              ${s.legalRepresentative ? `<div>Vertreten durch: <strong>${esc(s.legalRepresentative)}</strong></div>` : ''}
-              <div>${esc(s.address || 'Anschrift bitte in Einstellungen hinterlegen')}</div>
+          <div class="vdx-pdf-top-meta">
+            <div class="vdx-pdf-panel">
+              <div class="vdx-pdf-panel-title">Auftragnehmer / Betrieb</div>
+              <div><strong>${esc(companyNameDisplay)}</strong>${s.legalRepresentative ? ` • Inh./GF: ${esc(s.legalRepresentative)}` : ''}</div>
+              <div>${esc(s.address || 'Anschrift in Einstellungen hinterlegen')}</div>
               <div>
                 ${s.phone ? `Tel.: ${esc(s.phone)}` : ''}
                 ${s.phone && s.contactEmail ? ' • ' : ''}
                 ${s.contactEmail ? `E-Mail: ${esc(s.contactEmail)}` : ''}
+                ${s.website ? ` • ${esc(s.website)}` : ''}
               </div>
-              ${s.website ? `<div>Web: ${esc(s.website)}</div>` : ''}
-              ${s.taxId ? `<div>Steuer- / USt-IdNr.: <span class="mono">${esc(s.taxId)}</span></div>` : ''}
+              ${s.taxId ? `<div>Steuer / USt-IdNr.: <span class="mono">${esc(s.taxId)}</span></div>` : ''}
             </div>
 
-            <div class="vdx-pdf-box">
-              <div class="vdx-pdf-box-title">Dokumentations- &amp; Prüfrahmen</div>
-              <div><strong>System:</strong> Vindox Command Center &amp; Driver PWA</div>
-              <div><strong>Nachweis-Integrität:</strong> Zeitstempel, GPS &amp; Prüf-Hash</div>
-              <div><strong>Fahrer im Protokoll:</strong> <span class="mono">${esc(driversInDoc.join(', ') || '—')}</span></div>
-              <div><strong>Dokument-Kennung:</strong> <span class="mono">${esc(docRef)}</span></div>
+            <div class="vdx-pdf-panel">
+              <div class="vdx-pdf-panel-title">Auswertung &amp; Filter</div>
+              <div><strong>Umfang:</strong> ${esc(filterSummary)}</div>
+              <div><strong>Fahrer:</strong> <span class="mono">${esc(driversInDoc.slice(0, 6).join(', ') || '—')}${driversInDoc.length > 6 ? ` (+${driversInDoc.length - 6})` : ''}</span></div>
+              <div><strong>Nachweis-Basis:</strong> Zeitstempel, GPS &amp; SHA-256 Prüfwert</div>
             </div>
           </div>
 
-          <div class="vdx-pdf-kpi-strip">
-            <div class="vdx-pdf-kpi">
-              <div class="vdx-pdf-kpi-lbl">Nachweise</div>
-              <div class="vdx-pdf-kpi-val mono">${proofsList.length}</div>
+          <div class="vdx-pdf-summary-bar">
+            <div class="vdx-pdf-stat">
+              <div class="vdx-pdf-stat-lbl">Nachweise gesamt</div>
+              <div class="vdx-pdf-stat-val mono">${proofsList.length}</div>
             </div>
-            <div class="vdx-pdf-kpi">
-              <div class="vdx-pdf-kpi-lbl">Fotos im Protokoll</div>
-              <div class="vdx-pdf-kpi-val mono">${photoTotal}</div>
+            <div class="vdx-pdf-stat">
+              <div class="vdx-pdf-stat-lbl">Fotos</div>
+              <div class="vdx-pdf-stat-val mono">${photoTotal}</div>
             </div>
-            <div class="vdx-pdf-kpi">
-              <div class="vdx-pdf-kpi-lbl">Unterschriften</div>
-              <div class="vdx-pdf-kpi-val mono">${sigTotal}</div>
+            <div class="vdx-pdf-stat">
+              <div class="vdx-pdf-stat-lbl">Unterschriften</div>
+              <div class="vdx-pdf-stat-val mono">${sigTotal}</div>
             </div>
-            <div class="vdx-pdf-kpi">
-              <div class="vdx-pdf-kpi-lbl">Ausstellungsdatum</div>
-              <div class="vdx-pdf-kpi-val mono">${esc(now.toLocaleDateString('de-DE'))}</div>
+            <div class="vdx-pdf-stat">
+              <div class="vdx-pdf-stat-lbl">Datum</div>
+              <div class="vdx-pdf-stat-val mono">${esc(now.toLocaleDateString('de-DE'))}</div>
             </div>
           </div>
 
-          ${itemsHtml}
+          <table class="vdx-pdf-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Zeitpunkt</th>
+                <th>Leistung / Kunde &amp; Adresse</th>
+                <th>Fahrer</th>
+                <th>GPS</th>
+                <th>Prüf-Hash</th>
+                <th>Belege</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${tableRowsHtml}
+            </tbody>
+          </table>
 
-          <div class="pdf-legal-footer">
-            <div><strong>Rechtlicher &amp; organisatorischer Hinweis:</strong> Dieses Leistungsprotokoll wurde über die Vindox-Plattform für <strong>${esc(companyNameDisplay)}</strong> erzeugt. ${esc(s.archiveNote || '')}</div>
+          <div class="vdx-pdf-footer">
+            <strong>Hinweis:</strong> Erstellt mit Vindox für <strong>${esc(companyNameDisplay)}</strong>. ${esc(s.archiveNote || '')}
           </div>
+
+          ${mediaItems ? `
+            <div class="vdx-pdf-appendix">
+              <div class="vdx-pdf-appendix-title">Anhang: Foto- &amp; Unterschriftennachweise (${esc(docRef)})</div>
+              ${mediaItems}
+            </div>
+          ` : ''}
         `;
 
         const modalBackdrop = document.getElementById('mediaModalBackdrop');
@@ -3322,7 +3365,6 @@
           });
         }
 
-        // Nachweise: Filter & Export-Events
         const pSearch = document.getElementById('proofSearchInput');
         if (pSearch) {
           pSearch.addEventListener('input', (e) => {
