@@ -76,6 +76,119 @@
     return arr;
   }
 
+  function createDispatchId() {
+    return 'MSG-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+  }
+
+  function emptyDispatchState() {
+    return {
+      activeMessage: null,
+      history: []
+    };
+  }
+
+  function normalizeDispatchMessage(raw, fallbackAt) {
+    if (!raw || typeof raw !== 'object') return null;
+    const text = String(raw.text || raw.message || raw.body || '').trim();
+    if (!text) return null;
+
+    const id = String(raw.id || raw.msgId || raw.messageId || '').trim() || ('MSG-LEGACY-' + text.slice(0, 24));
+    const sentAt = String(raw.sentAt || raw.sent_at || raw.at || fallbackAt || new Date().toISOString());
+    const readAt = raw.readAt || raw.read_at || null;
+    const replyText = raw.replyText !== undefined
+      ? String(raw.replyText || '').trim()
+      : (raw.reply_text !== undefined ? String(raw.reply_text || '').trim() : '');
+    const replyAt = raw.replyAt || raw.reply_at || null;
+    const urgent = Boolean(raw.urgent || raw.priority === 'urgent');
+    const sender = raw.sender === 'driver' ? 'driver' : 'chef';
+
+    return {
+      id,
+      sender,
+      text,
+      urgent,
+      sentAt,
+      readAt,
+      replyText: replyText || '',
+      replyAt
+    };
+  }
+
+  function parseDispatchPayload(rawValue, fallbackAt) {
+    const base = emptyDispatchState();
+    if (!rawValue) return base;
+
+    if (typeof rawValue === 'object') {
+      if (rawValue.__vindoxDispatch === true || rawValue.activeMessage !== undefined || Array.isArray(rawValue.history)) {
+        const history = Array.isArray(rawValue.history)
+          ? rawValue.history.map(item => normalizeDispatchMessage(item, fallbackAt)).filter(Boolean)
+          : [];
+        const active = normalizeDispatchMessage(rawValue.activeMessage, fallbackAt) || (history.length ? history[history.length - 1] : null);
+        if (active && !history.some(h => h.id === active.id)) {
+          history.push(active);
+        }
+        return {
+          activeMessage: active,
+          history: history.slice(-40)
+        };
+      }
+      const single = normalizeDispatchMessage(rawValue, fallbackAt);
+      if (single) {
+        return {
+          activeMessage: single,
+          history: [single]
+        };
+      }
+      return base;
+    }
+
+    const str = String(rawValue).trim();
+    if (!str) return base;
+
+    if (str.startsWith('{')) {
+      try {
+        const parsed = JSON.parse(str);
+        return parseDispatchPayload(parsed, fallbackAt);
+      } catch (_e) {}
+    }
+
+    const legacyMsg = {
+      id: 'MSG-TXT-' + btoa(unescape(encodeURIComponent(str))).slice(0, 20) + '-' + String(fallbackAt || ''),
+      sender: 'chef',
+      text: str,
+      urgent: false,
+      sentAt: fallbackAt || new Date().toISOString(),
+      readAt: null,
+      replyText: '',
+      replyAt: null
+    };
+
+    return {
+      activeMessage: legacyMsg,
+      history: [legacyMsg]
+    };
+  }
+
+  function serializeDispatchPayload(stateObj) {
+    const clean = parseDispatchPayload(stateObj);
+    const history = Array.isArray(clean.history) ? clean.history.slice(-40) : [];
+    const active = clean.activeMessage ? normalizeDispatchMessage(clean.activeMessage) : null;
+    if (active && !history.some(h => h.id === active.id)) {
+      history.push(active);
+    }
+    return JSON.stringify({
+      __vindoxDispatch: true,
+      activeMessage: active,
+      history
+    });
+  }
+
+  function getDispatchStateFromLiveRow(liveRow) {
+    if (!liveRow) return emptyDispatchState();
+    const fallbackAt = liveRow.driver_message_at || liveRow.updated_at || new Date().toISOString();
+    return parseDispatchPayload(liveRow.driver_message, fallbackAt);
+  }
+
   async function getCurrentSessionUser() {
     if (!sb) return null;
     try {
@@ -405,9 +518,10 @@
     const user = await getCurrentSessionUser();
     const cid = resolveCompanyId(live.companyId || live.company_id || (user && user.id));
     const oid = String(live.ownerId || live.owner_id || (user && user.id) || cid || '').trim() || null;
+    const cleanDriverId = String(live.driverId).trim().toUpperCase();
 
     const payload = {
-      driver_id: String(live.driverId).trim().toUpperCase(),
+      driver_id: cleanDriverId,
       updated_at: new Date().toISOString()
     };
 
@@ -422,9 +536,45 @@
     if (live.currentStopAddress !== undefined) payload.current_stop_address = live.currentStopAddress;
     if (live.tourStatus !== undefined) payload.tour_status = live.tourStatus;
 
-    if (live.driverMessage !== undefined) {
-      payload.driver_message = live.driverMessage;
-      payload.driver_message_at = new Date().toISOString();
+    if (live.dispatchState !== undefined) {
+      const serialized = serializeDispatchPayload(live.dispatchState);
+      payload.driver_message = serialized;
+      payload.driver_message_at = (live.dispatchState && live.dispatchState.activeMessage && live.dispatchState.activeMessage.sentAt)
+        ? live.dispatchState.activeMessage.sentAt
+        : new Date().toISOString();
+    } else if (live.driverMessage !== undefined) {
+      if (typeof live.driverMessage === 'string' && live.driverMessage.trim().startsWith('{')) {
+        payload.driver_message = live.driverMessage;
+      } else {
+        const existingRow = await fetchDriverLiveById(cleanDriverId, cid || undefined);
+        const currentState = getDispatchStateFromLiveRow(existingRow);
+        const msgText = String(live.driverMessage || '').trim();
+        const nowIso = new Date().toISOString();
+        if (msgText) {
+          const newMsg = {
+            id: live.messageId || createDispatchId(),
+            sender: 'chef',
+            text: msgText,
+            urgent: Boolean(live.urgent),
+            sentAt: nowIso,
+            readAt: null,
+            replyText: '',
+            replyAt: null
+          };
+          const nextHistory = [...currentState.history, newMsg].slice(-40);
+          payload.driver_message = serializeDispatchPayload({
+            activeMessage: newMsg,
+            history: nextHistory
+          });
+          payload.driver_message_at = nowIso;
+        } else {
+          payload.driver_message = serializeDispatchPayload({
+            activeMessage: null,
+            history: currentState.history
+          });
+          payload.driver_message_at = nowIso;
+        }
+      }
     }
 
     const { data, error } = await sb
@@ -438,6 +588,119 @@
       return null;
     }
     return data || payload;
+  }
+
+  async function sendChefDispatchMessage(driverId, text, options = {}) {
+    const cleanText = String(text || '').trim();
+    if (!cleanText) {
+      throw new Error('Bitte eine Funknachricht eingeben.');
+    }
+    const existingRow = await fetchDriverLiveById(driverId, options.companyId);
+    const currentState = getDispatchStateFromLiveRow(existingRow);
+    const nowIso = new Date().toISOString();
+
+    const newMsg = {
+      id: createDispatchId(),
+      sender: 'chef',
+      text: cleanText,
+      urgent: Boolean(options.urgent),
+      sentAt: nowIso,
+      readAt: null,
+      replyText: '',
+      replyAt: null
+    };
+
+    const nextHistory = [...currentState.history, newMsg].slice(-40);
+    const nextState = {
+      activeMessage: newMsg,
+      history: nextHistory
+    };
+
+    return upsertDriverLive({
+      driverId,
+      companyId: options.companyId,
+      ownerId: options.ownerId,
+      dispatchState: nextState
+    });
+  }
+
+  async function acknowledgeChefDispatchMessage(driverId, messageId, companyId) {
+    const existingRow = await fetchDriverLiveById(driverId, companyId);
+    const currentState = getDispatchStateFromLiveRow(existingRow);
+    const targetId = messageId || (currentState.activeMessage && currentState.activeMessage.id);
+    if (!targetId) return existingRow;
+
+    const nowIso = new Date().toISOString();
+    let changed = false;
+
+    const nextHistory = currentState.history.map(item => {
+      if (item.id === targetId && !item.readAt) {
+        changed = true;
+        return { ...item, readAt: nowIso };
+      }
+      return item;
+    });
+
+    let nextActive = currentState.activeMessage;
+    if (nextActive && nextActive.id === targetId && !nextActive.readAt) {
+      changed = true;
+      nextActive = { ...nextActive, readAt: nowIso };
+    }
+
+    if (!changed) return existingRow;
+
+    return upsertDriverLive({
+      driverId,
+      companyId,
+      dispatchState: {
+        activeMessage: nextActive,
+        history: nextHistory
+      }
+    });
+  }
+
+  async function replyToChefDispatchMessage(driverId, replyText, messageId, companyId) {
+    const cleanReply = String(replyText || '').trim();
+    if (!cleanReply) {
+      throw new Error('Bitte eine Antwort eingeben.');
+    }
+    const existingRow = await fetchDriverLiveById(driverId, companyId);
+    const currentState = getDispatchStateFromLiveRow(existingRow);
+    const targetId = messageId || (currentState.activeMessage && currentState.activeMessage.id);
+    if (!targetId) return existingRow;
+
+    const nowIso = new Date().toISOString();
+
+    const nextHistory = currentState.history.map(item => {
+      if (item.id === targetId) {
+        return {
+          ...item,
+          readAt: item.readAt || nowIso,
+          replyText: cleanReply,
+          replyAt: nowIso
+        };
+      }
+      return item;
+    });
+
+    let nextActive = currentState.activeMessage;
+    if (nextActive && nextActive.id === targetId) {
+      nextActive = {
+        ...nextActive,
+        readAt: nextActive.readAt || nowIso,
+        replyText: cleanReply,
+        replyAt: nowIso
+      };
+    }
+
+    return upsertDriverLive({
+      driverId,
+      companyId,
+      dispatchState: {
+        activeMessage: nextActive,
+        history: nextHistory
+      }
+    });
   }
 
   async function uploadAssetIfDataUrl(dataUrl, path) {
@@ -697,6 +960,12 @@
     client: sb,
     normalizeRules,
     rulesToArray,
+    createDispatchId,
+    emptyDispatchState,
+    normalizeDispatchMessage,
+    parseDispatchPayload,
+    serializeDispatchPayload,
+    getDispatchStateFromLiveRow,
     getCurrentSessionUser,
     extractAddressWithEdgeFunction,
     loginDriver,
@@ -710,6 +979,9 @@
     fetchDriverLive,
     fetchDriverLiveById,
     upsertDriverLive,
+    sendChefDispatchMessage,
+    acknowledgeChefDispatchMessage,
+    replyToChefDispatchMessage,
     uploadAssetIfDataUrl,
     createProof,
     fetchProofs,
