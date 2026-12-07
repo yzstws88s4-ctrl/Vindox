@@ -715,33 +715,66 @@
       background: var(--bg-surface-2);
     }
 
-    /* Nachweise: Filterleiste, Auswahlleiste & kompakte Kacheln */
+    /* Nachweise: Aufgeräumte Filter- & Aktionsleiste */
     .proofs-toolbar {
       background: var(--bg-surface-2);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 13px 14px;
-      margin-bottom: 14px;
+      padding: 14px;
+      margin-bottom: 16px;
       display: flex;
       flex-direction: column;
-      gap: 11px;
+      gap: 12px;
     }
 
     .proofs-filter-grid {
       display: grid;
-      grid-template-columns: 1.4fr 1fr 1fr 1fr;
+      grid-template-columns: 1.5fr 1fr 1fr 0.9fr;
       gap: 10px;
       align-items: end;
     }
 
-    .proofs-selection-bar {
+    .proofs-action-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
       flex-wrap: wrap;
-      padding-top: 8px;
+      padding-top: 10px;
       border-top: 1px solid var(--border);
+    }
+
+    .proofs-action-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .proofs-action-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .link-reset-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 5px 8px;
+      border-radius: var(--radius-sm);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .link-reset-btn:hover {
+      color: var(--text-primary);
+      background: var(--bg-hover);
     }
 
     .proof-tile {
@@ -1355,88 +1388,189 @@
       overflow-y: auto;
     }
 
-    /* Gerichtstaugliches PDF-Drucklayout (nur sichtbar beim Drucken / PDF speichern) */
+    /* Imposantes Vindox Beweis- & Leistungsprotokoll für PDF / Druck */
     .pdf-export-sheet {
       display: none;
     }
 
     @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+
       body {
         background: #ffffff !important;
         color: #0f172a !important;
-        font-size: 11.5pt !important;
+        font-size: 10.5pt !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
+
       .login-gate,
       .app-shell,
       .toast-container,
       .modal-backdrop {
         display: none !important;
       }
+
       .pdf-export-sheet {
         display: block !important;
-        padding: 18px 22px;
         color: #0f172a;
         background: #ffffff;
       }
-      .pdf-header {
-        border-bottom: 2px solid #0f172a;
-        padding-bottom: 12px;
-        margin-bottom: 16px;
+
+      .vdx-pdf-banner {
+        background: linear-gradient(135deg, #0b192c 0%, #0369a1 65%, #0284c7 100%);
+        color: #ffffff;
+        border-radius: 10px;
+        padding: 16px 20px;
         display: flex;
         justify-content: space-between;
-        align-items: flex-start;
+        align-items: center;
         gap: 16px;
+        margin-bottom: 14px;
       }
-      .pdf-company-block {
-        font-size: 10.5pt;
+
+      .vdx-pdf-brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .vdx-pdf-logo-box {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        flex-shrink: 0;
+      }
+
+      .vdx-pdf-logo-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .vdx-pdf-meta-grid {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+
+      .vdx-pdf-box {
+        border: 1px solid #cbd5e1;
+        border-left: 4px solid var(--pdf-brand-color, #0284c7);
+        border-radius: 8px;
+        padding: 11px 14px;
+        background: #f8fafc;
+        font-size: 9.8pt;
         line-height: 1.45;
       }
-      .pdf-doc-meta {
-        text-align: right;
-        font-size: 10pt;
-        line-height: 1.45;
+
+      .vdx-pdf-box-title {
+        font-size: 8.5pt;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--pdf-brand-color, #0369a1);
+        margin-bottom: 5px;
       }
-      .pdf-proof-card {
+
+      .vdx-pdf-kpi-strip {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+
+      .vdx-pdf-kpi {
         border: 1px solid #cbd5e1;
         border-radius: 8px;
-        padding: 12px 14px;
-        margin-bottom: 14px;
+        padding: 8px 10px;
+        background: #ffffff;
+      }
+
+      .vdx-pdf-kpi-lbl {
+        font-size: 8pt;
+        color: #64748b;
+        text-transform: uppercase;
+        font-weight: 700;
+      }
+
+      .vdx-pdf-kpi-val {
+        font-size: 11pt;
+        font-weight: 800;
+        color: #0f172a;
+        margin-top: 2px;
+      }
+
+      .pdf-proof-card {
+        border: 1px solid #cbd5e1;
+        border-left: 4px solid var(--pdf-brand-color, #0284c7);
+        border-radius: 8px;
+        padding: 11px 14px;
+        margin-bottom: 12px;
+        background: #ffffff;
         page-break-inside: avoid;
         break-inside: avoid;
       }
+
+      .pdf-proof-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+        border-bottom: 1px solid #e2e8f0;
+        padding-bottom: 6px;
+        margin-bottom: 8px;
+      }
+
       .pdf-proof-grid {
         display: grid;
         grid-template-columns: repeat(2, 1fr);
-        gap: 6px 14px;
-        font-size: 10pt;
-        margin: 8px 0;
+        gap: 5px 14px;
+        font-size: 9.6pt;
       }
+
       .pdf-photo-row {
         display: flex;
         gap: 10px;
         flex-wrap: wrap;
-        margin-top: 8px;
+        margin-top: 7px;
       }
+
       .pdf-photo-row img {
-        max-height: 140px;
-        max-width: 210px;
-        object-fit: contain;
-        border: 1px solid #cbd5e1;
-        border-radius: 4px;
-      }
-      .pdf-sig-img {
-        max-height: 65px;
+        max-height: 145px;
         max-width: 220px;
         object-fit: contain;
         border: 1px solid #cbd5e1;
-        padding: 3px;
+        border-radius: 5px;
+        background: #f8fafc;
+      }
+
+      .pdf-sig-img {
+        max-height: 68px;
+        max-width: 220px;
+        object-fit: contain;
+        border: 1px solid #cbd5e1;
+        padding: 4px;
+        border-radius: 5px;
         background: #ffffff;
       }
+
       .pdf-legal-footer {
-        margin-top: 18px;
-        padding-top: 10px;
-        border-top: 1px solid #94a3b8;
-        font-size: 9pt;
+        margin-top: 14px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: #f1f5f9;
+        border: 1px solid #cbd5e1;
+        font-size: 8.8pt;
         color: #334155;
         line-height: 1.45;
       }
@@ -1622,7 +1756,7 @@
     </div>
   </div>
 
-  <!-- Druck- / PDF-Dokumentationsblatt -->
+  <!-- Imposantes Vindox PDF-Dokumentationsblatt -->
   <div class="pdf-export-sheet" id="pdfExportSheet"></div>
 
   <script>
@@ -1651,6 +1785,7 @@
           website: '',
           address: '',
           taxId: '',
+          brandColor: '#0284c7',
           archiveNote: 'Original-Aufnahmen, Rohdaten und Prüfprotokolle werden revisionssicher archiviert und können bei berechtigtem Interesse über die Geschäftsführung angefordert werden.',
           planTier: 'Starter'
         },
@@ -1813,6 +1948,7 @@
               website: settings.website || state.companySettings.website || '',
               address: settings.address || state.companySettings.address || '',
               taxId: settings.tax_id || state.companySettings.taxId || '',
+              brandColor: settings.brand_color || state.companySettings.brandColor || '#0284c7',
               archiveNote: settings.archive_note || state.companySettings.archiveNote,
               planTier: settings.plan_tier || 'Starter'
             });
@@ -1867,9 +2003,9 @@
           drivers: ['Fahrer & Vorgaben', 'Fahrer-Accounts, Passwörter & Pflicht-Nachweise verwalten'],
           tours: ['Tourenplaner', 'Touren erstellen, Belege per KI scannen & Route optimieren'],
           live: ['Live-Tracking', 'Standorte, Stopp-Fortschritt & Funk-Nachrichten'],
-          proofs: ['Leistungsnachweise', 'Kompakte Kacheln, Filter, Auswahl & gerichtstauglicher PDF-Export'],
+          proofs: ['Leistungsnachweise', 'Kompakte Kacheln, Filter, Auswahl & Vindox PDF-Dokumentation'],
           billing: ['Abrechnung', 'Rechnungen & Status-Verwaltung'],
-          settings: ['Einstellungen', 'Vollständige Firmendaten für PDF-Nachweise & System-Status']
+          settings: ['Einstellungen', 'Vollständige Firmendaten, Markenfarbe & PDF-Stammdaten']
         };
         const pair = metaMap[state.activeTab] || metaMap.overview;
         if (titleEl) titleEl.textContent = pair[0];
@@ -2467,30 +2603,41 @@
         });
       }
 
+      function hasActiveProofFilters() {
+        const f = state.proofFilters;
+        return Boolean((f.query && f.query.trim()) || (f.driverId && f.driverId !== 'all') || (f.mediaType && f.mediaType !== 'all') || f.dateFrom);
+      }
+
       function renderProofsView() {
         const filtered = getFilteredProofs();
         const uniqueDrivers = Array.from(new Set(state.proofs.map(p => p.driverId).filter(Boolean)));
         const selectedSet = new Set(state.selectedProofIds);
+        const selectedCount = state.selectedProofIds.length;
         const allFilteredSelected = filtered.length > 0 && filtered.every(p => selectedSet.has(p.id));
+        const filtersActive = hasActiveProofFilters();
+        const exportTargetCount = selectedCount > 0 ? selectedCount : filtered.length;
+        const exportLabel = selectedCount > 0
+          ? `PDF exportieren (${selectedCount} ausgewählt)`
+          : `PDF exportieren (${filtered.length} Treffer)`;
 
         return `
           <div class="card">
             <div class="card-header">
               <div>
                 <div class="card-title">Dokumentierte Leistungsnachweise</div>
-                <div class="card-sub">Kompakte Kacheln auf einen Blick • Klick auf Kachel öffnet alle Details • Auswahl &amp; PDF-Export mit einem Klick</div>
+                <div class="card-sub">Kompakte Kacheln • Klick öffnet Vollansicht • Auswahl oder Filter direkt als Vindox-PDF ausgeben</div>
               </div>
               <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
                 <span class="badge badge-info mono">${filtered.length} / ${state.proofs.length} Treffer</span>
-                <span class="badge badge-success mono">${state.selectedProofIds.length} ausgewählt</span>
+                ${selectedCount > 0 ? `<span class="badge badge-success mono">${selectedCount} ausgewählt</span>` : ''}
               </div>
             </div>
 
             <div class="proofs-toolbar">
               <div class="proofs-filter-grid">
                 <div class="form-group" style="margin-bottom:0;">
-                  <label class="form-label" for="proofSearchInput">Suche (Adresse, Stopp, Fahrer, Hash)</label>
-                  <input class="input" id="proofSearchInput" value="${esc(state.proofFilters.query)}" placeholder="z. B. Kölnerstrasse, B-51766 oder sha256..." />
+                  <label class="form-label" for="proofSearchInput">Suche</label>
+                  <input class="input" id="proofSearchInput" value="${esc(state.proofFilters.query)}" placeholder="Adresse, Stopp, Fahrer oder Hash..." />
                 </div>
 
                 <div class="form-group" style="margin-bottom:0;">
@@ -2521,20 +2668,22 @@
                 </div>
               </div>
 
-              <div class="proofs-selection-bar">
-                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <div class="proofs-action-bar">
+                <div class="proofs-action-left">
                   <button class="btn btn-sm" type="button" id="btnSelectFilteredProofs" ${filtered.length === 0 ? 'disabled' : ''}>
-                    ${allFilteredSelected ? 'Auswahl aufheben' : `Gefilterte auswählen (${filtered.length})`}
+                    ${allFilteredSelected ? 'Treffer abwählen' : `Treffer markieren (${filtered.length})`}
                   </button>
-                  <button class="btn btn-sm" type="button" id="btnResetProofFilters">Filter zurücksetzen</button>
+                  ${selectedCount > 0 ? `
+                    <button class="btn btn-sm" type="button" id="btnClearSelection">Auswahl leeren (${selectedCount})</button>
+                  ` : ''}
+                  ${filtersActive ? `
+                    <button type="button" class="link-reset-btn" id="btnResetProofFilters">Filter zurücksetzen</button>
+                  ` : ''}
                 </div>
 
-                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-                  <button class="btn btn-sm" type="button" id="btnExportFilteredPdf" ${filtered.length === 0 ? 'disabled' : ''}>
-                    Gefilterte als PDF (${filtered.length})
-                  </button>
-                  <button class="btn btn-sm btn-primary" type="button" id="btnExportSelectedPdf" ${state.selectedProofIds.length === 0 ? 'disabled' : ''}>
-                    Auswahl als gerichtsverwertbares PDF (${state.selectedProofIds.length})
+                <div class="proofs-action-right">
+                  <button class="btn btn-sm btn-primary" type="button" id="btnExportSmartPdf" ${exportTargetCount === 0 ? 'disabled' : ''}>
+                    ${esc(exportLabel)}
                   </button>
                 </div>
               </div>
@@ -2570,7 +2719,7 @@
 
                       <div class="proof-compact-line">
                         <span class="mono">${esc(p.timestampLabel || 'Zeitstempel k.A.')}</span>
-                        <span class="badge badge-neutral">Details öffnen</span>
+                        <span class="badge badge-neutral">Details</span>
                       </div>
 
                       <div class="proof-badges-row">
@@ -2668,7 +2817,7 @@
                 Zur PDF-Auswahl hinzufügen
               </button>
               <button class="btn btn-sm btn-primary" type="button" onclick="window.__exportSingleProofPdf('${esc(p.id)}')">
-                Einzelnen Nachweis als PDF exportieren
+                Nachweis als Vindox-PDF exportieren
               </button>
             </div>
           `;
@@ -2677,9 +2826,9 @@
         if (backdrop) backdrop.classList.add('open');
       }
 
-      function buildAndTriggerProofPdf(proofsList, docTitleLabel) {
+      function buildAndTriggerProofPdf(proofsList, docScopeLabel) {
         if (!Array.isArray(proofsList) || proofsList.length === 0) {
-          showToast('Keine Nachweise für den PDF-Export ausgewählt.', 'warning');
+          showToast('Keine Nachweise für den PDF-Export vorhanden.', 'warning');
           return;
         }
 
@@ -2687,22 +2836,18 @@
         if (!sheet) return;
 
         const s = state.companySettings;
+        const brandColor = /^#[0-9a-fA-F]{3,6}$/.test(s.brandColor || '') ? s.brandColor : '#0284c7';
+        sheet.style.setProperty('--pdf-brand-color', brandColor);
+
         const now = new Date();
         const createdAtStr = now.toLocaleString('de-DE');
-        const docRef = 'VDX-DOC-' + now.getFullYear() + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0') + '-' + String(now.getTime()).slice(-5);
+        const docRef = 'VDX-' + now.getFullYear() + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0') + '-' + String(now.getTime()).slice(-5);
 
-        const companyHtml = `
-          <div style="font-size:13pt; font-weight:800; margin-bottom:2px;">${esc(s.companyName || 'Vindox Betrieb / Auftragnehmer')}</div>
-          ${s.legalRepresentative ? `<div>Vertreten durch: <strong>${esc(s.legalRepresentative)}</strong></div>` : ''}
-          ${s.address ? `<div>${esc(s.address)}</div>` : `<div><em>Firmenanschrift bitte in den Einstellungen ergänzen</em></div>`}
-          <div>
-            ${s.phone ? `Tel.: ${esc(s.phone)}` : ''}
-            ${s.phone && s.contactEmail ? ' • ' : ''}
-            ${s.contactEmail ? `E-Mail: ${esc(s.contactEmail)}` : ''}
-          </div>
-          ${s.website ? `<div>Web: ${esc(s.website)}</div>` : ''}
-          ${s.taxId ? `<div>Steuer- / USt-IdNr.: <span class="mono">${esc(s.taxId)}</span></div>` : ''}
-        `;
+        const photoTotal = proofsList.reduce((sum, p) => sum + getProofMediaFlags(p).media.filter(m => m && m.type !== 'video').length, 0);
+        const sigTotal = proofsList.filter(p => getProofMediaFlags(p).hasSignature).length;
+        const driversInDoc = Array.from(new Set(proofsList.map(p => p.driverId).filter(Boolean)));
+
+        const companyNameDisplay = s.companyName || 'Vindox Betrieb / Auftragnehmer';
 
         const itemsHtml = proofsList.map((p, index) => {
           const flags = getProofMediaFlags(p);
@@ -2712,29 +2857,31 @@
 
           return `
             <div class="pdf-proof-card">
-              <div style="display:flex; justify-content:space-between; align-items:baseline; gap:10px; border-bottom:1px solid #e2e8f0; padding-bottom:6px;">
+              <div class="pdf-proof-head">
                 <div>
-                  <strong style="font-size:11.5pt;">#${index + 1} – ${esc(p.title || 'Leistungsnachweis')}</strong>
-                  <div style="font-size:9.5pt; color:#475569;">${esc(p.address || 'Adresse k.A.')}</div>
+                  <div style="font-size:11pt; font-weight:800;">Nachweis #${index + 1}: ${esc(p.title || 'Leistungsnachweis')}</div>
+                  <div style="font-size:9.3pt; color:#475569;">${esc(p.address || 'Adresse nicht hinterlegt')}</div>
                 </div>
-                <div style="font-size:9.5pt; font-weight:700;" class="mono">Fahrer: ${esc(p.driverId || '—')}</div>
+                <span class="mono" style="font-size:9pt; font-weight:700; padding:3px 8px; border-radius:999px; background:#f1f5f9; border:1px solid #cbd5e1;">
+                  Fahrer: ${esc(p.driverId || '—')}
+                </span>
               </div>
 
               <div class="pdf-proof-grid">
                 <div><strong>Nachweis-ID:</strong> <span class="mono">${esc(p.id || '—')}</span></div>
                 <div><strong>Zeitstempel:</strong> <span class="mono">${esc(p.timestampLabel || '—')}</span></div>
                 <div><strong>GPS-Koordinaten:</strong> <span class="mono">${esc(p.gps || 'Nicht erfasst')}</span></div>
-                <div><strong>Beleg-Referenz:</strong> <span class="mono">${esc(origRef)}</span></div>
-                <div style="grid-column: 1 / -1;"><strong>Prüf-Hash (Integrität):</strong> <span class="mono">${esc(p.auditHash || 'Nicht hinterlegt')}</span></div>
+                <div><strong>Archiv-Referenz:</strong> <span class="mono">${esc(origRef)}</span></div>
+                <div style="grid-column: 1 / -1;"><strong>Integritäts-Hash (SHA-256):</strong> <span class="mono">${esc(p.auditHash || 'Nicht hinterlegt')}</span></div>
               </div>
 
               ${(p.note || p.notes) ? `
-                <div style="font-size:9.8pt; margin-top:4px;"><strong>Vermerk:</strong> ${esc(p.note || p.notes)}</div>
+                <div style="font-size:9.5pt; margin-top:6px;"><strong>Vermerk:</strong> ${esc(p.note || p.notes)}</div>
               ` : ''}
 
               ${photos.length > 0 ? `
                 <div style="margin-top:8px;">
-                  <div style="font-size:9.5pt; font-weight:700;">Bildnachweise (${photos.length}):</div>
+                  <div style="font-size:9.2pt; font-weight:700;">Dokumentierte Fotos (${photos.length}):</div>
                   <div class="pdf-photo-row">
                     ${photos.map((ph, i) => `<img src="${esc(ph.url)}" alt="Foto ${i + 1}" />`).join('')}
                   </div>
@@ -2742,20 +2889,20 @@
               ` : ''}
 
               ${videos.length > 0 ? `
-                <div style="font-size:9.5pt; color:#334155; margin-top:6px;">
-                  <strong>Videoaufnahmen (${videos.length}):</strong> Original-Videodateien sind unter Referenz <span class="mono">${esc(origRef)}</span> im System archiviert und können bei berechtigtem Nachweisbedarf bei ${esc(s.companyName || 'der Betriebsleitung')} angefordert werden.
+                <div style="font-size:9.2pt; color:#334155; margin-top:7px;">
+                  <strong>Videoaufnahmen (${videos.length}):</strong> Original-Videodateien sind unter Referenz <span class="mono">${esc(origRef)}</span> im System hinterlegt und können bei berechtigtem Nachweisbedarf bei <strong>${esc(companyNameDisplay)}</strong> angefordert werden.
                 </div>
               ` : ''}
 
               ${(photos.length === 0 && videos.length === 0) ? `
-                <div style="font-size:9.5pt; color:#334155; margin-top:6px;">
-                  <strong>Medien / Originaldaten:</strong> Keine Foto- oder Videodatei direkt beigefügt. Sofern weitere Roh- oder Originaldaten vorliegen, können diese unter <span class="mono">${esc(origRef)}</span> über ${esc(s.companyName || 'den Verantwortlichen')} angefordert werden.
+                <div style="font-size:9.2pt; color:#334155; margin-top:7px;">
+                  <strong>Medien / Originalbelege:</strong> Keine Foto- oder Videodatei direkt beigefügt. Sofern weitere Roh- oder Originaldaten vorliegen, können diese unter <span class="mono">${esc(origRef)}</span> über <strong>${esc(companyNameDisplay)}</strong> angefordert werden.
                 </div>
               ` : ''}
 
               ${p.signature ? `
                 <div style="margin-top:8px;">
-                  <div style="font-size:9.5pt; font-weight:700; margin-bottom:3px;">Digitale Unterschrift:</div>
+                  <div style="font-size:9.2pt; font-weight:700; margin-bottom:3px;">Digitale Unterschrift:</div>
                   <img src="${esc(p.signature)}" alt="Unterschrift" class="pdf-sig-img" />
                 </div>
               ` : ''}
@@ -2764,20 +2911,71 @@
         }).join('');
 
         sheet.innerHTML = `
-          <div class="pdf-header">
-            <div class="pdf-company-block">${companyHtml}</div>
-            <div class="pdf-doc-meta">
-              <div style="font-size:13pt; font-weight:800;">Leistungs- &amp; Beweisprotokoll</div>
-              <div class="mono">Dok.-Nr.: ${esc(docRef)}</div>
-              <div>Ausstellung: ${esc(createdAtStr)}</div>
-              <div>Umfang: <strong>${proofsList.length}</strong> ${proofsList.length === 1 ? 'Nachweis' : 'Nachweise'} (${esc(docTitleLabel)})</div>
+          <div class="vdx-pdf-banner">
+            <div class="vdx-pdf-brand">
+              <div class="vdx-pdf-logo-box">
+                <img src="logo.png" alt="Vindox" onerror="this.style.display='none'; this.parentElement.innerHTML='<strong style=\\'font-size:15pt;\\'>V</strong>';" />
+              </div>
+              <div>
+                <div style="font-size:8pt; text-transform:uppercase; letter-spacing:0.12em; opacity:0.85; font-weight:700;">VINDOX PROOF &amp; AUDIT PROTOCOL</div>
+                <div style="font-size:15pt; font-weight:800; line-height:1.15;">Offizielle Leistungsdokumentation</div>
+                <div style="font-size:9.5pt; opacity:0.92;">Ausgestellt für <strong>${esc(companyNameDisplay)}</strong></div>
+              </div>
+            </div>
+            <div style="text-align:right; font-size:9.2pt; line-height:1.45;">
+              <div class="mono" style="font-weight:700;">Dok.-Nr.: ${esc(docRef)}</div>
+              <div>Erstellt: ${esc(createdAtStr)}</div>
+              <div>Scope: ${esc(docScopeLabel)}</div>
+            </div>
+          </div>
+
+          <div class="vdx-pdf-meta-grid">
+            <div class="vdx-pdf-box">
+              <div class="vdx-pdf-box-title">Auftragnehmer &amp; verantwortliche Stelle</div>
+              <div style="font-size:10.5pt; font-weight:800;">${esc(companyNameDisplay)}</div>
+              ${s.legalRepresentative ? `<div>Vertreten durch: <strong>${esc(s.legalRepresentative)}</strong></div>` : ''}
+              <div>${esc(s.address || 'Anschrift bitte in Einstellungen hinterlegen')}</div>
+              <div>
+                ${s.phone ? `Tel.: ${esc(s.phone)}` : ''}
+                ${s.phone && s.contactEmail ? ' • ' : ''}
+                ${s.contactEmail ? `E-Mail: ${esc(s.contactEmail)}` : ''}
+              </div>
+              ${s.website ? `<div>Web: ${esc(s.website)}</div>` : ''}
+              ${s.taxId ? `<div>Steuer- / USt-IdNr.: <span class="mono">${esc(s.taxId)}</span></div>` : ''}
+            </div>
+
+            <div class="vdx-pdf-box">
+              <div class="vdx-pdf-box-title">Dokumentations- &amp; Prüfrahmen</div>
+              <div><strong>System:</strong> Vindox Command Center &amp; Driver PWA</div>
+              <div><strong>Nachweis-Integrität:</strong> Zeitstempel, GPS &amp; Prüf-Hash</div>
+              <div><strong>Fahrer im Protokoll:</strong> <span class="mono">${esc(driversInDoc.join(', ') || '—')}</span></div>
+              <div><strong>Dokument-Kennung:</strong> <span class="mono">${esc(docRef)}</span></div>
+            </div>
+          </div>
+
+          <div class="vdx-pdf-kpi-strip">
+            <div class="vdx-pdf-kpi">
+              <div class="vdx-pdf-kpi-lbl">Nachweise</div>
+              <div class="vdx-pdf-kpi-val mono">${proofsList.length}</div>
+            </div>
+            <div class="vdx-pdf-kpi">
+              <div class="vdx-pdf-kpi-lbl">Fotos im Protokoll</div>
+              <div class="vdx-pdf-kpi-val mono">${photoTotal}</div>
+            </div>
+            <div class="vdx-pdf-kpi">
+              <div class="vdx-pdf-kpi-lbl">Unterschriften</div>
+              <div class="vdx-pdf-kpi-val mono">${sigTotal}</div>
+            </div>
+            <div class="vdx-pdf-kpi">
+              <div class="vdx-pdf-kpi-lbl">Ausstellungsdatum</div>
+              <div class="vdx-pdf-kpi-val mono">${esc(now.toLocaleDateString('de-DE'))}</div>
             </div>
           </div>
 
           ${itemsHtml}
 
           <div class="pdf-legal-footer">
-            <div><strong>Hinweis zur Beweisführung &amp; Originaldaten:</strong> Dieses Dokument wurde aus dem Vindox Command Center erstellt. Zeitstempel, Standortdaten und Prüf-Hashes dienen der lückenlosen Nachvollziehbarkeit von Leistung und Übergabe. ${esc(s.archiveNote || '')}</div>
+            <div><strong>Rechtlicher &amp; organisatorischer Hinweis:</strong> Dieses Leistungsprotokoll wurde über die Vindox-Plattform für <strong>${esc(companyNameDisplay)}</strong> erzeugt. ${esc(s.archiveNote || '')}</div>
           </div>
         `;
 
@@ -2884,53 +3082,61 @@
           <div class="card" style="max-width:780px;">
             <div class="card-header">
               <div>
-                <div class="card-title">Unternehmens- &amp; Nachweis-Stammdaten</div>
-                <div class="card-sub">Diese Daten erscheinen automatisch und vollständig auf jedem exportierten Nachweis-PDF</div>
+                <div class="card-title">Unternehmens- &amp; PDF-Stammdaten</div>
+                <div class="card-sub">Erscheinen automatisch im Vindox-PDF-Protokoll für Ihren Betrieb</div>
               </div>
-              <span class="badge badge-success">PDF-Stammdaten aktiv</span>
+              <span class="badge badge-success">PDF-Branding aktiv</span>
             </div>
 
             <form id="settingsForm">
               <div class="grid-2">
                 <div class="form-group">
                   <label class="form-label" for="cfgCompanyName">Firmenname *</label>
-                  <input class="input" id="cfgCompanyName" value="${esc(s.companyName || '')}" placeholder="z. B. Vindox • Björn Koch" />
+                  <input class="input" id="cfgCompanyName" value="${esc(s.companyName || '')}" placeholder="z. B. Muster Logistik GmbH" />
                 </div>
                 <div class="form-group">
                   <label class="form-label" for="cfgLegalRep">Inhaber / Geschäftsführung</label>
-                  <input class="input" id="cfgLegalRep" value="${esc(s.legalRepresentative || '')}" placeholder="z. B. Björn Koch" />
+                  <input class="input" id="cfgLegalRep" value="${esc(s.legalRepresentative || '')}" placeholder="z. B. Max Mustermann" />
                 </div>
               </div>
 
               <div class="form-group">
                 <label class="form-label" for="cfgAddress">Vollständige Firmenanschrift (Straße, PLZ, Ort) *</label>
-                <input class="input" id="cfgAddress" value="${esc(s.address || '')}" placeholder="z. B. Thüringer Straße 37, 51766 Engelskirchen" />
+                <input class="input" id="cfgAddress" value="${esc(s.address || '')}" placeholder="z. B. Musterstraße 12, 51766 Engelskirchen" />
               </div>
 
               <div class="grid-2">
                 <div class="form-group">
                   <label class="form-label" for="cfgPhone">Telefon</label>
-                  <input class="input" id="cfgPhone" value="${esc(s.phone || '')}" placeholder="z. B. 0160 1840201" />
+                  <input class="input" id="cfgPhone" value="${esc(s.phone || '')}" placeholder="z. B. 02263 ..." />
                 </div>
                 <div class="form-group">
                   <label class="form-label" for="cfgContactEmail">Kontakt-E-Mail</label>
-                  <input class="input" id="cfgContactEmail" value="${esc(s.contactEmail || state.chefUser?.email || '')}" placeholder="z. B. hello@vindox.de" />
+                  <input class="input" id="cfgContactEmail" value="${esc(s.contactEmail || state.chefUser?.email || '')}" placeholder="z. B. dispo@firma.de" />
                 </div>
               </div>
 
               <div class="grid-2">
                 <div class="form-group">
                   <label class="form-label" for="cfgWebsite">Website</label>
-                  <input class="input" id="cfgWebsite" value="${esc(s.website || '')}" placeholder="z. B. https://vindox-app.de" />
+                  <input class="input" id="cfgWebsite" value="${esc(s.website || '')}" placeholder="z. B. https://firma.de" />
                 </div>
                 <div class="form-group">
                   <label class="form-label" for="cfgTaxId">Steuernummer / USt-IdNr.</label>
-                  <input class="input mono" id="cfgTaxId" value="${esc(s.taxId || '')}" placeholder="z. B. DE... oder § 19 UStG" />
+                  <input class="input mono" id="cfgTaxId" value="${esc(s.taxId || '')}" placeholder="z. B. DE123456789 oder § 19 UStG" />
                 </div>
               </div>
 
               <div class="form-group">
-                <label class="form-label" for="cfgArchiveNote">Vermerk zu Originaldaten &amp; Archivierung auf dem Nachweis-PDF</label>
+                <label class="form-label" for="cfgBrandColor">Firmenfarbe für PDF-Akzente</label>
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <input type="color" id="cfgBrandColor" value="${esc(/^#[0-9a-fA-F]{6}$/.test(s.brandColor || '') ? s.brandColor : '#0284c7')}" style="width:46px; height:36px; border:1px solid var(--border-strong); border-radius:8px; background:transparent; cursor:pointer;" />
+                  <span class="card-sub mono" id="cfgBrandColorHex">${esc(s.brandColor || '#0284c7')}</span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="cfgArchiveNote">Vermerk zu Originaldaten &amp; Archivierung auf dem PDF</label>
                 <textarea class="textarea" id="cfgArchiveNote" placeholder="Hinweis, wo Originalaufnahmen / Belege angefordert werden können...">${esc(s.archiveNote || '')}</textarea>
               </div>
 
@@ -3172,18 +3378,23 @@
             renderCurrentTab();
           });
         }
-        const btnExportSelected = document.getElementById('btnExportSelectedPdf');
-        if (btnExportSelected) {
-          btnExportSelected.addEventListener('click', () => {
-            const set = new Set(state.selectedProofIds);
-            const chosen = state.proofs.filter(p => set.has(p.id));
-            buildAndTriggerProofPdf(chosen, 'Auswahl');
+        const btnClearSel = document.getElementById('btnClearSelection');
+        if (btnClearSel) {
+          btnClearSel.addEventListener('click', () => {
+            state.selectedProofIds = [];
+            renderCurrentTab();
           });
         }
-        const btnExportFiltered = document.getElementById('btnExportFilteredPdf');
-        if (btnExportFiltered) {
-          btnExportFiltered.addEventListener('click', () => {
-            buildAndTriggerProofPdf(getFilteredProofs(), 'Gefiltert');
+        const btnExportSmart = document.getElementById('btnExportSmartPdf');
+        if (btnExportSmart) {
+          btnExportSmart.addEventListener('click', () => {
+            if (state.selectedProofIds.length > 0) {
+              const set = new Set(state.selectedProofIds);
+              const chosen = state.proofs.filter(p => set.has(p.id));
+              buildAndTriggerProofPdf(chosen, 'Auswahl');
+            } else {
+              buildAndTriggerProofPdf(getFilteredProofs(), hasActiveProofFilters() ? 'Gefiltert' : 'Alle Nachweise');
+            }
           });
         }
 
@@ -3211,6 +3422,14 @@
 
         const cfgForm = document.getElementById('settingsForm');
         if (cfgForm) {
+          const colorInp = document.getElementById('cfgBrandColor');
+          const colorHex = document.getElementById('cfgBrandColorHex');
+          if (colorInp && colorHex) {
+            colorInp.addEventListener('input', () => {
+              colorHex.textContent = colorInp.value;
+            });
+          }
+
           cfgForm.addEventListener('submit', async (ev) => {
             ev.preventDefault();
             const updated = {
@@ -3223,6 +3442,7 @@
               contactEmail: document.getElementById('cfgContactEmail').value.trim(),
               website: document.getElementById('cfgWebsite').value.trim(),
               taxId: document.getElementById('cfgTaxId').value.trim(),
+              brandColor: document.getElementById('cfgBrandColor')?.value || '#0284c7',
               archiveNote: document.getElementById('cfgArchiveNote').value.trim(),
               planTier: state.companySettings.planTier || 'Starter'
             };
@@ -3231,11 +3451,9 @@
             if (window.VindoxAPI && typeof window.VindoxAPI.upsertCompanySettings === 'function') {
               try {
                 await window.VindoxAPI.upsertCompanySettings(updated);
-              } catch (_err) {
-                // Lokaler Speicher bleibt als Fallback erhalten, falls Spalten noch nicht in DB existieren
-              }
+              } catch (_err) {}
             }
-            showToast('Firmendaten für Nachweis-PDF gespeichert.', 'success');
+            showToast('Firmendaten & PDF-Branding gespeichert.', 'success');
           });
         }
       }
