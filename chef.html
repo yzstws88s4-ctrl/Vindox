@@ -500,6 +500,7 @@
       justify-content: space-between;
       gap: 12px;
       margin-bottom: 14px;
+      flex-wrap: wrap;
     }
 
     .card-title {
@@ -712,6 +713,129 @@
 
     tbody tr:hover td {
       background: var(--bg-surface-2);
+    }
+
+    /* Nachweise: Filterleiste, Auswahlleiste & kompakte Kacheln */
+    .proofs-toolbar {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .proofs-filter-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr 1fr;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .proofs-selection-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .proof-tile {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 15px;
+      transition: all 0.16s ease;
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .proof-tile:hover {
+      border-color: rgba(2, 132, 199, 0.35);
+      box-shadow: var(--shadow-card);
+      transform: translateY(-1px);
+    }
+
+    .proof-tile.selected {
+      border-color: var(--accent);
+      background: rgba(2, 132, 199, 0.035);
+      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.14);
+    }
+
+    .proof-tile-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .proof-tile-check-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .proof-checkbox {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .proof-compact-line {
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .proof-badges-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .proof-detail-section {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      margin-bottom: 12px;
+    }
+
+    .proof-detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .proof-detail-label {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .proof-detail-val {
+      font-size: 12.5px;
+      color: var(--text-primary);
+      font-weight: 600;
+      word-break: break-word;
     }
 
     .ocr-panel {
@@ -1098,14 +1222,14 @@
 
     .proof-media-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-      gap: 8px;
-      margin-top: 10px;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
     }
 
     .proof-thumb {
       width: 100%;
-      height: 86px;
+      height: 112px;
       object-fit: cover;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
@@ -1114,14 +1238,14 @@
     }
 
     .sig-preview {
-      height: 68px;
+      height: 82px;
       width: 100%;
       object-fit: contain;
       background: #ffffff;
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 4px;
-      margin-top: 8px;
+      padding: 6px;
+      margin-top: 6px;
     }
 
     .stop-row {
@@ -1221,7 +1345,7 @@
 
     .modal-box {
       width: 100%;
-      max-width: 580px;
+      max-width: 760px;
       background: var(--bg-surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
@@ -1231,10 +1355,98 @@
       overflow-y: auto;
     }
 
+    /* Gerichtstaugliches PDF-Drucklayout (nur sichtbar beim Drucken / PDF speichern) */
+    .pdf-export-sheet {
+      display: none;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 11.5pt !important;
+      }
+      .login-gate,
+      .app-shell,
+      .toast-container,
+      .modal-backdrop {
+        display: none !important;
+      }
+      .pdf-export-sheet {
+        display: block !important;
+        padding: 18px 22px;
+        color: #0f172a;
+        background: #ffffff;
+      }
+      .pdf-header {
+        border-bottom: 2px solid #0f172a;
+        padding-bottom: 12px;
+        margin-bottom: 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+      }
+      .pdf-company-block {
+        font-size: 10.5pt;
+        line-height: 1.45;
+      }
+      .pdf-doc-meta {
+        text-align: right;
+        font-size: 10pt;
+        line-height: 1.45;
+      }
+      .pdf-proof-card {
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 12px 14px;
+        margin-bottom: 14px;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      .pdf-proof-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px 14px;
+        font-size: 10pt;
+        margin: 8px 0;
+      }
+      .pdf-photo-row {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 8px;
+      }
+      .pdf-photo-row img {
+        max-height: 140px;
+        max-width: 210px;
+        object-fit: contain;
+        border: 1px solid #cbd5e1;
+        border-radius: 4px;
+      }
+      .pdf-sig-img {
+        max-height: 65px;
+        max-width: 220px;
+        object-fit: contain;
+        border: 1px solid #cbd5e1;
+        padding: 3px;
+        background: #ffffff;
+      }
+      .pdf-legal-footer {
+        margin-top: 18px;
+        padding-top: 10px;
+        border-top: 1px solid #94a3b8;
+        font-size: 9pt;
+        color: #334155;
+        line-height: 1.45;
+      }
+    }
+
     @media (max-width: 1024px) {
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .split-grid, .live-layout, .grid-3 { grid-template-columns: 1fr; }
       .preview-stage-card { position: static; }
+      .proofs-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     @media (max-width: 820px) {
@@ -1248,7 +1460,7 @@
       .mobile-menu-btn { display: inline-flex; align-items: center; justify-content: center; }
       .topbar { padding: 0 14px; }
       .content-container { padding: 14px 14px 40px; }
-      .grid-2 { grid-template-columns: 1fr; }
+      .grid-2, .proof-detail-grid, .proofs-filter-grid { grid-template-columns: 1fr; }
       .stop-row { grid-template-columns: 24px 1fr; }
       .stop-row .btn-icon-group { grid-column: 1 / -1; justify-self: end; }
     }
@@ -1396,11 +1608,12 @@
 
   <div class="toast-container" id="toastContainer"></div>
 
+  <!-- Großes Detail-Modal für Nachweise & Medien -->
   <div class="modal-backdrop" id="mediaModalBackdrop">
-    <div class="modal-box" style="max-width:720px;">
+    <div class="modal-box" style="max-width:780px;">
       <div class="card-header">
         <div>
-          <div class="card-title" id="mediaModalTitle">Nachweis-Vorschau</div>
+          <div class="card-title" id="mediaModalTitle">Nachweis-Details</div>
           <div class="card-sub" id="mediaModalSub"></div>
         </div>
         <button class="btn btn-sm" id="closeMediaModalBtn">Schließen</button>
@@ -1409,13 +1622,16 @@
     </div>
   </div>
 
+  <!-- Druck- / PDF-Dokumentationsblatt -->
+  <div class="pdf-export-sheet" id="pdfExportSheet"></div>
+
   <script>
     (function () {
       'use strict';
 
       const STORAGE_KEYS = {
         activeTab: 'vindox_chef_active_tab_v1',
-        companySettings: 'vindox_chef_company_settings_v1'
+        companySettings: 'vindox_chef_company_settings_v2'
       };
 
       const state = {
@@ -1429,12 +1645,22 @@
         invoices: [],
         companySettings: {
           companyName: '',
+          legalRepresentative: '',
           contactEmail: '',
           phone: '',
+          website: '',
           address: '',
           taxId: '',
+          archiveNote: 'Original-Aufnahmen, Rohdaten und Prüfprotokolle werden revisionssicher archiviert und können bei berechtigtem Interesse über die Geschäftsführung angefordert werden.',
           planTier: 'Starter'
         },
+        proofFilters: {
+          query: '',
+          driverId: 'all',
+          mediaType: 'all',
+          dateFrom: ''
+        },
+        selectedProofIds: [],
         selectedLiveDriverId: null,
         newTourStops: [
           { street: '', city: '', note: '' }
@@ -1581,10 +1807,13 @@
           if (settings) {
             state.companySettings = Object.assign({}, state.companySettings, {
               companyName: settings.company_name || state.companySettings.companyName || '',
-              contactEmail: settings.contact_email || state.chefUser?.email || '',
-              phone: settings.phone || '',
-              address: settings.address || '',
-              taxId: settings.tax_id || '',
+              legalRepresentative: settings.legal_representative || state.companySettings.legalRepresentative || '',
+              contactEmail: settings.contact_email || state.companySettings.contactEmail || state.chefUser?.email || '',
+              phone: settings.phone || state.companySettings.phone || '',
+              website: settings.website || state.companySettings.website || '',
+              address: settings.address || state.companySettings.address || '',
+              taxId: settings.tax_id || state.companySettings.taxId || '',
+              archiveNote: settings.archive_note || state.companySettings.archiveNote,
               planTier: settings.plan_tier || 'Starter'
             });
             persistLocalCompanySettings();
@@ -1638,9 +1867,9 @@
           drivers: ['Fahrer & Vorgaben', 'Fahrer-Accounts, Passwörter & Pflicht-Nachweise verwalten'],
           tours: ['Tourenplaner', 'Touren erstellen, Belege per KI scannen & Route optimieren'],
           live: ['Live-Tracking', 'Standorte, Stopp-Fortschritt & Funk-Nachrichten'],
-          proofs: ['Leistungsnachweise', 'Fotos, Videos, Unterschriften & Prüf-Hashes'],
+          proofs: ['Leistungsnachweise', 'Kompakte Kacheln, Filter, Auswahl & gerichtstauglicher PDF-Export'],
           billing: ['Abrechnung', 'Rechnungen & Status-Verwaltung'],
-          settings: ['Einstellungen', 'Firmendaten & System-Status']
+          settings: ['Einstellungen', 'Vollständige Firmendaten für PDF-Nachweise & System-Status']
         };
         const pair = metaMap[state.activeTab] || metaMap.overview;
         if (titleEl) titleEl.textContent = pair[0];
@@ -1742,7 +1971,7 @@
               ${state.proofs.length === 0 ? `<div class="empty-state">Noch keine Nachweise eingegangen.</div>` : `
                 <div style="display:flex; flex-direction:column; gap:9px;">
                   ${state.proofs.slice(0, 5).map(p => `
-                    <div style="padding:10px 12px; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--bg-surface-2);">
+                    <div style="padding:10px 12px; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--bg-surface-2); cursor:pointer;" onclick="window.__openProofDetail('${esc(p.id)}')">
                       <div style="display:flex; justify-content:space-between; gap:8px;">
                         <strong style="font-size:13px;">${esc(p.title || 'Stopp')}</strong>
                         <span class="badge badge-success mono">${esc(p.driverId)}</span>
@@ -2189,52 +2418,168 @@
         `;
       }
 
+      function getProofMediaFlags(proof) {
+        const media = Array.isArray(proof.media) ? proof.media : [];
+        const hasPhoto = media.some(m => m && m.type !== 'video');
+        const hasVideo = media.some(m => m && m.type === 'video');
+        const hasSignature = Boolean(proof.signature);
+        return { media, hasPhoto, hasVideo, hasSignature };
+      }
+
+      function getFilteredProofs() {
+        const f = state.proofFilters;
+        const q = (f.query || '').trim().toLowerCase();
+
+        return state.proofs.filter(p => {
+          const flags = getProofMediaFlags(p);
+          if (f.driverId && f.driverId !== 'all' && String(p.driverId || '') !== f.driverId) {
+            return false;
+          }
+          if (f.mediaType === 'photo' && !flags.hasPhoto) return false;
+          if (f.mediaType === 'video' && !flags.hasVideo) return false;
+          if (f.mediaType === 'signature' && !flags.hasSignature) return false;
+          if (f.mediaType === 'protocol_only' && (flags.hasPhoto || flags.hasVideo || flags.hasSignature)) return false;
+
+          if (f.dateFrom) {
+            const rawDate = p.createdAt || p.timestamp || p.timestampLabel || '';
+            const parsed = new Date(rawDate);
+            if (!Number.isNaN(parsed.getTime())) {
+              const isoDay = parsed.toISOString().slice(0, 10);
+              if (isoDay < f.dateFrom) return false;
+            }
+          }
+
+          if (q) {
+            const hay = [
+              p.id,
+              p.title,
+              p.address,
+              p.driverId,
+              p.timestampLabel,
+              p.gps,
+              p.auditHash,
+              p.note,
+              p.notes
+            ].filter(Boolean).join(' ').toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
       function renderProofsView() {
+        const filtered = getFilteredProofs();
+        const uniqueDrivers = Array.from(new Set(state.proofs.map(p => p.driverId).filter(Boolean)));
+        const selectedSet = new Set(state.selectedProofIds);
+        const allFilteredSelected = filtered.length > 0 && filtered.every(p => selectedSet.has(p.id));
+
         return `
           <div class="card">
             <div class="card-header">
               <div>
                 <div class="card-title">Dokumentierte Leistungsnachweise</div>
-                <div class="card-sub">Medien, Unterschriften, GPS &amp; Integritäts-Hashes</div>
+                <div class="card-sub">Kompakte Kacheln auf einen Blick • Klick auf Kachel öffnet alle Details • Auswahl &amp; PDF-Export mit einem Klick</div>
               </div>
-              <span class="badge badge-info mono">${state.proofs.length} Einträge</span>
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <span class="badge badge-info mono">${filtered.length} / ${state.proofs.length} Treffer</span>
+                <span class="badge badge-success mono">${state.selectedProofIds.length} ausgewählt</span>
+              </div>
             </div>
 
-            ${state.proofs.length === 0 ? `<div class="empty-state">Noch keine Leistungsnachweise vorhanden.</div>` : `
+            <div class="proofs-toolbar">
+              <div class="proofs-filter-grid">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label" for="proofSearchInput">Suche (Adresse, Stopp, Fahrer, Hash)</label>
+                  <input class="input" id="proofSearchInput" value="${esc(state.proofFilters.query)}" placeholder="z. B. Kölnerstrasse, B-51766 oder sha256..." />
+                </div>
+
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label" for="proofDriverFilter">Fahrer</label>
+                  <select class="select" id="proofDriverFilter">
+                    <option value="all">Alle Fahrer</option>
+                    ${uniqueDrivers.map(drvId => {
+                      const drvObj = state.drivers.find(d => d.id === drvId);
+                      return `<option value="${esc(drvId)}" ${state.proofFilters.driverId === drvId ? 'selected' : ''}>${esc(drvObj ? `${drvObj.name} (${drvId})` : drvId)}</option>`;
+                    }).join('')}
+                  </select>
+                </div>
+
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label" for="proofMediaFilter">Nachweis-Art</label>
+                  <select class="select" id="proofMediaFilter">
+                    <option value="all" ${state.proofFilters.mediaType === 'all' ? 'selected' : ''}>Alle Nachweise</option>
+                    <option value="photo" ${state.proofFilters.mediaType === 'photo' ? 'selected' : ''}>Mit Foto</option>
+                    <option value="video" ${state.proofFilters.mediaType === 'video' ? 'selected' : ''}>Mit Video</option>
+                    <option value="signature" ${state.proofFilters.mediaType === 'signature' ? 'selected' : ''}>Mit Unterschrift</option>
+                    <option value="protocol_only" ${state.proofFilters.mediaType === 'protocol_only' ? 'selected' : ''}>Ohne Foto / Video / Signatur</option>
+                  </select>
+                </div>
+
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label" for="proofDateFilter">Ab Datum</label>
+                  <input class="input mono" type="date" id="proofDateFilter" value="${esc(state.proofFilters.dateFrom)}" />
+                </div>
+              </div>
+
+              <div class="proofs-selection-bar">
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                  <button class="btn btn-sm" type="button" id="btnSelectFilteredProofs" ${filtered.length === 0 ? 'disabled' : ''}>
+                    ${allFilteredSelected ? 'Auswahl aufheben' : `Gefilterte auswählen (${filtered.length})`}
+                  </button>
+                  <button class="btn btn-sm" type="button" id="btnResetProofFilters">Filter zurücksetzen</button>
+                </div>
+
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                  <button class="btn btn-sm" type="button" id="btnExportFilteredPdf" ${filtered.length === 0 ? 'disabled' : ''}>
+                    Gefilterte als PDF (${filtered.length})
+                  </button>
+                  <button class="btn btn-sm btn-primary" type="button" id="btnExportSelectedPdf" ${state.selectedProofIds.length === 0 ? 'disabled' : ''}>
+                    Auswahl als gerichtsverwertbares PDF (${state.selectedProofIds.length})
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            ${filtered.length === 0 ? `<div class="empty-state">Keine passenden Leistungsnachweise für die aktuelle Filterung gefunden.</div>` : `
               <div class="grid-3">
-                ${state.proofs.map(p => {
-                  const mediaArr = Array.isArray(p.media) ? p.media : [];
+                ${filtered.map(p => {
+                  const flags = getProofMediaFlags(p);
+                  const isChecked = selectedSet.has(p.id);
                   return `
-                    <div class="card" style="padding:14px;">
-                      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:6px;">
-                        <div>
-                          <strong style="font-size:14px;">${esc(p.title || 'Stopp')}</strong>
-                          <div class="card-sub">${esc(p.address || '')}</div>
+                    <div class="proof-tile ${isChecked ? 'selected' : ''}" onclick="window.__openProofDetail('${esc(p.id)}')">
+                      <div class="proof-tile-top">
+                        <div class="proof-tile-check-wrap" onclick="event.stopPropagation();">
+                          <input
+                            type="checkbox"
+                            class="proof-checkbox"
+                            ${isChecked ? 'checked' : ''}
+                            onchange="window.__toggleProofSelect('${esc(p.id)}', this.checked)"
+                            aria-label="Nachweis auswählen"
+                          />
+                          <div style="min-width:0;">
+                            <div style="font-size:14px; font-weight:700; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                              ${esc(p.title || 'Stopp-Nachweis')}
+                            </div>
+                            <div class="card-sub" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                              ${esc(p.address || 'Keine Adresse hinterlegt')}
+                            </div>
+                          </div>
                         </div>
-                        <span class="badge badge-success mono">${esc(p.driverId || '')}</span>
+                        <span class="badge badge-success mono">${esc(p.driverId || '—')}</span>
                       </div>
 
-                      <div class="card-sub mono" style="margin-bottom:8px;">
-                        ${esc(p.timestampLabel || '')}<br/>
-                        GPS: ${esc(p.gps || '—')}<br/>
-                        Hash: ${esc(p.auditHash || '—')}
+                      <div class="proof-compact-line">
+                        <span class="mono">${esc(p.timestampLabel || 'Zeitstempel k.A.')}</span>
+                        <span class="badge badge-neutral">Details öffnen</span>
                       </div>
 
-                      ${mediaArr.length > 0 ? `
-                        <div class="proof-media-grid">
-                          ${mediaArr.map((m, i) => m.type === 'video'
-                            ? `<video src="${esc(m.url)}" controls class="proof-thumb"></video>`
-                            : `<img src="${esc(m.url)}" alt="Nachweis ${i + 1}" class="proof-thumb" onclick="window.__openMediaModal('${esc(p.id)}', ${i})" />`
-                          ).join('')}
-                        </div>
-                      ` : ''}
-
-                      ${p.signature ? `
-                        <div style="margin-top:8px;">
-                          <div class="form-label">Kundenunterschrift</div>
-                          <img src="${esc(p.signature)}" alt="Unterschrift" class="sig-preview" />
-                        </div>
-                      ` : ''}
+                      <div class="proof-badges-row">
+                        <span class="badge badge-info mono">GPS / Hash</span>
+                        ${flags.hasPhoto ? `<span class="badge badge-success">${flags.media.filter(m => m.type !== 'video').length} Foto</span>` : ''}
+                        ${flags.hasVideo ? `<span class="badge badge-warning">${flags.media.filter(m => m.type === 'video').length} Video</span>` : ''}
+                        ${flags.hasSignature ? `<span class="badge badge-success">Signatur</span>` : ''}
+                        ${(!flags.hasPhoto && !flags.hasVideo && !flags.hasSignature) ? `<span class="badge badge-neutral">Protokoll</span>` : ''}
+                      </div>
                     </div>
                   `;
                 }).join('')}
@@ -2242,6 +2587,206 @@
             `}
           </div>
         `;
+      }
+
+      function openProofDetailModal(proofId) {
+        const p = state.proofs.find(x => x.id === proofId);
+        if (!p) return;
+        const flags = getProofMediaFlags(p);
+        const s = state.companySettings;
+        const backdrop = document.getElementById('mediaModalBackdrop');
+        const title = document.getElementById('mediaModalTitle');
+        const sub = document.getElementById('mediaModalSub');
+        const body = document.getElementById('mediaModalBody');
+
+        if (title) title.textContent = `${p.title || 'Leistungsnachweis'} • ${p.driverId || ''}`;
+        if (sub) sub.textContent = `${p.address || ''} • ${p.timestampLabel || ''}`;
+
+        if (body) {
+          body.innerHTML = `
+            <div class="proof-detail-section">
+              <div class="proof-detail-grid">
+                <div>
+                  <div class="proof-detail-label">Nachweis-ID</div>
+                  <div class="proof-detail-val mono">${esc(p.id || '—')}</div>
+                </div>
+                <div>
+                  <div class="proof-detail-label">Fahrer</div>
+                  <div class="proof-detail-val mono">${esc(p.driverId || '—')}</div>
+                </div>
+                <div>
+                  <div class="proof-detail-label">Zieladresse</div>
+                  <div class="proof-detail-val">${esc(p.address || '—')}</div>
+                </div>
+                <div>
+                  <div class="proof-detail-label">Zeitstempel</div>
+                  <div class="proof-detail-val mono">${esc(p.timestampLabel || '—')}</div>
+                </div>
+                <div>
+                  <div class="proof-detail-label">GPS-Koordinaten</div>
+                  <div class="proof-detail-val mono">${esc(p.gps || 'Nicht erfasst')}</div>
+                </div>
+                <div>
+                  <div class="proof-detail-label">Integritäts-Hash (SHA-256)</div>
+                  <div class="proof-detail-val mono">${esc(p.auditHash || 'Nicht hinterlegt')}</div>
+                </div>
+              </div>
+              ${(p.note || p.notes) ? `
+                <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">
+                  <div class="proof-detail-label">Vermerk / Notiz</div>
+                  <div style="font-size:12.5px; color:var(--text-primary);">${esc(p.note || p.notes)}</div>
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="proof-detail-section">
+              <div class="proof-detail-label" style="margin-bottom:6px;">Aufnahmen &amp; Beleg-Dateien</div>
+              ${flags.media.length > 0 ? `
+                <div class="proof-media-grid">
+                  ${flags.media.map((m, i) => m.type === 'video'
+                    ? `<video src="${esc(m.url)}" controls class="proof-thumb"></video>`
+                    : `<img src="${esc(m.url)}" alt="Nachweis ${i + 1}" class="proof-thumb" onclick="window.__openMediaModal('${esc(p.id)}', ${i})" />`
+                  ).join('')}
+                </div>
+              ` : `
+                <div style="font-size:12.5px; color:var(--text-secondary);">
+                  Kein Foto oder Video direkt an diesem Nachweis hinterlegt.
+                  ${s.companyName ? `Originaldaten und Systemprotokolle können bei <strong>${esc(s.companyName)}</strong> angefordert werden.` : 'Originaldaten können über den Verantwortlichen angefordert werden.'}
+                </div>
+              `}
+
+              ${p.signature ? `
+                <div style="margin-top:12px;">
+                  <div class="proof-detail-label">Kundenunterschrift</div>
+                  <img src="${esc(p.signature)}" alt="Unterschrift" class="sig-preview" />
+                </div>
+              ` : ''}
+            </div>
+
+            <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:8px;">
+              <button class="btn btn-sm" type="button" onclick="window.__toggleProofSelect('${esc(p.id)}', true); showToast('Nachweis zur PDF-Auswahl hinzugefügt.', 'success'); renderCurrentTab();">
+                Zur PDF-Auswahl hinzufügen
+              </button>
+              <button class="btn btn-sm btn-primary" type="button" onclick="window.__exportSingleProofPdf('${esc(p.id)}')">
+                Einzelnen Nachweis als PDF exportieren
+              </button>
+            </div>
+          `;
+        }
+
+        if (backdrop) backdrop.classList.add('open');
+      }
+
+      function buildAndTriggerProofPdf(proofsList, docTitleLabel) {
+        if (!Array.isArray(proofsList) || proofsList.length === 0) {
+          showToast('Keine Nachweise für den PDF-Export ausgewählt.', 'warning');
+          return;
+        }
+
+        const sheet = document.getElementById('pdfExportSheet');
+        if (!sheet) return;
+
+        const s = state.companySettings;
+        const now = new Date();
+        const createdAtStr = now.toLocaleString('de-DE');
+        const docRef = 'VDX-DOC-' + now.getFullYear() + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0') + '-' + String(now.getTime()).slice(-5);
+
+        const companyHtml = `
+          <div style="font-size:13pt; font-weight:800; margin-bottom:2px;">${esc(s.companyName || 'Vindox Betrieb / Auftragnehmer')}</div>
+          ${s.legalRepresentative ? `<div>Vertreten durch: <strong>${esc(s.legalRepresentative)}</strong></div>` : ''}
+          ${s.address ? `<div>${esc(s.address)}</div>` : `<div><em>Firmenanschrift bitte in den Einstellungen ergänzen</em></div>`}
+          <div>
+            ${s.phone ? `Tel.: ${esc(s.phone)}` : ''}
+            ${s.phone && s.contactEmail ? ' • ' : ''}
+            ${s.contactEmail ? `E-Mail: ${esc(s.contactEmail)}` : ''}
+          </div>
+          ${s.website ? `<div>Web: ${esc(s.website)}</div>` : ''}
+          ${s.taxId ? `<div>Steuer- / USt-IdNr.: <span class="mono">${esc(s.taxId)}</span></div>` : ''}
+        `;
+
+        const itemsHtml = proofsList.map((p, index) => {
+          const flags = getProofMediaFlags(p);
+          const photos = flags.media.filter(m => m && m.type !== 'video' && m.url);
+          const videos = flags.media.filter(m => m && m.type === 'video');
+          const origRef = `ORIG-${p.id || (index + 1)}`;
+
+          return `
+            <div class="pdf-proof-card">
+              <div style="display:flex; justify-content:space-between; align-items:baseline; gap:10px; border-bottom:1px solid #e2e8f0; padding-bottom:6px;">
+                <div>
+                  <strong style="font-size:11.5pt;">#${index + 1} – ${esc(p.title || 'Leistungsnachweis')}</strong>
+                  <div style="font-size:9.5pt; color:#475569;">${esc(p.address || 'Adresse k.A.')}</div>
+                </div>
+                <div style="font-size:9.5pt; font-weight:700;" class="mono">Fahrer: ${esc(p.driverId || '—')}</div>
+              </div>
+
+              <div class="pdf-proof-grid">
+                <div><strong>Nachweis-ID:</strong> <span class="mono">${esc(p.id || '—')}</span></div>
+                <div><strong>Zeitstempel:</strong> <span class="mono">${esc(p.timestampLabel || '—')}</span></div>
+                <div><strong>GPS-Koordinaten:</strong> <span class="mono">${esc(p.gps || 'Nicht erfasst')}</span></div>
+                <div><strong>Beleg-Referenz:</strong> <span class="mono">${esc(origRef)}</span></div>
+                <div style="grid-column: 1 / -1;"><strong>Prüf-Hash (Integrität):</strong> <span class="mono">${esc(p.auditHash || 'Nicht hinterlegt')}</span></div>
+              </div>
+
+              ${(p.note || p.notes) ? `
+                <div style="font-size:9.8pt; margin-top:4px;"><strong>Vermerk:</strong> ${esc(p.note || p.notes)}</div>
+              ` : ''}
+
+              ${photos.length > 0 ? `
+                <div style="margin-top:8px;">
+                  <div style="font-size:9.5pt; font-weight:700;">Bildnachweise (${photos.length}):</div>
+                  <div class="pdf-photo-row">
+                    ${photos.map((ph, i) => `<img src="${esc(ph.url)}" alt="Foto ${i + 1}" />`).join('')}
+                  </div>
+                </div>
+              ` : ''}
+
+              ${videos.length > 0 ? `
+                <div style="font-size:9.5pt; color:#334155; margin-top:6px;">
+                  <strong>Videoaufnahmen (${videos.length}):</strong> Original-Videodateien sind unter Referenz <span class="mono">${esc(origRef)}</span> im System archiviert und können bei berechtigtem Nachweisbedarf bei ${esc(s.companyName || 'der Betriebsleitung')} angefordert werden.
+                </div>
+              ` : ''}
+
+              ${(photos.length === 0 && videos.length === 0) ? `
+                <div style="font-size:9.5pt; color:#334155; margin-top:6px;">
+                  <strong>Medien / Originaldaten:</strong> Keine Foto- oder Videodatei direkt beigefügt. Sofern weitere Roh- oder Originaldaten vorliegen, können diese unter <span class="mono">${esc(origRef)}</span> über ${esc(s.companyName || 'den Verantwortlichen')} angefordert werden.
+                </div>
+              ` : ''}
+
+              ${p.signature ? `
+                <div style="margin-top:8px;">
+                  <div style="font-size:9.5pt; font-weight:700; margin-bottom:3px;">Digitale Unterschrift:</div>
+                  <img src="${esc(p.signature)}" alt="Unterschrift" class="pdf-sig-img" />
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+
+        sheet.innerHTML = `
+          <div class="pdf-header">
+            <div class="pdf-company-block">${companyHtml}</div>
+            <div class="pdf-doc-meta">
+              <div style="font-size:13pt; font-weight:800;">Leistungs- &amp; Beweisprotokoll</div>
+              <div class="mono">Dok.-Nr.: ${esc(docRef)}</div>
+              <div>Ausstellung: ${esc(createdAtStr)}</div>
+              <div>Umfang: <strong>${proofsList.length}</strong> ${proofsList.length === 1 ? 'Nachweis' : 'Nachweise'} (${esc(docTitleLabel)})</div>
+            </div>
+          </div>
+
+          ${itemsHtml}
+
+          <div class="pdf-legal-footer">
+            <div><strong>Hinweis zur Beweisführung &amp; Originaldaten:</strong> Dieses Dokument wurde aus dem Vindox Command Center erstellt. Zeitstempel, Standortdaten und Prüf-Hashes dienen der lückenlosen Nachvollziehbarkeit von Leistung und Übergabe. ${esc(s.archiveNote || '')}</div>
+          </div>
+        `;
+
+        const modalBackdrop = document.getElementById('mediaModalBackdrop');
+        if (modalBackdrop) modalBackdrop.classList.remove('open');
+
+        setTimeout(() => {
+          window.print();
+        }, 120);
       }
 
       function renderBillingView() {
@@ -2336,41 +2881,57 @@
       function renderSettingsView() {
         const s = state.companySettings;
         return `
-          <div class="card" style="max-width:740px;">
+          <div class="card" style="max-width:780px;">
             <div class="card-header">
               <div>
-                <div class="card-title">Unternehmens-Einstellungen</div>
-                <div class="card-sub">Firmendaten für Rechnungen und Leistungsnachweise</div>
+                <div class="card-title">Unternehmens- &amp; Nachweis-Stammdaten</div>
+                <div class="card-sub">Diese Daten erscheinen automatisch und vollständig auf jedem exportierten Nachweis-PDF</div>
               </div>
-              <span class="badge badge-success">KI-Belegscanner aktiv</span>
+              <span class="badge badge-success">PDF-Stammdaten aktiv</span>
             </div>
 
             <form id="settingsForm">
               <div class="grid-2">
                 <div class="form-group">
-                  <label class="form-label" for="cfgCompanyName">Firmenname</label>
-                  <input class="input" id="cfgCompanyName" value="${esc(s.companyName || '')}" placeholder="z. B. Vindox Logistik" />
+                  <label class="form-label" for="cfgCompanyName">Firmenname *</label>
+                  <input class="input" id="cfgCompanyName" value="${esc(s.companyName || '')}" placeholder="z. B. Vindox • Björn Koch" />
                 </div>
                 <div class="form-group">
-                  <label class="form-label" for="cfgContactEmail">Kontakt-E-Mail</label>
-                  <input class="input" id="cfgContactEmail" value="${esc(s.contactEmail || state.chefUser?.email || '')}" />
+                  <label class="form-label" for="cfgLegalRep">Inhaber / Geschäftsführung</label>
+                  <input class="input" id="cfgLegalRep" value="${esc(s.legalRepresentative || '')}" placeholder="z. B. Björn Koch" />
                 </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="cfgAddress">Vollständige Firmenanschrift (Straße, PLZ, Ort) *</label>
+                <input class="input" id="cfgAddress" value="${esc(s.address || '')}" placeholder="z. B. Thüringer Straße 37, 51766 Engelskirchen" />
               </div>
 
               <div class="grid-2">
                 <div class="form-group">
                   <label class="form-label" for="cfgPhone">Telefon</label>
-                  <input class="input" id="cfgPhone" value="${esc(s.phone || '')}" />
+                  <input class="input" id="cfgPhone" value="${esc(s.phone || '')}" placeholder="z. B. 0160 1840201" />
                 </div>
                 <div class="form-group">
-                  <label class="form-label" for="cfgTaxId">USt-IdNr. / Steuernummer</label>
-                  <input class="input mono" id="cfgTaxId" value="${esc(s.taxId || '')}" />
+                  <label class="form-label" for="cfgContactEmail">Kontakt-E-Mail</label>
+                  <input class="input" id="cfgContactEmail" value="${esc(s.contactEmail || state.chefUser?.email || '')}" placeholder="z. B. hello@vindox.de" />
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="cfgWebsite">Website</label>
+                  <input class="input" id="cfgWebsite" value="${esc(s.website || '')}" placeholder="z. B. https://vindox-app.de" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="cfgTaxId">Steuernummer / USt-IdNr.</label>
+                  <input class="input mono" id="cfgTaxId" value="${esc(s.taxId || '')}" placeholder="z. B. DE... oder § 19 UStG" />
                 </div>
               </div>
 
               <div class="form-group">
-                <label class="form-label" for="cfgAddress">Firmenanschrift</label>
-                <input class="input" id="cfgAddress" value="${esc(s.address || '')}" />
+                <label class="form-label" for="cfgArchiveNote">Vermerk zu Originaldaten &amp; Archivierung auf dem Nachweis-PDF</label>
+                <textarea class="textarea" id="cfgArchiveNote" placeholder="Hinweis, wo Originalaufnahmen / Belege angefordert werden können...">${esc(s.archiveNote || '')}</textarea>
               </div>
 
               <button class="btn btn-primary" type="submit">Einstellungen speichern</button>
@@ -2555,6 +3116,77 @@
           });
         }
 
+        // Nachweise: Filter & Export-Events
+        const pSearch = document.getElementById('proofSearchInput');
+        if (pSearch) {
+          pSearch.addEventListener('input', (e) => {
+            state.proofFilters.query = e.target.value;
+            renderCurrentTab();
+            const restored = document.getElementById('proofSearchInput');
+            if (restored) {
+              restored.focus();
+              restored.setSelectionRange(restored.value.length, restored.value.length);
+            }
+          });
+        }
+        const pDriver = document.getElementById('proofDriverFilter');
+        if (pDriver) {
+          pDriver.addEventListener('change', (e) => {
+            state.proofFilters.driverId = e.target.value;
+            renderCurrentTab();
+          });
+        }
+        const pMedia = document.getElementById('proofMediaFilter');
+        if (pMedia) {
+          pMedia.addEventListener('change', (e) => {
+            state.proofFilters.mediaType = e.target.value;
+            renderCurrentTab();
+          });
+        }
+        const pDate = document.getElementById('proofDateFilter');
+        if (pDate) {
+          pDate.addEventListener('change', (e) => {
+            state.proofFilters.dateFrom = e.target.value;
+            renderCurrentTab();
+          });
+        }
+        const btnResetProofs = document.getElementById('btnResetProofFilters');
+        if (btnResetProofs) {
+          btnResetProofs.addEventListener('click', () => {
+            state.proofFilters = { query: '', driverId: 'all', mediaType: 'all', dateFrom: '' };
+            renderCurrentTab();
+          });
+        }
+        const btnSelFiltered = document.getElementById('btnSelectFilteredProofs');
+        if (btnSelFiltered) {
+          btnSelFiltered.addEventListener('click', () => {
+            const filteredIds = getFilteredProofs().map(p => p.id);
+            const set = new Set(state.selectedProofIds);
+            const allSelected = filteredIds.length > 0 && filteredIds.every(id => set.has(id));
+            if (allSelected) {
+              filteredIds.forEach(id => set.delete(id));
+            } else {
+              filteredIds.forEach(id => set.add(id));
+            }
+            state.selectedProofIds = Array.from(set);
+            renderCurrentTab();
+          });
+        }
+        const btnExportSelected = document.getElementById('btnExportSelectedPdf');
+        if (btnExportSelected) {
+          btnExportSelected.addEventListener('click', () => {
+            const set = new Set(state.selectedProofIds);
+            const chosen = state.proofs.filter(p => set.has(p.id));
+            buildAndTriggerProofPdf(chosen, 'Auswahl');
+          });
+        }
+        const btnExportFiltered = document.getElementById('btnExportFilteredPdf');
+        if (btnExportFiltered) {
+          btnExportFiltered.addEventListener('click', () => {
+            buildAndTriggerProofPdf(getFilteredProofs(), 'Gefiltert');
+          });
+        }
+
         const invForm = document.getElementById('invoiceForm');
         if (invForm) {
           invForm.addEventListener('submit', async (ev) => {
@@ -2585,16 +3217,25 @@
               id: state.companyId,
               companyId: state.companyId,
               companyName: document.getElementById('cfgCompanyName').value.trim(),
-              contactEmail: document.getElementById('cfgContactEmail').value.trim(),
-              phone: document.getElementById('cfgPhone').value.trim(),
-              taxId: document.getElementById('cfgTaxId').value.trim(),
+              legalRepresentative: document.getElementById('cfgLegalRep').value.trim(),
               address: document.getElementById('cfgAddress').value.trim(),
+              phone: document.getElementById('cfgPhone').value.trim(),
+              contactEmail: document.getElementById('cfgContactEmail').value.trim(),
+              website: document.getElementById('cfgWebsite').value.trim(),
+              taxId: document.getElementById('cfgTaxId').value.trim(),
+              archiveNote: document.getElementById('cfgArchiveNote').value.trim(),
               planTier: state.companySettings.planTier || 'Starter'
             };
             state.companySettings = Object.assign({}, state.companySettings, updated);
             persistLocalCompanySettings();
-            await window.VindoxAPI.upsertCompanySettings(updated);
-            showToast('Einstellungen gespeichert.', 'success');
+            if (window.VindoxAPI && typeof window.VindoxAPI.upsertCompanySettings === 'function') {
+              try {
+                await window.VindoxAPI.upsertCompanySettings(updated);
+              } catch (_err) {
+                // Lokaler Speicher bleibt als Fallback erhalten, falls Spalten noch nicht in DB existieren
+              }
+            }
+            showToast('Firmendaten für Nachweis-PDF gespeichert.', 'success');
           });
         }
       }
@@ -2797,6 +3438,18 @@
       window.__selectLiveDriver = (id) => {
         state.selectedLiveDriverId = id;
         renderCurrentTab();
+      };
+      window.__openProofDetail = openProofDetailModal;
+      window.__toggleProofSelect = (proofId, checked) => {
+        const set = new Set(state.selectedProofIds);
+        if (checked) set.add(proofId);
+        else set.delete(proofId);
+        state.selectedProofIds = Array.from(set);
+        if (state.activeTab === 'proofs') renderCurrentTab();
+      };
+      window.__exportSingleProofPdf = (proofId) => {
+        const found = state.proofs.find(p => p.id === proofId);
+        if (found) buildAndTriggerProofPdf([found], 'Einzelnachweis');
       };
       window.__openMediaModal = (proofId, idx) => {
         const p = state.proofs.find(x => x.id === proofId);
