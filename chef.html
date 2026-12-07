@@ -1252,6 +1252,38 @@
       margin-bottom: 10px;
     }
 
+    .dispatch-reply-banner {
+      background: var(--success-soft);
+      border: 1px solid rgba(5, 150, 105, 0.25);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 12px;
+      color: #047857;
+      margin-bottom: 10px;
+    }
+
+    .dispatch-history-box {
+      margin-top: 10px;
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    .dispatch-history-item {
+      font-size: 11.5px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
     .proof-media-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
@@ -1830,7 +1862,8 @@
         realtimeUnsub: null
       };
 
-      const sb = window.VindoxAPI && window.VindoxAPI.client ? window.VindoxAPI.client : null;
+      const api = window.VindoxAPI || {};
+      const sb = api.client ? api.client : null;
 
       function esc(str) {
         if (str === null || str === undefined) return '';
@@ -1847,6 +1880,19 @@
         const s = String(h);
         if (s.length <= 22) return s;
         return s.slice(0, 14) + '…' + s.slice(-6);
+      }
+
+      function normalizeRulesSafe(rules) {
+        if (typeof api.normalizeRules === 'function') {
+          return api.normalizeRules(rules);
+        }
+        const r = rules && typeof rules === 'object' ? rules : {};
+        return {
+          photo: Boolean(r.photo),
+          video: Boolean(r.video),
+          signature: Boolean(r.signature),
+          gps: r.gps !== false
+        };
       }
 
       function showToast(message, type) {
@@ -1949,36 +1995,47 @@
         if (gate) gate.classList.remove('hidden');
       }
 
+      async function safeFetch(fn, fallback) {
+        if (typeof fn !== 'function') return fallback;
+        try {
+          const res = await fn(state.companyId);
+          return res === undefined || res === null ? fallback : res;
+        } catch (err) {
+          console.warn('VindoxAPI call fallback:', err);
+          return fallback;
+        }
+      }
+
       async function syncAllFromSupabase(silent) {
         if (!window.VindoxAPI || !state.companyId) return;
         try {
           const [drivers, tours, live, proofs, invoices, settings] = await Promise.all([
-            window.VindoxAPI.fetchDrivers(state.companyId),
-            window.VindoxAPI.fetchTours(state.companyId),
-            window.VindoxAPI.fetchDriverLive(state.companyId),
-            window.VindoxAPI.fetchProofs(state.companyId),
-            window.VindoxAPI.fetchInvoices(state.companyId),
-            window.VindoxAPI.fetchCompanySettings(state.companyId)
+            safeFetch(api.fetchDrivers, []),
+            safeFetch(api.fetchTours, []),
+            safeFetch(api.fetchDriverLive, []),
+            safeFetch(api.fetchProofs, []),
+            safeFetch(api.fetchInvoices, []),
+            safeFetch(api.fetchCompanySettings, null)
           ]);
 
-          state.drivers = drivers;
-          state.tours = tours;
-          state.driverLive = live;
-          state.proofs = proofs;
-          state.invoices = invoices;
+          state.drivers = Array.isArray(drivers) ? drivers : [];
+          state.tours = Array.isArray(tours) ? tours : [];
+          state.driverLive = Array.isArray(live) ? live : [];
+          state.proofs = Array.isArray(proofs) ? proofs : [];
+          state.invoices = Array.isArray(invoices) ? invoices : [];
 
           if (settings) {
             state.companySettings = Object.assign({}, state.companySettings, {
-              companyName: settings.company_name || state.companySettings.companyName || '',
-              legalRepresentative: settings.legal_representative || state.companySettings.legalRepresentative || '',
-              contactEmail: settings.contact_email || state.companySettings.contactEmail || state.chefUser?.email || '',
+              companyName: settings.company_name || settings.companyName || state.companySettings.companyName || '',
+              legalRepresentative: settings.legal_representative || settings.legalRepresentative || state.companySettings.legalRepresentative || '',
+              contactEmail: settings.contact_email || settings.contactEmail || state.companySettings.contactEmail || state.chefUser?.email || '',
               phone: settings.phone || state.companySettings.phone || '',
               website: settings.website || state.companySettings.website || '',
               address: settings.address || state.companySettings.address || '',
-              taxId: settings.tax_id || state.companySettings.taxId || '',
-              brandColor: settings.brand_color || state.companySettings.brandColor || '#0284c7',
-              archiveNote: settings.archive_note || state.companySettings.archiveNote,
-              planTier: settings.plan_tier || 'Starter'
+              taxId: settings.tax_id || settings.taxId || state.companySettings.taxId || '',
+              brandColor: settings.brand_color || settings.brandColor || state.companySettings.brandColor || '#0284c7',
+              archiveNote: settings.archive_note || settings.archiveNote || state.companySettings.archiveNote,
+              planTier: settings.plan_tier || settings.planTier || state.companySettings.planTier || 'Starter'
             });
             persistLocalCompanySettings();
           } else if (state.chefUser && !state.companySettings.contactEmail) {
@@ -1986,7 +2043,7 @@
           }
 
           if (!state.selectedLiveDriverId) {
-            if (state.driverLive.length > 0) state.selectedLiveDriverId = state.driverLive[0].driver_id;
+            if (state.driverLive.length > 0) state.selectedLiveDriverId = state.driverLive[0].driver_id || state.driverLive[0].driverId;
             else if (state.drivers.length > 0) state.selectedLiveDriverId = state.drivers[0].id;
           }
 
@@ -2001,12 +2058,67 @@
       }
 
       function setupRealtime() {
-        if (!window.VindoxAPI || typeof window.VindoxAPI.subscribeAll !== 'function') return;
-        if (typeof state.realtimeUnsub === 'function') state.realtimeUnsub();
-        state.realtimeUnsub = window.VindoxAPI.subscribeAll(() => {
-          if (!state.companyId) return;
-          syncAllFromSupabase(true);
-        });
+        if (!window.VindoxAPI || typeof api.subscribeAll !== 'function') return;
+        if (typeof state.realtimeUnsub === 'function') {
+          state.realtimeUnsub();
+          state.realtimeUnsub = null;
+        }
+        try {
+          state.realtimeUnsub = api.subscribeAll(() => {
+            if (!state.companyId) return;
+            syncAllFromSupabase(true);
+          });
+        } catch (err) {
+          console.warn('Realtime subscription warning:', err);
+        }
+      }
+
+      async function sendDispatchToDriver(driverId, message) {
+        const cleanMsg = String(message || '').trim();
+        if (!driverId || !cleanMsg) return;
+
+        if (typeof api.sendChefDispatchMessage === 'function') {
+          await api.sendChefDispatchMessage({
+            driverId,
+            companyId: state.companyId,
+            ownerId: state.companyId,
+            message: cleanMsg,
+            text: cleanMsg
+          });
+          return;
+        }
+
+        if (typeof api.upsertDriverLive === 'function') {
+          const existing = state.driverLive.find(x => (x.driver_id || x.driverId) === driverId) || {};
+          const prevHist = Array.isArray(existing.history)
+            ? existing.history
+            : (Array.isArray(existing.dispatch_history) ? existing.dispatch_history : []);
+          const nextEntry = {
+            id: 'MSG-' + Date.now(),
+            from: 'chef',
+            sender: 'chef',
+            text: cleanMsg,
+            message: cleanMsg,
+            sentAt: new Date().toISOString(),
+            readAt: null
+          };
+          await api.upsertDriverLive({
+            ...existing,
+            driverId,
+            driver_id: driverId,
+            driverMessage: cleanMsg,
+            driver_message: cleanMsg,
+            lastChefMessage: cleanMsg,
+            last_chef_message: cleanMsg,
+            dispatchSentAt: nextEntry.sentAt,
+            dispatch_sent_at: nextEntry.sentAt,
+            dispatchReadAt: null,
+            dispatch_read_at: null,
+            history: [...prevHist, nextEntry],
+            companyId: state.companyId,
+            ownerId: state.companyId
+          });
+        }
       }
 
       function setActiveTab(tab) {
@@ -2030,7 +2142,7 @@
           overview: ['Übersicht', 'Echtzeit-Status aller Fahrer, Touren & Nachweise'],
           drivers: ['Fahrer & Vorgaben', 'Fahrer-Accounts, Passwörter & Pflicht-Nachweise verwalten'],
           tours: ['Tourenplaner', 'Touren erstellen, Belege per KI scannen & Route optimieren'],
-          live: ['Live-Tracking', 'Standorte, Stopp-Fortschritt & Funk-Nachrichten'],
+          live: ['Live-Tracking', 'Standorte, Stopp-Fortschritt & 2-Wege-Funk'],
           proofs: ['Leistungsnachweise', 'Kompakte Kacheln, Filter, Auswahl & mehrseitiger PDF-Export'],
           billing: ['Abrechnung', 'Rechnungen & Status-Verwaltung'],
           settings: ['Einstellungen', 'Vollständige Firmendaten, Markenfarbe & PDF-Stammdaten']
@@ -2250,7 +2362,7 @@
                     </thead>
                     <tbody>
                       ${state.drivers.map(d => {
-                        const r = window.VindoxAPI.normalizeRules(d.rules);
+                        const r = normalizeRulesSafe(d.rules);
                         const pills = [];
                         if (r.photo) pills.push('Foto');
                         if (r.video) pills.push('Video');
@@ -2454,10 +2566,14 @@
         `;
       }
 
+      function getDriverIdFromLive(lv) {
+        return lv ? (lv.driver_id || lv.driverId || '') : '';
+      }
+
       function renderLiveView() {
         const combinedIds = Array.from(new Set([
           ...state.drivers.map(d => d.id),
-          ...state.driverLive.map(l => l.driver_id)
+          ...state.driverLive.map(l => getDriverIdFromLive(l))
         ])).filter(Boolean);
 
         if (!state.selectedLiveDriverId && combinedIds.length > 0) {
@@ -2466,19 +2582,35 @@
 
         const selId = state.selectedLiveDriverId;
         const drvObj = state.drivers.find(d => d.id === selId) || { id: selId, name: selId ? ('Fahrer ' + selId) : 'Kein Fahrer' };
-        const liveObj = state.driverLive.find(l => l.driver_id === selId) || {};
+        const liveObj = state.driverLive.find(l => getDriverIdFromLive(l) === selId) || {};
         const activeTour = state.tours.find(t => t.driverId === selId && t.status === 'active');
 
-        const doneStops = liveObj.current_stop_index ? Math.max(0, Number(liveObj.current_stop_index) - 1) : 0;
-        const totalStops = Number(liveObj.total_stops || (activeTour && Array.isArray(activeTour.stops) ? activeTour.stops.length : 0) || 0);
+        const stopIdxRaw = Number(liveObj.current_stop_index ?? liveObj.currentStopIndex ?? 0);
+        const doneStops = stopIdxRaw > 0 ? Math.max(0, stopIdxRaw - 1) : 0;
+        const totalStops = Number(liveObj.total_stops || liveObj.totalStops || (activeTour && Array.isArray(activeTour.stops) ? activeTour.stops.length : 0) || 0);
         const pct = totalStops > 0 ? Math.min(100, Math.round((doneStops / totalStops) * 100)) : 0;
+
+        const tourStatus = liveObj.tour_status || liveObj.tourStatus || 'idle';
+        const stopTitle = liveObj.current_stop_title || liveObj.currentStopTitle || '—';
+        const stopAddress = liveObj.current_stop_address || liveObj.currentStopAddress || '—';
+        const gpsText = liveObj.gps_text || liveObj.gpsText || liveObj.gps || 'Kein GPS';
+        const updatedAt = liveObj.updated_at || liveObj.updatedAt || '';
+
+        const lastChefMsg = liveObj.last_chef_message || liveObj.lastChefMessage || liveObj.driver_message || liveObj.driverMessage || '';
+        const readAt = liveObj.dispatch_read_at || liveObj.dispatchReadAt || liveObj.read_at || liveObj.readAt || '';
+        const replyText = liveObj.driver_reply_text || liveObj.driverReplyText || liveObj.reply_text || liveObj.replyText || '';
+        const replyAt = liveObj.driver_reply_at || liveObj.driverReplyAt || liveObj.reply_at || liveObj.replyAt || '';
+        const historyList = Array.isArray(liveObj.history)
+          ? liveObj.history
+          : (Array.isArray(liveObj.dispatch_history) ? liveObj.dispatch_history : []);
 
         return `
           <div class="live-driver-strip">
             ${combinedIds.length === 0 ? `<div class="card-sub">Noch keine Fahrer oder Live-Telemetrie vorhanden.</div>` : combinedIds.map(id => {
               const d = state.drivers.find(x => x.id === id);
-              const lv = state.driverLive.find(x => x.driver_id === id);
-              const isDone = lv && lv.tour_status === 'completed';
+              const lv = state.driverLive.find(x => getDriverIdFromLive(x) === id);
+              const st = lv ? (lv.tour_status || lv.tourStatus) : '';
+              const isDone = st === 'completed';
               return `
                 <button class="live-driver-pill ${id === selId ? 'active' : ''}" type="button" onclick="window.__selectLiveDriver('${esc(id)}')">
                   <span class="live-status-dot ${isDone ? 'done' : ''}"></span>
@@ -2502,22 +2634,24 @@
               <div class="radar-map">
                 <div class="radar-hud-top">
                   <span class="radar-hud-chip mono">Fokus: ${esc(selId || '—')}</span>
-                  <span class="radar-hud-chip mono">${esc(liveObj.gps_text || 'Kein GPS')}</span>
+                  <span class="radar-hud-chip mono">${esc(gpsText)}</span>
                 </div>
 
                 ${combinedIds.map((id, idx) => {
-                  const lv = state.driverLive.find(x => x.driver_id === id) || {};
+                  const lv = state.driverLive.find(x => getDriverIdFromLive(x) === id) || {};
                   const d = state.drivers.find(x => x.id === id);
                   const angle = (idx * 2.15) + 0.6;
                   const leftPct = 22 + ((idx * 19 + Math.cos(angle) * 18 + 60) % 58);
                   const topPct = 25 + ((idx * 23 + Math.sin(angle) * 18 + 60) % 52);
-                  const isDone = lv.tour_status === 'completed';
+                  const st = lv.tour_status || lv.tourStatus || '';
+                  const curTitle = lv.current_stop_title || lv.currentStopTitle || '';
+                  const isDone = st === 'completed';
                   return `
                     <div class="driver-node ${id === selId ? 'selected' : ''} ${isDone ? 'done' : ''}" style="left:${leftPct}%; top:${topPct}%;" onclick="window.__selectLiveDriver('${esc(id)}')">
                       <div class="driver-node-ring"></div>
                       <div class="driver-node-tag">
                         <strong>${esc(d ? d.name : id)}</strong>
-                        <span>${esc(lv.current_stop_title || (isDone ? 'Tour fertig' : 'Bereit'))}</span>
+                        <span>${esc(curTitle || (isDone ? 'Tour fertig' : 'Bereit'))}</span>
                       </div>
                     </div>
                   `;
@@ -2532,13 +2666,13 @@
                     <div class="card-title">${esc(drvObj.name || 'Fahrer')}</div>
                     <div class="card-sub mono">${esc(selId || '—')}</div>
                   </div>
-                  <span class="badge ${liveObj.tour_status === 'completed' ? 'badge-success' : (liveObj.tour_status === 'driving' ? 'badge-info' : 'badge-neutral')}">
-                    ${esc(liveObj.tour_status || 'idle')}
+                  <span class="badge ${tourStatus === 'completed' ? 'badge-success' : (tourStatus === 'driving' ? 'badge-info' : 'badge-neutral')}">
+                    ${esc(tourStatus)}
                   </span>
                 </div>
 
                 <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text-secondary);">
-                  <span>Aktueller Stopp: <strong class="mono">${esc(liveObj.current_stop_index || 0)} / ${totalStops}</strong></span>
+                  <span>Aktueller Stopp: <strong class="mono">${esc(stopIdxRaw)} / ${totalStops}</strong></span>
                   <span class="mono">${pct}%</span>
                 </div>
                 <div class="progress-track">
@@ -2549,33 +2683,67 @@
               <div class="telemetry-tiles" style="margin-bottom:12px;">
                 <div class="telemetry-tile">
                   <div class="telemetry-tile-label">Nächster / Aktueller Stopp</div>
-                  <div class="telemetry-tile-val">${esc(liveObj.current_stop_title || '—')}</div>
+                  <div class="telemetry-tile-val">${esc(stopTitle)}</div>
                 </div>
                 <div class="telemetry-tile">
                   <div class="telemetry-tile-label">Zieladresse</div>
-                  <div class="telemetry-tile-val">${esc(liveObj.current_stop_address || '—')}</div>
+                  <div class="telemetry-tile-val">${esc(stopAddress)}</div>
                 </div>
                 <div class="telemetry-tile">
                   <div class="telemetry-tile-label">GPS-Koordinaten</div>
-                  <div class="telemetry-tile-val mono">${esc(liveObj.gps_text || '—')}</div>
+                  <div class="telemetry-tile-val mono">${esc(gpsText)}</div>
                 </div>
                 <div class="telemetry-tile">
                   <div class="telemetry-tile-label">Letztes Signal</div>
-                  <div class="telemetry-tile-val mono">${liveObj.updated_at ? esc(new Date(liveObj.updated_at).toLocaleTimeString('de-DE')) : '—'}</div>
+                  <div class="telemetry-tile-val mono">${updatedAt ? esc(new Date(updatedAt).toLocaleTimeString('de-DE')) : '—'}</div>
                 </div>
               </div>
 
               <div class="dispatch-box">
-                <div class="form-label" style="margin-bottom:6px;">Funk-Nachricht an Fahrer senden</div>
-                ${liveObj.driver_message ? `
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+                  <label class="form-label" for="dispatchMsgInput" style="margin:0;">2-Wege-Funk an Fahrer</label>
+                  ${lastChefMsg ? `
+                    <span class="badge ${readAt ? 'badge-success' : 'badge-warning'} mono">
+                      ${readAt ? 'Gelesen ' + esc(new Date(readAt).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })) : 'Ungelesen'}
+                    </span>
+                  ` : ''}
+                </div>
+
+                ${lastChefMsg ? `
                   <div class="last-msg-banner">
-                    <strong>Letzte Nachricht:</strong> ${esc(liveObj.driver_message)}
+                    <strong>Letzte Funk-Anweisung:</strong> ${esc(lastChefMsg)}
                   </div>
                 ` : ''}
+
+                ${replyText ? `
+                  <div class="dispatch-reply-banner">
+                    <strong>Fahrer-Antwort${replyAt ? ' (' + esc(new Date(replyAt).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })) + ')' : ''}:</strong> ${esc(replyText)}
+                  </div>
+                ` : ''}
+
                 <div style="display:flex; gap:8px;">
                   <input class="input" id="dispatchMsgInput" placeholder="z. B. Bitte Stopp 3 zuerst anfahren..." />
                   <button class="btn btn-primary" type="button" id="btnSendDispatchMsg" ${!selId ? 'disabled' : ''}>Senden</button>
                 </div>
+
+                ${historyList.length > 0 ? `
+                  <div class="dispatch-history-box">
+                    ${historyList.slice(-6).reverse().map(item => {
+                      const sender = item.from || item.sender || 'chef';
+                      const txt = item.text || item.message || '';
+                      const ts = item.sentAt || item.sent_at || item.at || '';
+                      return `
+                        <div class="dispatch-history-item">
+                          <div>
+                            <span class="badge ${sender === 'driver' ? 'badge-success' : 'badge-info'} mono">${sender === 'driver' ? 'Fahrer' : 'Chef'}</span>
+                            <span style="margin-left:4px;">${esc(txt)}</span>
+                          </div>
+                          <span class="mono" style="color:var(--text-muted); font-size:10.5px;">${ts ? esc(new Date(ts).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })) : ''}</span>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                ` : ''}
               </div>
             </div>
           </div>
@@ -3235,7 +3403,7 @@
             };
 
             try {
-              await window.VindoxAPI.upsertDriver({
+              await api.upsertDriver({
                 id: idVal,
                 name: nameVal,
                 password: pwVal,
@@ -3244,7 +3412,9 @@
                 status: statusVal,
                 rules: rulesObj,
                 companyId: state.companyId,
-                ownerId: state.companyId
+                company_id: state.companyId,
+                ownerId: state.companyId,
+                owner_id: state.companyId
               });
               showToast(`Fahrer ${idVal} gespeichert.`, 'success');
               await syncAllFromSupabase(true);
@@ -3325,17 +3495,22 @@
             const tourId = 'T-' + driverId + '-' + Date.now();
 
             try {
-              await window.VindoxAPI.upsertTour({
+              await api.upsertTour({
                 id: tourId,
                 driverId,
+                driver_id: driverId,
                 driverName: drv ? drv.name : driverId,
+                driver_name: drv ? drv.name : driverId,
                 title,
                 notes,
                 homeAddress,
+                home_address: homeAddress,
                 status: 'active',
                 stops: validStops,
                 companyId: state.companyId,
-                ownerId: state.companyId
+                company_id: state.companyId,
+                ownerId: state.companyId,
+                owner_id: state.companyId
               });
               state.newTourStops = [{ street: '', city: '', note: '' }];
               state.lastTourSummary = '';
@@ -3349,19 +3524,25 @@
 
         const btnSendMsg = document.getElementById('btnSendDispatchMsg');
         if (btnSendMsg) {
-          btnSendMsg.addEventListener('click', async () => {
+          const sendAction = async () => {
             const inp = document.getElementById('dispatchMsgInput');
             const msg = inp ? inp.value.trim() : '';
             if (!state.selectedLiveDriverId || !msg) return;
-            await window.VindoxAPI.upsertDriverLive({
-              driverId: state.selectedLiveDriverId,
-              driverMessage: msg,
-              companyId: state.companyId,
-              ownerId: state.companyId
-            });
-            inp.value = '';
-            showToast('Funk-Nachricht gesendet.', 'success');
-            await syncAllFromSupabase(true);
+            try {
+              await sendDispatchToDriver(state.selectedLiveDriverId, msg);
+              if (inp) inp.value = '';
+              showToast('Funk-Nachricht an Fahrer gesendet.', 'success');
+              await syncAllFromSupabase(true);
+            } catch (err) {
+              showToast('Nachricht fehlgeschlagen: ' + (err.message || err), 'danger');
+            }
+          };
+          btnSendMsg.addEventListener('click', sendAction);
+          document.getElementById('dispatchMsgInput')?.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              sendAction();
+            }
           });
         }
 
@@ -3448,14 +3629,17 @@
             const amount = parseFloat(document.getElementById('invAmount').value);
             const dueDate = document.getElementById('invDueDate').value;
             if (!customer || Number.isNaN(amount)) return;
-            await window.VindoxAPI.upsertInvoice({
+            await api.upsertInvoice({
               id: 'RE-' + Date.now(),
               customer,
               amount,
               status: 'open',
               dueDate,
+              due_date: dueDate,
               companyId: state.companyId,
-              ownerId: state.companyId
+              company_id: state.companyId,
+              ownerId: state.companyId,
+              owner_id: state.companyId
             });
             showToast('Rechnung gespeichert.', 'success');
             await syncAllFromSupabase(true);
@@ -3477,22 +3661,32 @@
             const updated = {
               id: state.companyId,
               companyId: state.companyId,
+              company_id: state.companyId,
+              ownerId: state.companyId,
+              owner_id: state.companyId,
               companyName: document.getElementById('cfgCompanyName').value.trim(),
+              company_name: document.getElementById('cfgCompanyName').value.trim(),
               legalRepresentative: document.getElementById('cfgLegalRep').value.trim(),
+              legal_representative: document.getElementById('cfgLegalRep').value.trim(),
               address: document.getElementById('cfgAddress').value.trim(),
               phone: document.getElementById('cfgPhone').value.trim(),
               contactEmail: document.getElementById('cfgContactEmail').value.trim(),
+              contact_email: document.getElementById('cfgContactEmail').value.trim(),
               website: document.getElementById('cfgWebsite').value.trim(),
               taxId: document.getElementById('cfgTaxId').value.trim(),
+              tax_id: document.getElementById('cfgTaxId').value.trim(),
               brandColor: document.getElementById('cfgBrandColor')?.value || '#0284c7',
+              brand_color: document.getElementById('cfgBrandColor')?.value || '#0284c7',
               archiveNote: document.getElementById('cfgArchiveNote').value.trim(),
-              planTier: state.companySettings.planTier || 'Starter'
+              archive_note: document.getElementById('cfgArchiveNote').value.trim(),
+              planTier: state.companySettings.planTier || 'Starter',
+              plan_tier: state.companySettings.planTier || 'Starter'
             };
             state.companySettings = Object.assign({}, state.companySettings, updated);
             persistLocalCompanySettings();
-            if (window.VindoxAPI && typeof window.VindoxAPI.upsertCompanySettings === 'function') {
+            if (typeof api.upsertCompanySettings === 'function') {
               try {
-                await window.VindoxAPI.upsertCompanySettings(updated);
+                await api.upsertCompanySettings(updated);
               } catch (_err) {}
             }
             showToast('Firmendaten & PDF-Branding gespeichert.', 'success');
@@ -3549,8 +3743,9 @@
           if (progPct) progPct.textContent = '65%';
           if (progText) progText.textContent = 'Extrahiere Zieladressen...';
 
-          const parsed = await window.VindoxAPI.extractAddressWithEdgeFunction(cleanDataUrl, {
+          const parsed = await api.extractAddressWithEdgeFunction(cleanDataUrl, {
             companyId: state.companyId,
+            ownerId: state.companyId,
             source: 'vindox-chef'
           });
           state.ocrHits = Array.isArray(parsed)
@@ -3646,7 +3841,7 @@
         document.getElementById('drvPhone').value = d.phone || '';
         document.getElementById('drvVehicle').value = d.vehicle || '';
         document.getElementById('drvStatus').value = d.status || 'active';
-        const r = window.VindoxAPI.normalizeRules(d.rules);
+        const r = normalizeRulesSafe(d.rules);
         document.getElementById('rulePhoto').checked = r.photo;
         document.getElementById('ruleVideo').checked = r.video;
         document.getElementById('ruleSignature').checked = r.signature;
@@ -3658,12 +3853,12 @@
         const d = state.drivers.find(x => x.id === id);
         if (!d) return;
         const nextStatus = d.status === 'inactive' ? 'active' : 'inactive';
-        await window.VindoxAPI.upsertDriver({ ...d, status: nextStatus, companyId: state.companyId, ownerId: state.companyId });
+        await api.upsertDriver({ ...d, status: nextStatus, companyId: state.companyId, company_id: state.companyId, ownerId: state.companyId, owner_id: state.companyId });
         showToast(`Fahrer ${id} auf "${nextStatus}" gesetzt.`, 'success');
         await syncAllFromSupabase(true);
       };
       window.__deleteDriver = async (id) => {
-        await window.VindoxAPI.deleteDriver(id);
+        await api.deleteDriver(id);
         showToast(`Fahrer ${id} gelöscht.`, 'success');
         await syncAllFromSupabase(true);
       };
@@ -3686,12 +3881,12 @@
       window.__completeTour = async (tourId) => {
         const t = state.tours.find(x => x.id === tourId);
         if (!t) return;
-        await window.VindoxAPI.upsertTour({ ...t, status: 'completed', companyId: state.companyId, ownerId: state.companyId });
+        await api.upsertTour({ ...t, status: 'completed', companyId: state.companyId, company_id: state.companyId, ownerId: state.companyId, owner_id: state.companyId });
         showToast(`Tour ${tourId} abgeschlossen.`, 'success');
         await syncAllFromSupabase(true);
       };
       window.__deleteTour = async (tourId) => {
-        await window.VindoxAPI.deleteTour(tourId);
+        await api.deleteTour(tourId);
         showToast(`Tour ${tourId} gelöscht.`, 'success');
         await syncAllFromSupabase(true);
       };
@@ -3732,11 +3927,11 @@
         const inv = state.invoices.find(x => x.id === id);
         if (!inv) return;
         const nextStatus = inv.status === 'paid' ? 'open' : 'paid';
-        await window.VindoxAPI.upsertInvoice({ ...inv, status: nextStatus, companyId: state.companyId, ownerId: state.companyId });
+        await api.upsertInvoice({ ...inv, status: nextStatus, companyId: state.companyId, company_id: state.companyId, ownerId: state.companyId, owner_id: state.companyId });
         await syncAllFromSupabase(true);
       };
       window.__deleteInvoice = async (id) => {
-        await window.VindoxAPI.deleteInvoice(id);
+        await api.deleteInvoice(id);
         await syncAllFromSupabase(true);
       };
 
