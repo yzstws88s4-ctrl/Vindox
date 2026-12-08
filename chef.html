@@ -870,6 +870,109 @@
       word-break: break-word;
     }
 
+    /* Intelligente Rechnungs-Maske */
+    .inv-mask-section {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      margin-bottom: 12px;
+    }
+
+    .inv-mask-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .inv-proof-picker-box {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .inv-proof-picker-list {
+      max-height: 220px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .inv-proof-picker-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    .inv-proof-picker-row:hover {
+      background: var(--bg-surface-2);
+    }
+
+    .inv-proof-picker-row.checked {
+      background: var(--accent-soft);
+      border-color: rgba(2, 132, 199, 0.25);
+    }
+
+    .inv-calc-helper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      padding: 7px 9px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-strong);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .inv-totals-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+    }
+
+    .inv-total-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .inv-total-lbl {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .inv-total-val {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
     .ocr-panel {
       background: var(--bg-surface-2);
       border: 1px solid var(--border);
@@ -1419,7 +1522,7 @@
       overflow-y: auto;
     }
 
-    /* Mehrseitiges Vindox Leistungs- & Beweisprotokoll für PDF / Druck */
+    /* Mehrseitiges Vindox Leistungs- & Rechnungsprotokoll für PDF / Druck */
     .pdf-export-sheet {
       display: none;
     }
@@ -1580,6 +1683,34 @@
         background: #f8fafc;
       }
 
+      .vdx-pdf-totals-box {
+        margin-top: 8px;
+        margin-left: auto;
+        width: 260px;
+        border: 1px solid #94a3b8;
+        border-radius: 6px;
+        background: #f8fafc;
+        padding: 7px 10px;
+        font-size: 8.4pt;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      .vdx-pdf-totals-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 2px 0;
+      }
+
+      .vdx-pdf-totals-row.grand {
+        border-top: 1px solid #94a3b8;
+        margin-top: 4px;
+        padding-top: 4px;
+        font-size: 9.6pt;
+        font-weight: 800;
+        color: #0f172a;
+      }
+
       .vdx-pdf-appendix {
         page-break-before: always;
         break-before: page;
@@ -1649,7 +1780,7 @@
       .mobile-menu-btn { display: inline-flex; align-items: center; justify-content: center; }
       .topbar { padding: 0 14px; }
       .content-container { padding: 14px 14px 40px; }
-      .grid-2, .proof-detail-grid, .proofs-filter-grid { grid-template-columns: 1fr; }
+      .grid-2, .proof-detail-grid, .proofs-filter-grid, .inv-totals-bar { grid-template-columns: 1fr; }
       .stop-row { grid-template-columns: 24px 1fr; }
       .stop-row .btn-icon-group { grid-column: 1 / -1; justify-self: end; }
     }
@@ -1818,7 +1949,8 @@
 
       const STORAGE_KEYS = {
         activeTab: 'vindox_chef_active_tab_v1',
-        companySettings: 'vindox_chef_company_settings_v2'
+        companySettings: 'vindox_chef_company_settings_v2',
+        invoiceExtras: 'vindox_chef_invoice_extras_v1'
       };
 
       const state = {
@@ -1830,6 +1962,21 @@
         driverLive: [],
         proofs: [],
         invoices: [],
+        invoiceExtrasMap: {},
+        invoiceDraft: {
+          customer: '',
+          customerAddress: '',
+          serviceTitle: '',
+          serviceDetails: '',
+          proofPickerOpen: false,
+          proofSearch: '',
+          proofDriverFilter: 'all',
+          selectedProofIds: [],
+          unitPrice: '',
+          netAmount: '',
+          vatRate: 19,
+          dueDate: ''
+        },
         companySettings: {
           companyName: '',
           legalRepresentative: '',
@@ -1880,6 +2027,11 @@
         const s = String(h);
         if (s.length <= 22) return s;
         return s.slice(0, 14) + '…' + s.slice(-6);
+      }
+
+      function formatEuro(val) {
+        const num = Number(val || 0);
+        return num.toFixed(2).replace('.', ',') + ' €';
       }
 
       function normalizeRulesSafe(rules) {
@@ -1955,6 +2107,50 @@
             state.companySettings = Object.assign({}, state.companySettings, parsed);
           }
         } catch (_e) {}
+      }
+
+      function persistInvoiceExtras() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.invoiceExtras, JSON.stringify(state.invoiceExtrasMap));
+        } catch (_e) {}
+      }
+
+      function loadInvoiceExtras() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.invoiceExtras);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              state.invoiceExtrasMap = parsed;
+            }
+          }
+        } catch (_e) {}
+      }
+
+      function getInvoiceMeta(inv) {
+        if (!inv) return {};
+        const local = state.invoiceExtrasMap[inv.id] || {};
+        return {
+          customer: inv.customer || local.customer || 'Kunde',
+          customerAddress: inv.customerAddress || inv.customer_address || local.customerAddress || '',
+          serviceTitle: inv.serviceTitle || inv.service_title || inv.title || local.serviceTitle || '',
+          serviceDetails: inv.serviceDetails || inv.service_details || inv.notes || local.serviceDetails || '',
+          proofIds: Array.isArray(inv.proofIds)
+            ? inv.proofIds
+            : (Array.isArray(inv.proof_ids) ? inv.proof_ids : (Array.isArray(local.proofIds) ? local.proofIds : [])),
+          netAmount: inv.netAmount !== undefined
+            ? Number(inv.netAmount)
+            : (inv.net_amount !== undefined ? Number(inv.net_amount) : (local.netAmount !== undefined ? Number(local.netAmount) : Number(inv.amount || 0))),
+          vatRate: inv.vatRate !== undefined
+            ? Number(inv.vatRate)
+            : (inv.vat_rate !== undefined ? Number(inv.vat_rate) : (local.vatRate !== undefined ? Number(local.vatRate) : 0)),
+          vatAmount: inv.vatAmount !== undefined
+            ? Number(inv.vatAmount)
+            : (inv.vat_amount !== undefined ? Number(inv.vat_amount) : (local.vatAmount !== undefined ? Number(local.vatAmount) : 0)),
+          grossAmount: Number(inv.amount || local.grossAmount || 0),
+          dueDate: inv.dueDate || inv.due_date || local.dueDate || '',
+          createdAt: inv.createdAt || inv.created_at || local.createdAt || ''
+        };
       }
 
       function showChefLoginError(msg) {
@@ -2144,7 +2340,7 @@
           tours: ['Tourenplaner', 'Touren erstellen, Belege per KI scannen & Route optimieren'],
           live: ['Live-Tracking', 'Standorte, Stopp-Fortschritt & 2-Wege-Funk'],
           proofs: ['Leistungsnachweise', 'Kompakte Kacheln, Filter, Auswahl & mehrseitiger PDF-Export'],
-          billing: ['Abrechnung', 'Rechnungen & Status-Verwaltung'],
+          billing: ['Abrechnung', 'Rechnungen mit optionalem Nachweis-Export & PDF-Ausgabe'],
           settings: ['Einstellungen', 'Vollständige Firmendaten, Markenfarbe & PDF-Stammdaten']
         };
         const pair = metaMap[state.activeTab] || metaMap.overview;
@@ -3198,9 +3394,241 @@
         }, 120);
       }
 
+      function buildAndTriggerInvoicePdf(inv) {
+        if (!inv) return;
+        const sheet = document.getElementById('pdfExportSheet');
+        if (!sheet) return;
+
+        const meta = getInvoiceMeta(inv);
+        const s = state.companySettings;
+        const brandColor = /^#[0-9a-fA-F]{3,6}$/.test(s.brandColor || '') ? s.brandColor : '#0284c7';
+        sheet.style.setProperty('--pdf-brand-color', brandColor);
+
+        const now = new Date();
+        const invoiceDateStr = meta.createdAt
+          ? new Date(meta.createdAt).toLocaleDateString('de-DE')
+          : now.toLocaleDateString('de-DE');
+
+        const proofMap = new Map(state.proofs.map(p => [p.id, p]));
+        const attachedProofs = (meta.proofIds || [])
+          .map(id => proofMap.get(id))
+          .filter(Boolean);
+
+        const companyNameDisplay = s.companyName || 'Vindox Betrieb / Auftragnehmer';
+        const netNum = Number(meta.netAmount || 0);
+        const vatRateNum = Number(meta.vatRate || 0);
+        const vatAmountNum = meta.vatAmount
+          ? Number(meta.vatAmount)
+          : (vatRateNum > 0 ? Math.round(netNum * (vatRateNum / 100) * 100) / 100 : 0);
+        const grossNum = meta.grossAmount
+          ? Number(meta.grossAmount)
+          : Math.round((netNum + vatAmountNum) * 100) / 100;
+
+        const proofsTableHtml = attachedProofs.length > 0 ? `
+          <div style="margin-top:10px;">
+            <div class="vdx-pdf-panel-title" style="margin-bottom:4px;">
+              Zugehörige Leistungsnachweise (${attachedProofs.length} Belege)
+            </div>
+            <table class="vdx-pdf-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Zeitpunkt</th>
+                  <th>Stopp / Leistung &amp; Adresse</th>
+                  <th>Fahrer</th>
+                  <th>Prüf-Hash</th>
+                  <th>Belege</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${attachedProofs.map((p, idx) => {
+                  const flags = getProofMediaFlags(p);
+                  const mediaTags = [];
+                  if (flags.hasPhoto) mediaTags.push(`${flags.media.filter(m => m.type !== 'video').length} Foto`);
+                  if (flags.hasVideo) mediaTags.push(`${flags.media.filter(m => m.type === 'video').length} Video`);
+                  if (flags.hasSignature) mediaTags.push('Signatur');
+                  if (mediaTags.length === 0) mediaTags.push('Protokoll');
+
+                  return `
+                    <tr>
+                      <td class="mono" style="font-weight:700; width:26px;">${idx + 1}</td>
+                      <td class="mono" style="white-space:nowrap;">${esc(p.timestampLabel || '—')}</td>
+                      <td>
+                        <strong>${esc(p.title || 'Leistungsnachweis')}</strong> — ${esc(p.address || '—')}
+                        ${(p.note || p.notes) ? `<br/><span style="color:#334155; font-style:italic;">Hinweis: ${esc(p.note || p.notes)}</span>` : ''}
+                      </td>
+                      <td class="mono" style="white-space:nowrap;">${esc(p.driverId || '—')}</td>
+                      <td class="mono">${esc(shortHash(p.auditHash))}</td>
+                      <td style="white-space:nowrap;">${esc(mediaTags.join(', '))}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        ` : '';
+
+        const mediaItems = attachedProofs
+          .map((p, idx) => {
+            const flags = getProofMediaFlags(p);
+            const photos = flags.media.filter(m => m && m.type !== 'video' && m.url);
+            if (photos.length === 0 && !p.signature) return '';
+            return `
+              <div class="vdx-pdf-media-card">
+                <div style="font-size:8.6pt; font-weight:800;">
+                  #${idx + 1} • ${esc(p.title || 'Nachweis')} — ${esc(p.address || '')} (${esc(p.timestampLabel || '')}, Fahrer ${esc(p.driverId || '—')})
+                </div>
+                ${photos.length > 0 ? `
+                  <div class="vdx-pdf-media-row">
+                    ${photos.map((ph, i) => `<img src="${esc(ph.url)}" alt="Foto ${i + 1}" />`).join('')}
+                  </div>
+                ` : ''}
+                ${p.signature ? `
+                  <div style="margin-top:6px;">
+                    <div style="font-size:7.6pt; font-weight:700; color:#475569;">Unterschrift:</div>
+                    <img src="${esc(p.signature)}" alt="Unterschrift" style="max-height:54px; max-width:180px; object-fit:contain; border:1px solid #cbd5e1; padding:3px; border-radius:4px;" />
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          })
+          .filter(Boolean)
+          .join('');
+
+        sheet.innerHTML = `
+          <div class="vdx-pdf-header">
+            <div class="vdx-pdf-header-left">
+              <div class="vdx-pdf-logo">
+                <img src="logo.png" alt="Vindox" onerror="this.style.display='none'; this.parentElement.innerHTML='<strong style=\\'font-size:13pt;\\'>V</strong>';" />
+              </div>
+              <div>
+                <div style="font-size:7.2pt; text-transform:uppercase; letter-spacing:0.1em; opacity:0.88; font-weight:700;">RECHNUNG</div>
+                <div style="font-size:12.5pt; font-weight:800; line-height:1.15;">${esc(companyNameDisplay)}</div>
+              </div>
+            </div>
+            <div style="text-align:right; font-size:8pt; line-height:1.35;">
+              <div class="mono" style="font-weight:700;">Rechnungs-Nr.: ${esc(inv.id)}</div>
+              <div>Datum: ${esc(invoiceDateStr)}</div>
+              ${meta.dueDate ? `<div>Fällig am: ${esc(meta.dueDate)}</div>` : ''}
+            </div>
+          </div>
+
+          <div class="vdx-pdf-top-meta">
+            <div class="vdx-pdf-panel">
+              <div class="vdx-pdf-panel-title">Rechnungsempfänger / Kunde</div>
+              <div><strong>${esc(meta.customer)}</strong></div>
+              ${meta.customerAddress ? `<div style="white-space:pre-line;">${esc(meta.customerAddress)}</div>` : ''}
+            </div>
+
+            <div class="vdx-pdf-panel">
+              <div class="vdx-pdf-panel-title">Rechnungssteller</div>
+              <div><strong>${esc(companyNameDisplay)}</strong>${s.legalRepresentative ? ` • ${esc(s.legalRepresentative)}` : ''}</div>
+              <div>${esc(s.address || '')}</div>
+              <div>
+                ${s.phone ? `Tel.: ${esc(s.phone)}` : ''}
+                ${s.phone && s.contactEmail ? ' • ' : ''}
+                ${s.contactEmail ? `${esc(s.contactEmail)}` : ''}
+              </div>
+              ${s.taxId ? `<div>Steuer / USt-IdNr.: <span class="mono">${esc(s.taxId)}</span></div>` : ''}
+            </div>
+          </div>
+
+          <table class="vdx-pdf-table">
+            <thead>
+              <tr>
+                <th style="width:32px;">Pos.</th>
+                <th>Leistungsbeschreibung</th>
+                <th style="width:95px; text-align:right;">Netto</th>
+                <th style="width:65px; text-align:right;">MwSt.</th>
+                <th style="width:100px; text-align:right;">Gesamt</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono" style="font-weight:700;">1</td>
+                <td>
+                  <strong style="font-size:8.6pt;">${esc(meta.serviceTitle || 'Erbrachte Dienstleistung')}</strong>
+                  ${meta.serviceDetails ? `<div style="margin-top:3px; color:#334155; white-space:pre-line;">${esc(meta.serviceDetails)}</div>` : ''}
+                  ${attachedProofs.length > 0 ? `<div style="margin-top:4px; font-size:7.4pt; color:#0369a1; font-weight:700;">Inkl. ${attachedProofs.length} dokumentierte(r) Vindox-Leistungsnachweis(e)</div>` : ''}
+                </td>
+                <td class="mono" style="text-align:right;">${esc(formatEuro(netNum))}</td>
+                <td class="mono" style="text-align:right;">${vatRateNum}%</td>
+                <td class="mono" style="text-align:right; font-weight:700;">${esc(formatEuro(grossNum))}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="vdx-pdf-totals-box">
+            <div class="vdx-pdf-totals-row">
+              <span>Nettobetrag:</span>
+              <span class="mono">${esc(formatEuro(netNum))}</span>
+            </div>
+            <div class="vdx-pdf-totals-row">
+              <span>${vatRateNum > 0 ? `Umsatzsteuer (${vatRateNum}%):` : 'Umsatzsteuer (0% / § 19 UStG):'}</span>
+              <span class="mono">${esc(formatEuro(vatAmountNum))}</span>
+            </div>
+            <div class="vdx-pdf-totals-row grand">
+              <span>Rechnungsbetrag:</span>
+              <span class="mono">${esc(formatEuro(grossNum))}</span>
+            </div>
+          </div>
+
+          ${proofsTableHtml}
+
+          <div class="vdx-pdf-footer">
+            <strong>Vielen Dank für Ihren Auftrag.</strong> Bitte überweisen Sie den Rechnungsbetrag unter Angabe der Rechnungsnummer <span class="mono">${esc(inv.id)}</span>${meta.dueDate ? ` bis zum <strong>${esc(meta.dueDate)}</strong>` : ''}.
+            ${vatRateNum === 0 ? ' Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.' : ''}
+          </div>
+
+          ${mediaItems ? `
+            <div class="vdx-pdf-appendix">
+              <div class="vdx-pdf-appendix-title">Anhang: Foto- &amp; Unterschriftennachweise zu Rechnung ${esc(inv.id)}</div>
+              ${mediaItems}
+            </div>
+          ` : ''}
+        `;
+
+        setTimeout(() => {
+          window.print();
+        }, 120);
+      }
+
+      function getInvoiceDraftProofsFiltered() {
+        const d = state.invoiceDraft;
+        const q = (d.proofSearch || '').trim().toLowerCase();
+        return state.proofs.filter(p => {
+          if (d.proofDriverFilter && d.proofDriverFilter !== 'all' && String(p.driverId || '') !== d.proofDriverFilter) {
+            return false;
+          }
+          if (q) {
+            const hay = [p.id, p.title, p.address, p.driverId, p.timestampLabel, p.note, p.notes]
+              .filter(Boolean)
+              .join(' ')
+              .toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function getInvoiceDraftTotals() {
+        const d = state.invoiceDraft;
+        const net = Math.max(0, parseFloat(String(d.netAmount || '').replace(',', '.')) || 0);
+        const vatRate = Number(d.vatRate || 0);
+        const vat = vatRate > 0 ? Math.round(net * (vatRate / 100) * 100) / 100 : 0;
+        const gross = Math.round((net + vat) * 100) / 100;
+        return { net, vatRate, vat, gross };
+      }
+
       function renderBillingView() {
         const totalOpen = state.invoices.filter(i => i.status !== 'paid').reduce((s, i) => s + Number(i.amount || 0), 0);
         const totalPaid = state.invoices.filter(i => i.status === 'paid').reduce((s, i) => s + Number(i.amount || 0), 0);
+        const d = state.invoiceDraft;
+        const selectedSet = new Set(d.selectedProofIds || []);
+        const selectedCount = selectedSet.size;
+        const pickerProofs = getInvoiceDraftProofsFiltered();
+        const uniqueDrivers = Array.from(new Set(state.proofs.map(p => p.driverId).filter(Boolean)));
+        const totals = getInvoiceDraftTotals();
 
         return `
           <div class="drivers-toolbar-stats">
@@ -3212,27 +3640,139 @@
             <div class="card">
               <div class="card-header">
                 <div>
-                  <div class="card-title">Neue Rechnung anlegen</div>
-                  <div class="card-sub">Wird direkt in Supabase gespeichert</div>
+                  <div class="card-title">Neue Rechnung erstellen</div>
+                  <div class="card-sub">Leistung eintragen, optional Nachweise anhängen, Preis &amp; MwSt. festlegen</div>
                 </div>
               </div>
 
               <form id="invoiceForm">
-                <div class="form-group">
-                  <label class="form-label" for="invCustomer">Kunde / Auftraggeber *</label>
-                  <input class="input" id="invCustomer" required placeholder="z. B. Logistik GmbH" />
-                </div>
                 <div class="grid-2">
                   <div class="form-group">
-                    <label class="form-label" for="invAmount">Betrag (€) *</label>
-                    <input class="input mono" id="invAmount" type="number" step="0.01" required placeholder="249.00" />
+                    <label class="form-label" for="invCustomer">Kunde / Auftraggeber *</label>
+                    <input class="input" id="invCustomer" required value="${esc(d.customer)}" placeholder="z. B. Hausverwaltung Sonnenschein" />
                   </div>
                   <div class="form-group">
-                    <label class="form-label" for="invDueDate">Fällig am</label>
-                    <input class="input mono" id="invDueDate" type="date" />
+                    <label class="form-label" for="invCustomerAddress">Kundenanschrift (optional für PDF)</label>
+                    <input class="input" id="invCustomerAddress" value="${esc(d.customerAddress)}" placeholder="z. B. Parkstraße 14, 51766 Engelskirchen" />
                   </div>
                 </div>
-                <button class="btn btn-primary" type="submit">Rechnung speichern</button>
+
+                <div class="form-group">
+                  <label class="form-label" for="invServiceTitle">Leistung / Rechnungsbetreff *</label>
+                  <input class="input" id="invServiceTitle" required value="${esc(d.serviceTitle)}" placeholder="z. B. Mülltonnenservice Dezember 2026" />
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="invServiceDetails">Zusatzinfos / Leistungszeitraum (optional)</label>
+                  <textarea class="textarea" id="invServiceDetails" style="min-height:56px;" placeholder="z. B. Bereitstellung &amp; Rückstellung aller Tonnen laut Objektliste (01.12.–31.12.2026)">${esc(d.serviceDetails)}</textarea>
+                </div>
+
+                <div class="inv-mask-section">
+                  <div class="inv-mask-head">
+                    <div>
+                      <div class="form-label" style="margin:0;">Nachweise anhängen (optional)</div>
+                      <div class="card-sub">Werden automatisch sauber mit in die Rechnungs-PDF gepackt</div>
+                    </div>
+                    <div style="display:flex; gap:6px; align-items:center;">
+                      ${selectedCount > 0 ? `<span class="badge badge-success mono">${selectedCount} gewählt</span>` : ''}
+                      <button class="btn btn-sm" type="button" id="btnToggleInvProofPicker">
+                        ${d.proofPickerOpen ? 'Auswahl schließen' : (selectedCount > 0 ? 'Nachweise anpassen' : '+ Passende Nachweise wählen')}
+                      </button>
+                    </div>
+                  </div>
+
+                  ${d.proofPickerOpen ? `
+                    <div class="inv-proof-picker-box">
+                      <div class="grid-2">
+                        <input class="input" id="invProofSearchInput" value="${esc(d.proofSearch)}" placeholder="Nachweise suchen (Adresse, Stopp...)" />
+                        <select class="select" id="invProofDriverFilter">
+                          <option value="all">Alle Fahrer</option>
+                          ${uniqueDrivers.map(drvId => {
+                            const drvObj = state.drivers.find(x => x.id === drvId);
+                            return `<option value="${esc(drvId)}" ${d.proofDriverFilter === drvId ? 'selected' : ''}>${esc(drvObj ? `${drvObj.name} (${drvId})` : drvId)}</option>`;
+                          }).join('')}
+                        </select>
+                      </div>
+
+                      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <button class="btn btn-sm" type="button" id="btnInvSelectAllFiltered" ${pickerProofs.length === 0 ? 'disabled' : ''}>
+                          Alle ${pickerProofs.length} Treffer markieren
+                        </button>
+                        ${selectedCount > 0 ? `<button type="button" class="link-reset-btn" id="btnInvClearProofs">Auswahl leeren</button>` : ''}
+                      </div>
+
+                      ${pickerProofs.length === 0 ? `<div class="empty-state" style="padding:12px;">Keine passenden Nachweise gefunden.</div>` : `
+                        <div class="inv-proof-picker-list">
+                          ${pickerProofs.map(p => {
+                            const checked = selectedSet.has(p.id);
+                            return `
+                              <label class="inv-proof-picker-row ${checked ? 'checked' : ''}">
+                                <span style="display:flex; align-items:center; gap:8px; min-width:0;">
+                                  <input type="checkbox" class="proof-checkbox" ${checked ? 'checked' : ''} onchange="window.__toggleInvDraftProof('${esc(p.id)}', this.checked)" />
+                                  <span style="min-width:0;">
+                                    <strong style="font-size:12.5px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(p.title || 'Stopp')}</strong>
+                                    <span class="card-sub" style="display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(p.address || '')} • ${esc(p.timestampLabel || '')}</span>
+                                  </span>
+                                </span>
+                                <span class="badge badge-neutral mono">${esc(p.driverId || '—')}</span>
+                              </label>
+                            `;
+                          }).join('')}
+                        </div>
+                      `}
+                    </div>
+                  ` : ''}
+                </div>
+
+                <div class="inv-mask-section" style="margin-bottom:14px;">
+                  <div class="grid-3">
+                    <div class="form-group" style="margin-bottom:0;">
+                      <label class="form-label" for="invAmount">Preis Netto (€) *</label>
+                      <input class="input mono" id="invAmount" type="number" step="0.01" required value="${esc(d.netAmount)}" placeholder="249.00" />
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                      <label class="form-label" for="invVatRate">MwSt. / Steuer</label>
+                      <select class="select mono" id="invVatRate">
+                        <option value="19" ${Number(d.vatRate) === 19 ? 'selected' : ''}>19 % MwSt.</option>
+                        <option value="7" ${Number(d.vatRate) === 7 ? 'selected' : ''}>7 % MwSt.</option>
+                        <option value="0" ${Number(d.vatRate) === 0 ? 'selected' : ''}>0 % (§ 19 UStG)</option>
+                      </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                      <label class="form-label" for="invDueDate">Fällig am</label>
+                      <input class="input mono" id="invDueDate" type="date" value="${esc(d.dueDate)}" />
+                    </div>
+                  </div>
+
+                  ${selectedCount > 0 ? `
+                    <div class="inv-calc-helper">
+                      <span>Schnellrechner: <strong>${selectedCount} Nachweise</strong> ×</span>
+                      <input class="input mono" id="invUnitPriceInput" type="number" step="0.01" value="${esc(d.unitPrice)}" placeholder="z. B. 4,50" style="width:96px; padding:4px 8px;" />
+                      <span>€ =</span>
+                      <button class="btn btn-sm" type="button" id="btnCalcUnitTotal">Übernehmen</button>
+                    </div>
+                  ` : ''}
+
+                  <div class="inv-totals-bar">
+                    <div class="inv-total-item">
+                      <span class="inv-total-lbl">Netto</span>
+                      <span class="inv-total-val mono" id="invLiveNetVal">${esc(formatEuro(totals.net))}</span>
+                    </div>
+                    <div class="inv-total-item">
+                      <span class="inv-total-lbl">MwSt. (${totals.vatRate}%)</span>
+                      <span class="inv-total-val mono" id="invLiveVatVal">${esc(formatEuro(totals.vat))}</span>
+                    </div>
+                    <div class="inv-total-item">
+                      <span class="inv-total-lbl">Gesamt Brutto</span>
+                      <span class="inv-total-val mono" id="invLiveGrossVal" style="color:var(--accent);">${esc(formatEuro(totals.gross))}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button class="btn btn-primary" type="submit" style="flex:1;">Rechnung speichern &amp; PDF ausgeben</button>
+                  <button class="btn" type="button" id="btnResetInvoiceDraft">Maske leeren</button>
+                </div>
               </form>
             </div>
 
@@ -3240,7 +3780,7 @@
               <div class="card-header">
                 <div>
                   <div class="card-title">Rechnungen</div>
-                  <div class="card-sub">Status ändern oder löschen</div>
+                  <div class="card-sub">PDF jederzeit drucken, Status ändern oder löschen</div>
                 </div>
               </div>
 
@@ -3249,35 +3789,48 @@
                   <table>
                     <thead>
                       <tr>
-                        <th>Kunde</th>
+                        <th>Kunde &amp; Leistung</th>
                         <th>Betrag</th>
                         <th>Status</th>
                         <th>Aktion</th>
                       </tr>
                     </thead>
                     <tbody>
-                      ${state.invoices.map(inv => `
-                        <tr>
-                          <td>
-                            <strong>${esc(inv.customer)}</strong>
-                            <div class="card-sub mono">${esc(inv.id)} ${inv.dueDate ? '• Fällig ' + esc(inv.dueDate) : ''}</div>
-                          </td>
-                          <td class="mono"><strong>${Number(inv.amount || 0).toFixed(2).replace('.', ',')} €</strong></td>
-                          <td>
-                            <span class="badge ${inv.status === 'paid' ? 'badge-success' : 'badge-warning'}">
-                              ${inv.status === 'paid' ? 'Bezahlt' : 'Offen'}
-                            </span>
-                          </td>
-                          <td>
-                            <div style="display:flex; gap:5px;">
-                              <button class="btn btn-sm" type="button" onclick="window.__toggleInvoicePaid('${esc(inv.id)}')">
-                                ${inv.status === 'paid' ? 'Auf Offen' : 'Bezahlt'}
-                              </button>
-                              <button class="btn btn-sm btn-danger" type="button" onclick="window.__deleteInvoice('${esc(inv.id)}')">✕</button>
-                            </div>
-                          </td>
-                        </tr>
-                      `).join('')}
+                      ${state.invoices.map(inv => {
+                        const meta = getInvoiceMeta(inv);
+                        const proofCount = Array.isArray(meta.proofIds) ? meta.proofIds.length : 0;
+                        return `
+                          <tr>
+                            <td>
+                              <strong>${esc(inv.customer)}</strong>
+                              ${meta.serviceTitle ? `<div style="font-size:12px; color:var(--text-secondary);">${esc(meta.serviceTitle)}</div>` : ''}
+                              <div class="card-sub mono">
+                                ${esc(inv.id)}
+                                ${inv.dueDate ? ' • Fällig ' + esc(inv.dueDate) : ''}
+                                ${proofCount > 0 ? ` • ${proofCount} Nachweise` : ''}
+                              </div>
+                            </td>
+                            <td class="mono">
+                              <strong>${Number(inv.amount || 0).toFixed(2).replace('.', ',')} €</strong>
+                              ${meta.vatRate > 0 ? `<div class="card-sub mono">inkl. ${meta.vatRate}% MwSt.</div>` : ''}
+                            </td>
+                            <td>
+                              <span class="badge ${inv.status === 'paid' ? 'badge-success' : 'badge-warning'}">
+                                ${inv.status === 'paid' ? 'Bezahlt' : 'Offen'}
+                              </span>
+                            </td>
+                            <td>
+                              <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                                <button class="btn btn-sm btn-primary" type="button" onclick="window.__printInvoicePdf('${esc(inv.id)}')">PDF</button>
+                                <button class="btn btn-sm" type="button" onclick="window.__toggleInvoicePaid('${esc(inv.id)}')">
+                                  ${inv.status === 'paid' ? 'Auf Offen' : 'Bezahlt'}
+                                </button>
+                                <button class="btn btn-sm btn-danger" type="button" onclick="window.__deleteInvoice('${esc(inv.id)}')">✕</button>
+                              </div>
+                            </td>
+                          </tr>
+                        `;
+                      }).join('')}
                     </tbody>
                   </table>
                 </div>
@@ -3355,6 +3908,16 @@
             </form>
           </div>
         `;
+      }
+
+      function updateInvoiceDraftLiveTotalsDom() {
+        const totals = getInvoiceDraftTotals();
+        const netEl = document.getElementById('invLiveNetVal');
+        const vatEl = document.getElementById('invLiveVatVal');
+        const grossEl = document.getElementById('invLiveGrossVal');
+        if (netEl) netEl.textContent = formatEuro(totals.net);
+        if (vatEl) vatEl.textContent = formatEuro(totals.vat);
+        if (grossEl) grossEl.textContent = formatEuro(totals.gross);
       }
 
       function bindViewEvents() {
@@ -3623,26 +4186,171 @@
 
         const invForm = document.getElementById('invoiceForm');
         if (invForm) {
+          document.getElementById('invCustomer')?.addEventListener('input', (e) => {
+            state.invoiceDraft.customer = e.target.value;
+          });
+          document.getElementById('invCustomerAddress')?.addEventListener('input', (e) => {
+            state.invoiceDraft.customerAddress = e.target.value;
+          });
+          document.getElementById('invServiceTitle')?.addEventListener('input', (e) => {
+            state.invoiceDraft.serviceTitle = e.target.value;
+          });
+          document.getElementById('invServiceDetails')?.addEventListener('input', (e) => {
+            state.invoiceDraft.serviceDetails = e.target.value;
+          });
+          document.getElementById('invAmount')?.addEventListener('input', (e) => {
+            state.invoiceDraft.netAmount = e.target.value;
+            updateInvoiceDraftLiveTotalsDom();
+          });
+          document.getElementById('invVatRate')?.addEventListener('change', (e) => {
+            state.invoiceDraft.vatRate = Number(e.target.value || 0);
+            renderCurrentTab();
+          });
+          document.getElementById('invDueDate')?.addEventListener('change', (e) => {
+            state.invoiceDraft.dueDate = e.target.value;
+          });
+          document.getElementById('invUnitPriceInput')?.addEventListener('input', (e) => {
+            state.invoiceDraft.unitPrice = e.target.value;
+          });
+
+          document.getElementById('btnCalcUnitTotal')?.addEventListener('click', () => {
+            const count = state.invoiceDraft.selectedProofIds.length;
+            const unit = parseFloat(String(state.invoiceDraft.unitPrice || '').replace(',', '.')) || 0;
+            if (count <= 0 || unit <= 0) {
+              return showToast('Bitte zuerst Nachweise wählen und einen Einzelpreis eingeben.', 'warning');
+            }
+            const calc = (count * unit).toFixed(2);
+            state.invoiceDraft.netAmount = calc;
+            const amtEl = document.getElementById('invAmount');
+            if (amtEl) amtEl.value = calc;
+            updateInvoiceDraftLiveTotalsDom();
+            showToast(`${count} × ${unit.toFixed(2).replace('.', ',')} € = ${calc.replace('.', ',')} € übernommen.`, 'success');
+          });
+
+          document.getElementById('btnToggleInvProofPicker')?.addEventListener('click', () => {
+            state.invoiceDraft.proofPickerOpen = !state.invoiceDraft.proofPickerOpen;
+            renderCurrentTab();
+          });
+
+          const invProofSearch = document.getElementById('invProofSearchInput');
+          if (invProofSearch) {
+            invProofSearch.addEventListener('input', (e) => {
+              state.invoiceDraft.proofSearch = e.target.value;
+              renderCurrentTab();
+              const restored = document.getElementById('invProofSearchInput');
+              if (restored) {
+                restored.focus();
+                restored.setSelectionRange(restored.value.length, restored.value.length);
+              }
+            });
+          }
+
+          document.getElementById('invProofDriverFilter')?.addEventListener('change', (e) => {
+            state.invoiceDraft.proofDriverFilter = e.target.value;
+            renderCurrentTab();
+          });
+
+          document.getElementById('btnInvSelectAllFiltered')?.addEventListener('click', () => {
+            const ids = getInvoiceDraftProofsFiltered().map(p => p.id);
+            const set = new Set(state.invoiceDraft.selectedProofIds);
+            ids.forEach(id => set.add(id));
+            state.invoiceDraft.selectedProofIds = Array.from(set);
+            renderCurrentTab();
+          });
+
+          document.getElementById('btnInvClearProofs')?.addEventListener('click', () => {
+            state.invoiceDraft.selectedProofIds = [];
+            renderCurrentTab();
+          });
+
+          document.getElementById('btnResetInvoiceDraft')?.addEventListener('click', () => {
+            state.invoiceDraft = {
+              customer: '',
+              customerAddress: '',
+              serviceTitle: '',
+              serviceDetails: '',
+              proofPickerOpen: false,
+              proofSearch: '',
+              proofDriverFilter: 'all',
+              selectedProofIds: [],
+              unitPrice: '',
+              netAmount: '',
+              vatRate: 19,
+              dueDate: ''
+            };
+            renderCurrentTab();
+          });
+
           invForm.addEventListener('submit', async (ev) => {
             ev.preventDefault();
-            const customer = document.getElementById('invCustomer').value.trim();
-            const amount = parseFloat(document.getElementById('invAmount').value);
-            const dueDate = document.getElementById('invDueDate').value;
-            if (!customer || Number.isNaN(amount)) return;
-            await api.upsertInvoice({
-              id: 'RE-' + Date.now(),
+            const customer = state.invoiceDraft.customer.trim();
+            const customerAddress = state.invoiceDraft.customerAddress.trim();
+            const serviceTitle = state.invoiceDraft.serviceTitle.trim();
+            const serviceDetails = state.invoiceDraft.serviceDetails.trim();
+            const dueDate = state.invoiceDraft.dueDate;
+            const totals = getInvoiceDraftTotals();
+            const proofIds = Array.from(new Set(state.invoiceDraft.selectedProofIds || []));
+
+            if (!customer || !serviceTitle || totals.net <= 0) {
+              return showToast('Bitte Kunde, Leistung und einen gültigen Preis angeben.', 'warning');
+            }
+
+            const newId = 'RE-' + Date.now();
+            const createdAt = new Date().toISOString();
+            const extraPayload = {
               customer,
-              amount,
+              customerAddress,
+              serviceTitle,
+              serviceDetails,
+              proofIds,
+              netAmount: totals.net,
+              vatRate: totals.vatRate,
+              vatAmount: totals.vat,
+              grossAmount: totals.gross,
+              dueDate,
+              createdAt
+            };
+
+            state.invoiceExtrasMap[newId] = extraPayload;
+            persistInvoiceExtras();
+
+            const invoiceRecord = {
+              id: newId,
+              customer,
+              amount: totals.gross,
               status: 'open',
               dueDate,
               due_date: dueDate,
               companyId: state.companyId,
               company_id: state.companyId,
               ownerId: state.companyId,
-              owner_id: state.companyId
-            });
-            showToast('Rechnung gespeichert.', 'success');
-            await syncAllFromSupabase(true);
+              owner_id: state.companyId,
+              ...extraPayload
+            };
+
+            try {
+              await api.upsertInvoice(invoiceRecord);
+              state.invoiceDraft = {
+                customer: '',
+                customerAddress: '',
+                serviceTitle: '',
+                serviceDetails: '',
+                proofPickerOpen: false,
+                proofSearch: '',
+                proofDriverFilter: 'all',
+                selectedProofIds: [],
+                unitPrice: '',
+                netAmount: '',
+                vatRate: 19,
+                dueDate: ''
+              };
+              showToast('Rechnung gespeichert & PDF wird vorbereitet.', 'success');
+              await syncAllFromSupabase(true);
+              const savedInv = state.invoices.find(x => x.id === newId) || invoiceRecord;
+              buildAndTriggerInvoicePdf(savedInv);
+            } catch (err) {
+              showToast('Fehler beim Speichern der Rechnung: ' + (err.message || err), 'danger');
+            }
           });
         }
 
@@ -3902,6 +4610,17 @@
         state.selectedProofIds = Array.from(set);
         if (state.activeTab === 'proofs') renderCurrentTab();
       };
+      window.__toggleInvDraftProof = (proofId, checked) => {
+        const set = new Set(state.invoiceDraft.selectedProofIds || []);
+        if (checked) set.add(proofId);
+        else set.delete(proofId);
+        state.invoiceDraft.selectedProofIds = Array.from(set);
+        renderCurrentTab();
+      };
+      window.__printInvoicePdf = (invoiceId) => {
+        const inv = state.invoices.find(x => x.id === invoiceId);
+        if (inv) buildAndTriggerInvoicePdf(inv);
+      };
       window.__exportSingleProofPdf = (proofId) => {
         const found = state.proofs.find(p => p.id === proofId);
         if (found) buildAndTriggerProofPdf([found], 'Einzelnachweis');
@@ -3932,11 +4651,14 @@
       };
       window.__deleteInvoice = async (id) => {
         await api.deleteInvoice(id);
+        delete state.invoiceExtrasMap[id];
+        persistInvoiceExtras();
         await syncAllFromSupabase(true);
       };
 
       document.addEventListener('DOMContentLoaded', () => {
         loadLocalCompanySettings();
+        loadInvoiceExtras();
         updateSyncPill();
 
         document.querySelectorAll('.nav-btn').forEach(btn => {
