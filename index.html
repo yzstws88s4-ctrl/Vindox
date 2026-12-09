@@ -1878,7 +1878,7 @@
       line-height: 1.45;
     }
 
-    /* LOGIN-MASKE IN VINDOX TIEFSCHWARZ & TIEFBLAU + BLAUER RAHMEN-GLOW & WARP-ZOOM */
+    /* LOGIN-MASKE IN VINDOX TIEFSCHWARZ & TIEFBLAU + DEZENTES STATUS-PULSIEREN & SANFTER CROSS-DISSOLVE */
     @keyframes loginFrameGlow {
       0%, 100% {
         border-color: rgba(92, 152, 255, 0.88);
@@ -1910,11 +1910,17 @@
       justify-content: space-between;
       padding: max(28px, env(safe-area-inset-top)) 26px max(34px, env(safe-area-inset-bottom));
       overflow: hidden;
-      transition: background-color 0.38s cubic-bezier(0.7, 0, 0.84, 0), opacity 0.36s ease;
+      opacity: 1;
+      transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .driver-login-gate.hidden {
       display: none;
+    }
+
+    .driver-login-gate.is-dissolving {
+      opacity: 0;
+      pointer-events: none;
     }
 
     .driver-login-hero {
@@ -1928,7 +1934,6 @@
       text-align: center;
       padding: 12px 0 18px;
       gap: 18px;
-      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .driver-login-logo-wrap {
@@ -1946,7 +1951,7 @@
       background: radial-gradient(circle, rgba(0, 85, 255, 0.42) 0%, rgba(0, 56, 184, 0.14) 48%, transparent 72%);
       filter: blur(12px);
       pointer-events: none;
-      transition: transform 0.35s ease, opacity 0.35s ease;
+      transition: opacity 0.25s ease;
     }
 
     /* Sanft pulsierender blauer Rahmen-Glow beim Prüfen der Zugangsdaten */
@@ -1956,41 +1961,11 @@
 
     .driver-login-gate.is-verifying .driver-login-logo-wrap::before {
       opacity: 0.95;
-      transform: scale(1.12);
     }
 
     .driver-login-gate.is-verifying .driver-login-form-area .input-field {
       opacity: 0.65;
       pointer-events: none;
-    }
-
-    /* Warp-Zoom ins Logo beim erfolgreichen Login */
-    .driver-login-gate.is-warping {
-      background: #020306;
-    }
-
-    .driver-login-gate.is-warping .driver-login-hero-text,
-    .driver-login-gate.is-warping .driver-login-form-area {
-      opacity: 0;
-      transform: translateY(26px) scale(0.94);
-      pointer-events: none;
-      transition: opacity 0.18s ease, transform 0.22s ease;
-    }
-
-    .driver-login-gate.is-warping .driver-login-logo-wrap::before {
-      opacity: 0.9;
-      transform: scale(2.2);
-      transition: transform 0.36s cubic-bezier(0.7, 0, 0.84, 0), opacity 0.36s ease;
-    }
-
-    .driver-login-gate.is-warping .driver-login-logo-hero {
-      animation: none;
-      border-color: rgba(92, 152, 255, 0.95);
-      transform: scale(13.5);
-      opacity: 0;
-      border-radius: 16px;
-      box-shadow: 0 0 120px rgba(29, 107, 255, 0.85);
-      transition: transform 0.38s cubic-bezier(0.7, 0, 0.84, 0), opacity 0.34s cubic-bezier(0.7, 0, 0.84, 0) 0.04s, border-radius 0.2s ease;
     }
 
     .driver-login-logo-hero {
@@ -2003,8 +1978,7 @@
       box-shadow:
         0 24px 55px rgba(0, 0, 0, 0.88),
         0 0 44px rgba(0, 85, 255, 0.38);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
-      will-change: transform, opacity, box-shadow;
+      transition: box-shadow 0.25s ease, border-color 0.25s ease;
     }
 
     .driver-login-hero-text {
@@ -2012,7 +1986,6 @@
       flex-direction: column;
       align-items: center;
       gap: 6px;
-      transition: opacity 0.22s ease, transform 0.22s ease;
     }
 
     .driver-login-hero-text h2 {
@@ -2042,7 +2015,6 @@
       flex-direction: column;
       gap: 14px;
       padding-bottom: 6px;
-      transition: opacity 0.22s ease, transform 0.22s ease;
     }
 
     .driver-login-form-area .input-field {
@@ -2676,7 +2648,7 @@
       }
     }
 
-    function playLoginWarpIntoApp(driverObj) {
+    function playLoginTransitionIntoApp(driverObj) {
       return new Promise((resolve) => {
         const gate = document.getElementById('driverLoginGate');
         const btn = document.getElementById('btnDriverLoginSubmit');
@@ -2696,18 +2668,18 @@
         applyDriverAuthenticatedState(driverObj);
         gate.classList.remove('hidden');
         void gate.offsetWidth;
-        gate.classList.add('is-warping');
+        gate.classList.add('is-dissolving');
 
         setTimeout(() => {
           gate.classList.add('hidden');
-          gate.classList.remove('is-warping', 'is-verifying');
+          gate.classList.remove('is-dissolving', 'is-verifying');
           isLoginTransitionRunning = false;
           if (btn) {
             btn.disabled = false;
             btn.textContent = 'Einloggen & Tour laden';
           }
           resolve();
-        }, 390);
+        }, 240);
       });
     }
 
@@ -2785,7 +2757,7 @@
       if (passInput) passInput.value = '';
       const gate = document.getElementById('driverLoginGate');
       if (gate) {
-        gate.classList.remove('hidden', 'is-warping', 'is-verifying');
+        gate.classList.remove('hidden', 'is-dissolving', 'is-verifying');
       }
       const btn = document.getElementById('btnDriverLoginSubmit');
       if (btn) {
@@ -2816,9 +2788,9 @@
     }
 
     async function startAuthenticatedDriverSession(driverObj, options = {}) {
-      const withWarp = Boolean(options.withWarp);
-      if (withWarp) {
-        await playLoginWarpIntoApp(driverObj);
+      const withTransition = Boolean(options.withTransition);
+      if (withTransition) {
+        await playLoginTransitionIntoApp(driverObj);
       } else {
         applyDriverAuthenticatedState(driverObj);
         const gate = document.getElementById('driverLoginGate');
@@ -4681,7 +4653,7 @@
       sigCanvas.width = sigCanvas.offsetWidth || 380;
       sigCanvas.height = sigCanvas.offsetHeight || 86;
       sigCtx.strokeStyle = "#5C98FF";
-      sigCtx.lineWidth = 2.5;
+      sigCanvas.lineWidth = 2.5;
       sigCtx.lineCap = "round";
 
       sigCanvas.onmousedown = startDrawing;
@@ -4822,7 +4794,7 @@
           setLoginVerifyingState(true);
           try {
             const drv = await verifyAndLoginDriver(dId, dPass);
-            await startAuthenticatedDriverSession(drv, { withWarp: true });
+            await startAuthenticatedDriverSession(drv, { withTransition: true });
           } catch (err) {
             setLoginVerifyingState(false);
             showDriverLoginError(err && err.message ? err.message : 'Login fehlgeschlagen.');
@@ -4843,7 +4815,7 @@
         if (idInput) idInput.value = saved.driverId;
         try {
           const drv = await verifyAndLoginDriver(saved.driverId, saved.password);
-          await startAuthenticatedDriverSession(drv, { withWarp: false });
+          await startAuthenticatedDriverSession(drv, { withTransition: false });
         } catch (err) {
           clearDriverSession();
           const gate = document.getElementById('driverLoginGate');
