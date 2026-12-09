@@ -777,24 +777,17 @@
       border-color: rgba(130, 178, 255, 0.68);
     }
 
-    /* TOUR FREIGEBEN & LOGIN BUTTON IM MATTEREN BLAU DES "JETZT NAVIGIEREN"-BUTTONS */
-    .btn-release-tour-matte,
-    .btn-driver-login-matte {
+    /* TOUR FREIGEBEN BUTTON IM MATTEREN BLAU DES "JETZT NAVIGIEREN"-BUTTONS */
+    .btn-release-tour-matte {
       background: linear-gradient(180deg, var(--matte-blue-top) 0%, var(--matte-blue-bottom) 100%);
       border: 1px solid var(--matte-blue-border);
       color: #F4F8FF;
       box-shadow: 0 8px 22px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
-    .btn-release-tour-matte:hover,
-    .btn-driver-login-matte:hover:not(:disabled) {
+    .btn-release-tour-matte:hover {
       background: linear-gradient(180deg, var(--matte-blue-hover-top) 0%, var(--matte-blue-hover-bottom) 100%);
       border-color: rgba(92, 152, 255, 0.48);
-    }
-
-    .btn-driver-login-matte:disabled {
-      opacity: 0.85;
-      cursor: wait;
     }
 
     /* 2-WEGE FUNK-SHEET STYLES */
@@ -1878,24 +1871,7 @@
       line-height: 1.45;
     }
 
-    /* LOGIN-MASKE IN VINDOX TIEFSCHWARZ & TIEFBLAU + DEZENTES STATUS-PULSIEREN & SANFTER CROSS-DISSOLVE */
-    @keyframes loginFrameGlow {
-      0%, 100% {
-        border-color: rgba(92, 152, 255, 0.88);
-        box-shadow:
-          0 0 18px rgba(0, 85, 255, 0.55),
-          0 0 38px rgba(29, 107, 255, 0.34),
-          inset 0 0 14px rgba(92, 152, 255, 0.22);
-      }
-      50% {
-        border-color: #8FB8FF;
-        box-shadow:
-          0 0 26px rgba(29, 107, 255, 0.85),
-          0 0 54px rgba(0, 85, 255, 0.52),
-          inset 0 0 20px rgba(92, 152, 255, 0.35);
-      }
-    }
-
+    /* LOGIN-MASKE IN VINDOX TIEFSCHWARZ & TIEFBLAU */
     .driver-login-gate {
       position: fixed;
       inset: 0;
@@ -1909,18 +1885,11 @@
       align-items: center;
       justify-content: space-between;
       padding: max(28px, env(safe-area-inset-top)) 26px max(34px, env(safe-area-inset-bottom));
-      overflow: hidden;
-      opacity: 1;
-      transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-y: auto;
     }
 
     .driver-login-gate.hidden {
       display: none;
-    }
-
-    .driver-login-gate.is-dissolving {
-      opacity: 0;
-      pointer-events: none;
     }
 
     .driver-login-hero {
@@ -1951,21 +1920,6 @@
       background: radial-gradient(circle, rgba(0, 85, 255, 0.42) 0%, rgba(0, 56, 184, 0.14) 48%, transparent 72%);
       filter: blur(12px);
       pointer-events: none;
-      transition: opacity 0.25s ease;
-    }
-
-    /* Sanft pulsierender blauer Rahmen-Glow beim Prüfen der Zugangsdaten */
-    .driver-login-gate.is-verifying .driver-login-logo-hero {
-      animation: loginFrameGlow 1.35s ease-in-out infinite;
-    }
-
-    .driver-login-gate.is-verifying .driver-login-logo-wrap::before {
-      opacity: 0.95;
-    }
-
-    .driver-login-gate.is-verifying .driver-login-form-area .input-field {
-      opacity: 0.65;
-      pointer-events: none;
     }
 
     .driver-login-logo-hero {
@@ -1974,11 +1928,10 @@
       height: clamp(148px, 40vw, 196px);
       border-radius: 38px;
       object-fit: cover;
-      border: 1.5px solid rgba(29, 107, 255, 0.45);
+      border: 1px solid rgba(29, 107, 255, 0.45);
       box-shadow:
         0 24px 55px rgba(0, 0, 0, 0.88),
         0 0 44px rgba(0, 85, 255, 0.38);
-      transition: box-shadow 0.25s ease, border-color 0.25s ease;
     }
 
     .driver-login-hero-text {
@@ -2070,7 +2023,7 @@
   <div class="driver-login-gate" id="driverLoginGate">
     <div class="driver-login-hero">
       <div class="driver-login-logo-wrap">
-        <img src="logo.png" alt="Vindox Logo" class="driver-login-logo-hero" id="driverLoginLogoHero">
+        <img src="logo.png" alt="Vindox Logo" class="driver-login-logo-hero">
       </div>
       <div class="driver-login-hero-text">
         <h2>Vindox Tour App</h2>
@@ -2091,7 +2044,7 @@
         <input type="password" id="loginDriverPasswordInput" class="input-field" placeholder="Passwort vom Chef" autocomplete="current-password" required>
       </div>
 
-      <button type="submit" class="btn-action-primary btn-driver-login-matte" id="btnDriverLoginSubmit" style="margin-top: 6px; padding: 16px;">
+      <button type="submit" class="btn-action-primary" id="btnDriverLoginSubmit" style="margin-top: 6px; padding: 16px;">
         Einloggen &amp; Tour laden
       </button>
     </form>
@@ -2602,7 +2555,6 @@
     let lastAlertedDispatchMsgId = "";
     let dispatchToastTimer = null;
     let driverRealtimeUnsub = null;
-    let isLoginTransitionRunning = false;
 
     function getDriverSession() {
       try {
@@ -2636,51 +2588,6 @@
       }
       errBox.textContent = msg;
       errBox.classList.add('active');
-    }
-
-    function setLoginVerifyingState(active) {
-      const gate = document.getElementById('driverLoginGate');
-      const btn = document.getElementById('btnDriverLoginSubmit');
-      if (gate) gate.classList.toggle('is-verifying', Boolean(active));
-      if (btn) {
-        btn.disabled = Boolean(active);
-        if (active) btn.textContent = 'Prüfe Zugangsdaten...';
-      }
-    }
-
-    function playLoginTransitionIntoApp(driverObj) {
-      return new Promise((resolve) => {
-        const gate = document.getElementById('driverLoginGate');
-        const btn = document.getElementById('btnDriverLoginSubmit');
-        if (!gate) {
-          applyDriverAuthenticatedState(driverObj);
-          resolve();
-          return;
-        }
-
-        isLoginTransitionRunning = true;
-        gate.classList.remove('is-verifying');
-        if (btn) {
-          btn.disabled = true;
-          btn.textContent = 'Starte Cockpit...';
-        }
-
-        applyDriverAuthenticatedState(driverObj);
-        gate.classList.remove('hidden');
-        void gate.offsetWidth;
-        gate.classList.add('is-dissolving');
-
-        setTimeout(() => {
-          gate.classList.add('hidden');
-          gate.classList.remove('is-dissolving', 'is-verifying');
-          isLoginTransitionRunning = false;
-          if (btn) {
-            btn.disabled = false;
-            btn.textContent = 'Einloggen & Tour laden';
-          }
-          resolve();
-        }, 240);
-      });
     }
 
     function updateDriverHeaderBadge() {
@@ -2724,6 +2631,8 @@
 
       adoptChefOpenAiKeySilently(driverObj);
 
+      const gate = document.getElementById('driverLoginGate');
+      if (gate) gate.classList.add('hidden');
       showDriverLoginError('');
       updateDriverHeaderBadge();
 
@@ -2756,14 +2665,7 @@
       const passInput = document.getElementById('loginDriverPasswordInput');
       if (passInput) passInput.value = '';
       const gate = document.getElementById('driverLoginGate');
-      if (gate) {
-        gate.classList.remove('hidden', 'is-dissolving', 'is-verifying');
-      }
-      const btn = document.getElementById('btnDriverLoginSubmit');
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = 'Einloggen & Tour laden';
-      }
+      if (gate) gate.classList.remove('hidden');
     }
 
     async function verifyAndLoginDriver(driverIdInput, passwordInput) {
@@ -2787,16 +2689,8 @@
       return driver;
     }
 
-    async function startAuthenticatedDriverSession(driverObj, options = {}) {
-      const withTransition = Boolean(options.withTransition);
-      if (withTransition) {
-        await playLoginTransitionIntoApp(driverObj);
-      } else {
-        applyDriverAuthenticatedState(driverObj);
-        const gate = document.getElementById('driverLoginGate');
-        if (gate) gate.classList.add('hidden');
-      }
-
+    async function startAuthenticatedDriverSession(driverObj) {
+      applyDriverAuthenticatedState(driverObj);
       await syncRulesFromSupabase();
       await syncTourFromSupabase();
       await syncLiveTelemetryToSupabase();
@@ -4653,7 +4547,7 @@
       sigCanvas.width = sigCanvas.offsetWidth || 380;
       sigCanvas.height = sigCanvas.offsetHeight || 86;
       sigCtx.strokeStyle = "#5C98FF";
-      sigCanvas.lineWidth = 2.5;
+      sigCtx.lineWidth = 2.5;
       sigCtx.lineCap = "round";
 
       sigCanvas.onmousedown = startDrawing;
@@ -4787,18 +4681,20 @@
       if (loginForm) {
         loginForm.addEventListener('submit', async (ev) => {
           ev.preventDefault();
-          if (isLoginTransitionRunning) return;
           showDriverLoginError('');
+          const btn = document.getElementById('btnDriverLoginSubmit');
           const dId = document.getElementById('loginDriverIdInput').value;
           const dPass = document.getElementById('loginDriverPasswordInput').value;
-          setLoginVerifyingState(true);
+          if (btn) {
+            btn.disabled = true;
+            btn.textContent = 'Prüfe Zugangsdaten...';
+          }
           try {
             const drv = await verifyAndLoginDriver(dId, dPass);
-            await startAuthenticatedDriverSession(drv, { withTransition: true });
+            await startAuthenticatedDriverSession(drv);
           } catch (err) {
-            setLoginVerifyingState(false);
             showDriverLoginError(err && err.message ? err.message : 'Login fehlgeschlagen.');
-            const btn = document.getElementById('btnDriverLoginSubmit');
+          } finally {
             if (btn) {
               btn.disabled = false;
               btn.textContent = 'Einloggen & Tour laden';
@@ -4815,7 +4711,7 @@
         if (idInput) idInput.value = saved.driverId;
         try {
           const drv = await verifyAndLoginDriver(saved.driverId, saved.password);
-          await startAuthenticatedDriverSession(drv, { withTransition: false });
+          await startAuthenticatedDriverSession(drv);
         } catch (err) {
           clearDriverSession();
           const gate = document.getElementById('driverLoginGate');
