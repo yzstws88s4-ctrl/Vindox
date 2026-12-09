@@ -153,6 +153,7 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      position: relative;
     }
 
     .btn-settings-header.configured {
@@ -164,6 +165,134 @@
       width: 16px;
       height: 16px;
       fill: currentColor;
+    }
+
+    /* FUNK-BUTTON IM HEADER */
+    @keyframes dispatchPulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.48); }
+      70% { box-shadow: 0 0 0 7px rgba(56, 189, 248, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+    }
+
+    @keyframes dispatchUrgentPulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); }
+      70% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    .btn-dispatch-header.has-unread {
+      border-color: rgba(56, 189, 248, 0.65);
+      background: rgba(2, 132, 199, 0.18);
+      color: var(--accent-soft);
+      animation: dispatchPulseRing 2s infinite;
+    }
+
+    .btn-dispatch-header.has-open {
+      border-color: rgba(56, 189, 248, 0.34);
+      color: var(--accent-bright);
+    }
+
+    .btn-dispatch-header.is-urgent {
+      border-color: rgba(239, 68, 68, 0.72);
+      background: rgba(239, 68, 68, 0.18);
+      color: #FCA5A5;
+      animation: dispatchUrgentPulseRing 1.5s infinite;
+    }
+
+    .dispatch-header-dot {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      min-width: 15px;
+      height: 15px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--accent-bright);
+      color: #07090D;
+      font-size: 0.6rem;
+      font-weight: 900;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid var(--bg);
+    }
+
+    .btn-dispatch-header.has-unread .dispatch-header-dot,
+    .btn-dispatch-header.has-open .dispatch-header-dot {
+      display: flex;
+    }
+
+    .btn-dispatch-header.is-urgent .dispatch-header-dot {
+      background: var(--danger);
+      color: #FFFFFF;
+    }
+
+    /* KURZES AUTO-BANNER BEI NEUER FUNKNACHRICHT */
+    .dispatch-toast-banner {
+      display: none;
+      margin: 6px 22px 0;
+      background: linear-gradient(135deg, rgba(13, 28, 46, 0.98), rgba(11, 15, 23, 0.99));
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      border-radius: 14px;
+      padding: 10px 13px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.68);
+      flex-shrink: 0;
+    }
+
+    .dispatch-toast-banner.active {
+      display: flex;
+    }
+
+    .dispatch-toast-banner.urgent {
+      border-color: rgba(239, 68, 68, 0.65);
+      background: linear-gradient(135deg, rgba(44, 14, 19, 0.98), rgba(14, 15, 22, 0.99));
+    }
+
+    .dispatch-toast-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .dispatch-toast-tag {
+      font-size: 0.63rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-bright);
+    }
+
+    .dispatch-toast-banner.urgent .dispatch-toast-tag {
+      color: #FCA5A5;
+    }
+
+    .dispatch-toast-preview {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dispatch-toast-cta {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #07090D;
+      background: var(--accent-bright);
+      padding: 5px 10px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .dispatch-toast-banner.urgent .dispatch-toast-cta {
+      background: #FCA5A5;
     }
 
     .network-badge {
@@ -578,7 +707,8 @@
     }
 
     .sub-content#subTab2.active {
-      flex-shrink: 0;
+      flex: 1;
+      justify-content: flex-end;
       gap: 10px;
     }
 
@@ -629,62 +759,43 @@
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
     }
 
-    /* 2-WEGE FUNK-BANNER IM COCKPIT */
-    .chef-dispatch-banner {
-      display: none;
-      background: linear-gradient(135deg, rgba(13, 24, 38, 0.97), rgba(11, 15, 23, 0.99));
-      border: 1px solid rgba(56, 189, 248, 0.32);
+    /* 2-WEGE FUNK-SHEET STYLES */
+    .dispatch-sheet-message-box {
+      background: rgba(7, 9, 13, 0.78);
+      border: 1px solid rgba(56, 189, 248, 0.28);
       border-radius: 16px;
-      padding: 11px 13px;
-      flex-direction: column;
-      gap: 7px;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.56);
-      flex-shrink: 0;
-    }
-
-    .chef-dispatch-banner.active {
+      padding: 13px 14px;
       display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
-    .chef-dispatch-banner.urgent {
+    .dispatch-sheet-message-box.urgent {
       border-color: rgba(239, 68, 68, 0.58);
-      background: linear-gradient(135deg, rgba(42, 14, 18, 0.96), rgba(14, 15, 22, 0.99));
+      background: rgba(42, 14, 18, 0.75);
     }
 
-    .chef-dispatch-top {
+    .dispatch-sheet-meta {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      font-size: 0.66rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--accent-bright);
-    }
-
-    .chef-dispatch-banner.urgent .chef-dispatch-top {
-      color: #FCA5A5;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-sub);
     }
 
     .chef-dispatch-text {
-      font-size: 0.84rem;
+      font-size: 0.95rem;
       font-weight: 700;
       color: #FFFFFF;
-      line-height: 1.3;
-    }
-
-    .chef-dispatch-meta-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      line-height: 1.4;
+      word-break: break-word;
     }
 
     .chef-dispatch-receipt {
-      font-size: 0.68rem;
-      font-weight: 700;
+      font-size: 0.7rem;
+      font-weight: 800;
       color: var(--success);
     }
 
@@ -697,30 +808,28 @@
       border: 1px solid rgba(56, 189, 248, 0.34);
       color: var(--accent-soft);
       border-radius: 999px;
-      padding: 4px 11px;
-      font-size: 0.68rem;
+      padding: 6px 12px;
+      font-size: 0.72rem;
       font-weight: 800;
       cursor: pointer;
     }
 
     .driver-quick-replies {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 2px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
     }
 
     .btn-quick-reply {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.11);
       color: var(--text-main);
-      border-radius: 999px;
-      padding: 5px 10px;
-      font-size: 0.69rem;
+      border-radius: 12px;
+      padding: 9px 10px;
+      font-size: 0.76rem;
       font-weight: 700;
-      white-space: nowrap;
       cursor: pointer;
-      flex-shrink: 0;
+      text-align: center;
     }
 
     .btn-quick-reply:hover {
@@ -730,19 +839,19 @@
 
     .driver-reply-form {
       display: flex;
-      gap: 6px;
+      gap: 8px;
       align-items: center;
     }
 
     .driver-reply-input {
       flex: 1;
       min-width: 0;
-      background: rgba(7, 9, 13, 0.78);
+      background: rgba(7, 9, 13, 0.82);
       border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 11px;
-      padding: 7px 10px;
+      border-radius: 13px;
+      padding: 11px 12px;
       color: var(--text-main);
-      font-size: 0.78rem;
+      font-size: 0.85rem;
       outline: none;
     }
 
@@ -754,22 +863,22 @@
       background: linear-gradient(180deg, #38BDF8, #0284C7);
       border: none;
       color: #07090D;
-      border-radius: 11px;
-      padding: 7px 12px;
-      font-size: 0.74rem;
+      border-radius: 13px;
+      padding: 11px 15px;
+      font-size: 0.8rem;
       font-weight: 800;
       cursor: pointer;
       flex-shrink: 0;
     }
 
     .driver-sent-reply-box {
-      font-size: 0.72rem;
+      font-size: 0.76rem;
       color: var(--accent-soft);
       background: rgba(2, 132, 199, 0.12);
       border: 1px solid rgba(56, 189, 248, 0.25);
-      border-radius: 10px;
-      padding: 6px 9px;
-      line-height: 1.3;
+      border-radius: 12px;
+      padding: 9px 11px;
+      line-height: 1.35;
     }
 
     .cockpit-action-box {
@@ -1907,6 +2016,10 @@
       </div>
       <div class="header-right-group">
         <button type="button" class="btn-driver-logout-header" id="btnDriverLogout" onclick="logoutDriverSession()">Logout</button>
+        <button type="button" class="btn-settings-header btn-dispatch-header" id="dispatchHeaderBtn" onclick="openDispatchModal()" title="Funk &amp; Zentrale">
+          <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H5.17L4 17.17V4h16v12z"/></svg>
+          <span class="dispatch-header-dot" id="dispatchHeaderDot">1</span>
+        </button>
         <button class="btn-settings-header" id="settingsHeaderBtn" onclick="openSettingsModal()" title="Einstellungen &amp; Standort">
           <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l-2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c-.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
         </button>
@@ -1915,6 +2028,15 @@
         </div>
       </div>
     </header>
+
+    <!-- KURZES AUTO-BANNER BEI NEUER FUNKNACHRICHT -->
+    <div class="dispatch-toast-banner" id="dispatchToastBanner" onclick="openDispatchModal()">
+      <div class="dispatch-toast-left">
+        <span class="dispatch-toast-tag" id="dispatchToastTag">Funk von der Zentrale</span>
+        <div class="dispatch-toast-preview" id="dispatchToastPreview"></div>
+      </div>
+      <span class="dispatch-toast-cta">Öffnen</span>
+    </div>
 
     <!-- CHEF-BEFEHL: PWA NEULADEN -->
     <div class="pwa-update-banner" id="pwaUpdateBanner">
@@ -2043,31 +2165,8 @@
         </button>
       </div>
 
-      <!-- COCKPIT UNTERER BEREICH -->
+      <!-- COCKPIT UNTERER BEREICH (CLEAN) -->
       <div class="sub-content" id="subTab2">
-        <div class="chef-dispatch-banner" id="chefDispatchBanner">
-          <div class="chef-dispatch-top">
-            <span id="chefDispatchTitleLabel">Funk von der Zentrale</span>
-            <span id="chefDispatchTime"></span>
-          </div>
-          <div class="chef-dispatch-text" id="chefDispatchText"></div>
-          <div class="chef-dispatch-meta-row">
-            <span class="chef-dispatch-receipt unread" id="chefDispatchReceipt">Ungelesen</span>
-            <button type="button" class="btn-dismiss-dispatch" id="btnAckDispatch" onclick="acknowledgeChefDispatch()">Gelesen &amp; quittieren</button>
-          </div>
-          <div class="driver-quick-replies">
-            <button type="button" class="btn-quick-reply" onclick="sendDriverDispatchReply('Bin unterwegs')">Bin unterwegs</button>
-            <button type="button" class="btn-quick-reply" onclick="sendDriverDispatchReply('5 Min. Verzögerung')">5 Min. Verzögerung</button>
-            <button type="button" class="btn-quick-reply" onclick="sendDriverDispatchReply('Stopp erledigt')">Stopp erledigt</button>
-            <button type="button" class="btn-quick-reply" onclick="sendDriverDispatchReply('Bitte kurz anrufen')">Bitte anrufen</button>
-          </div>
-          <form class="driver-reply-form" onsubmit="handleDriverReplySubmit(event)">
-            <input type="text" id="driverReplyInput" class="driver-reply-input" placeholder="Antwort an Zentrale tippen...">
-            <button type="submit" class="btn-driver-reply-send">Senden</button>
-          </form>
-          <div class="driver-sent-reply-box" id="driverSentReplyBox" style="display: none;"></div>
-        </div>
-
         <div class="cockpit-action-box">
           <button class="btn-nav-giant" onclick="launchDirectNavigation()">
             <svg viewBox="0 0 24 24"><path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/></svg>
@@ -2117,6 +2216,49 @@
         Manager
       </div>
     </nav>
+  </div>
+
+  <!-- MODAL: 2-WEGE FUNK ZENTRALE (BEI BEDARF) -->
+  <div class="modal-overlay" id="dispatchModal" onclick="if(event.target===this) closeDispatchModal()">
+    <div class="modal-sheet" style="height: auto; max-height: 85vh;">
+      <div class="modal-header">
+        <div class="modal-title-box">
+          <h3 id="chefDispatchTitleLabel">Funk &amp; Zentrale</h3>
+          <p id="chefDispatchSubtitle" style="font-size:0.74rem; color:var(--text-sub); margin-top:2px;">Direktkanal zur Disposition</p>
+        </div>
+        <button class="close-btn" onclick="closeDispatchModal()">
+          <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-body-scroll">
+        <div class="dispatch-sheet-message-box" id="dispatchMessageBox">
+          <div class="dispatch-sheet-meta">
+            <span class="chef-dispatch-receipt unread" id="chefDispatchReceipt">Keine aktive Nachricht</span>
+            <span id="chefDispatchTime"></span>
+          </div>
+          <div class="chef-dispatch-text" id="chefDispatchText">Aktuell liegt keine offene Funknachricht von der Zentrale vor.</div>
+          <div id="dispatchAckRow" style="display: none; justify-content: flex-end; margin-top: 2px;">
+            <button type="button" class="btn-dismiss-dispatch" id="btnAckDispatch" onclick="acknowledgeChefDispatch(true)">Gelesen &amp; schließen</button>
+          </div>
+        </div>
+
+        <div class="driver-sent-reply-box" id="driverSentReplyBox" style="display: none;"></div>
+
+        <div class="field-label-clean">Schnellantwort senden</div>
+        <div class="driver-quick-replies">
+          <button type="button" class="btn-quick-reply" onclick="sendDriverDispatchReply('Bin unterwegs', true)">Bin unterwegs</button>
+          <button type="button" class="btn-quick-reply" onclick="sendDriverDispatchReply('5 Min. Verzögerung', true)">5 Min. Verzögerung</button>
+          <button type="button" class="btn-quick-reply" onclick="sendDriverDispatchReply('Stopp erledigt', true)">Stopp erledigt</button>
+          <button type="button" class="btn-quick-reply" onclick="sendDriverDispatchReply('Bitte kurz anrufen', true)">Bitte anrufen</button>
+        </div>
+
+        <form class="driver-reply-form" onsubmit="handleDriverReplySubmit(event)">
+          <input type="text" id="driverReplyInput" class="driver-reply-input" placeholder="Eigene Nachricht an Zentrale...">
+          <button type="submit" class="btn-driver-reply-send">Senden</button>
+        </form>
+      </div>
+    </div>
   </div>
 
   <!-- IN-APP MODAL: KOMPLETTE TOUR LÖSCHEN BESTÄTIGEN -->
@@ -2361,6 +2503,7 @@
     let vindoxActiveTourUpdatedAt = "";
     let currentActiveDispatchMsg = null;
     let lastAlertedDispatchMsgId = "";
+    let dispatchToastTimer = null;
     let driverRealtimeUnsub = null;
 
     function getDriverSession() {
@@ -2460,7 +2603,9 @@
       vindoxActiveTourUpdatedAt = '';
       currentActiveDispatchMsg = null;
       lastAlertedDispatchMsgId = '';
-      renderDispatchBanner(null);
+      hideDispatchToastBanner();
+      closeDispatchModal();
+      renderDispatchState(null);
       if (typeof driverRealtimeUnsub === 'function') {
         driverRealtimeUnsub();
         driverRealtimeUnsub = null;
@@ -2800,8 +2945,53 @@
       return d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
     }
 
-    function renderDispatchBanner(msg) {
-      const banner = document.getElementById('chefDispatchBanner');
+    function hideDispatchToastBanner() {
+      if (dispatchToastTimer) {
+        clearTimeout(dispatchToastTimer);
+        dispatchToastTimer = null;
+      }
+      const toast = document.getElementById('dispatchToastBanner');
+      if (toast) toast.classList.remove('active', 'urgent');
+    }
+
+    function triggerDispatchToastBanner(msg) {
+      const toast = document.getElementById('dispatchToastBanner');
+      const tagEl = document.getElementById('dispatchToastTag');
+      const previewEl = document.getElementById('dispatchToastPreview');
+      if (!toast || !previewEl || !msg || !msg.text) return;
+
+      if (tagEl) {
+        tagEl.textContent = msg.urgent ? 'Dringender Funk • Zentrale' : 'Neuer Funk • Zentrale';
+      }
+      previewEl.textContent = msg.text;
+      toast.classList.toggle('urgent', Boolean(msg.urgent));
+      toast.classList.add('active');
+
+      if (dispatchToastTimer) clearTimeout(dispatchToastTimer);
+      dispatchToastTimer = setTimeout(() => {
+        hideDispatchToastBanner();
+      }, 6000);
+    }
+
+    function openDispatchModal() {
+      hideDispatchToastBanner();
+      const modal = document.getElementById('dispatchModal');
+      if (modal) modal.classList.add('active');
+      if (currentActiveDispatchMsg && !currentActiveDispatchMsg.readAt && window.VindoxAPI && DRIVER_ID) {
+        acknowledgeChefDispatch(false);
+      }
+    }
+
+    function closeDispatchModal() {
+      const modal = document.getElementById('dispatchModal');
+      if (modal) modal.classList.remove('active');
+    }
+
+    function renderDispatchState(msg) {
+      const headerBtn = document.getElementById('dispatchHeaderBtn');
+      const headerDot = document.getElementById('dispatchHeaderDot');
+      const msgBox = document.getElementById('dispatchMessageBox');
+      const ackRow = document.getElementById('dispatchAckRow');
       const titleEl = document.getElementById('chefDispatchTitleLabel');
       const textEl = document.getElementById('chefDispatchText');
       const timeEl = document.getElementById('chefDispatchTime');
@@ -2809,11 +2999,20 @@
       const ackBtn = document.getElementById('btnAckDispatch');
       const replyBox = document.getElementById('driverSentReplyBox');
 
-      if (!banner || !textEl) return;
+      if (!textEl) return;
 
       if (!msg || !msg.text) {
         currentActiveDispatchMsg = null;
-        banner.classList.remove('active', 'urgent');
+        if (headerBtn) headerBtn.classList.remove('has-unread', 'has-open', 'is-urgent');
+        if (msgBox) msgBox.classList.remove('urgent');
+        if (ackRow) ackRow.style.display = 'none';
+        if (titleEl) titleEl.textContent = 'Funk & Zentrale';
+        if (receiptEl) {
+          receiptEl.textContent = 'Keine aktive Nachricht';
+          receiptEl.classList.remove('unread');
+        }
+        if (timeEl) timeEl.textContent = '';
+        textEl.textContent = 'Aktuell liegt keine offene Funknachricht von der Zentrale vor.';
         if (replyBox) {
           replyBox.style.display = 'none';
           replyBox.textContent = '';
@@ -2822,9 +3021,24 @@
       }
 
       currentActiveDispatchMsg = msg;
-      banner.classList.add('active');
-      banner.classList.toggle('urgent', Boolean(msg.urgent));
+      const isUnread = !msg.readAt;
+      const isUnreplied = !msg.replyText;
 
+      if (headerBtn) {
+        headerBtn.classList.toggle('has-unread', isUnread);
+        headerBtn.classList.toggle('has-open', !isUnread && isUnreplied);
+        headerBtn.classList.toggle('is-urgent', Boolean(msg.urgent) && (isUnread || isUnreplied));
+      }
+      if (headerDot) {
+        headerDot.textContent = isUnread ? '1' : '!';
+      }
+
+      if (msgBox) {
+        msgBox.classList.toggle('urgent', Boolean(msg.urgent));
+      }
+      if (ackRow) {
+        ackRow.style.display = 'flex';
+      }
       if (titleEl) {
         titleEl.textContent = msg.urgent ? 'Dringender Funk von der Zentrale' : 'Funk von der Zentrale';
       }
@@ -2844,13 +3058,13 @@
       }
 
       if (ackBtn) {
-        ackBtn.textContent = msg.readAt ? 'Gelesen ✓' : 'Gelesen & quittieren';
+        ackBtn.textContent = msg.readAt ? 'Verstanden & schließen' : 'Gelesen & schließen';
       }
 
       if (replyBox) {
         if (msg.replyText) {
           replyBox.style.display = 'block';
-          replyBox.textContent = `Deine Antwort (${formatClockShort(msg.replyAt)}): „${msg.replyText}“` ;
+          replyBox.textContent = `Deine Antwort (${formatClockShort(msg.replyAt)}): „${msg.replyText}“`;
         } else {
           replyBox.style.display = 'none';
           replyBox.textContent = '';
@@ -2858,8 +3072,11 @@
       }
     }
 
-    async function acknowledgeChefDispatch() {
-      if (!window.VindoxAPI || !DRIVER_ID || !currentActiveDispatchMsg) return;
+    async function acknowledgeChefDispatch(shouldCloseModal = false) {
+      if (!window.VindoxAPI || !DRIVER_ID || !currentActiveDispatchMsg) {
+        if (shouldCloseModal) closeDispatchModal();
+        return;
+      }
       const updatedRow = await VindoxAPI.acknowledgeChefDispatchMessage(
         DRIVER_ID,
         currentActiveDispatchMsg.id,
@@ -2867,13 +3084,16 @@
       );
       if (updatedRow && typeof VindoxAPI.getDispatchStateFromLiveRow === 'function') {
         const state = VindoxAPI.getDispatchStateFromLiveRow(updatedRow);
-        renderDispatchBanner(state.activeMessage);
+        renderDispatchState(state.activeMessage);
       } else if (currentActiveDispatchMsg && !currentActiveDispatchMsg.readAt) {
-        renderDispatchBanner({ ...currentActiveDispatchMsg, readAt: new Date().toISOString() });
+        renderDispatchState({ ...currentActiveDispatchMsg, readAt: new Date().toISOString() });
+      }
+      if (shouldCloseModal) {
+        closeDispatchModal();
       }
     }
 
-    async function sendDriverDispatchReply(customText) {
+    async function sendDriverDispatchReply(customText, shouldCloseModal = false) {
       if (!window.VindoxAPI || !DRIVER_ID) return;
       const cleanText = String(customText || '').trim();
       if (!cleanText) return;
@@ -2887,15 +3107,19 @@
 
       if (updatedRow && typeof VindoxAPI.getDispatchStateFromLiveRow === 'function') {
         const state = VindoxAPI.getDispatchStateFromLiveRow(updatedRow);
-        renderDispatchBanner(state.activeMessage);
+        renderDispatchState(state.activeMessage);
       } else if (currentActiveDispatchMsg) {
         const nowIso = new Date().toISOString();
-        renderDispatchBanner({
+        renderDispatchState({
           ...currentActiveDispatchMsg,
           readAt: currentActiveDispatchMsg.readAt || nowIso,
           replyText: cleanText,
           replyAt: nowIso
         });
+      }
+
+      if (shouldCloseModal) {
+        setTimeout(() => closeDispatchModal(), 260);
       }
     }
 
@@ -2906,7 +3130,7 @@
       const text = input.value.trim();
       if (!text) return;
       input.value = '';
-      await sendDriverDispatchReply(text);
+      await sendDriverDispatchReply(text, true);
     }
 
     async function checkChefLiveMessageFromSupabase() {
@@ -2914,7 +3138,8 @@
       adoptChefOpenAiKeySilently(null);
       const live = await VindoxAPI.fetchDriverLiveById(DRIVER_ID, CHEF_COMPANY_ID || undefined);
       if (!live) {
-        renderDispatchBanner(null);
+        hideDispatchToastBanner();
+        renderDispatchState(null);
         return;
       }
 
@@ -2923,18 +3148,18 @@
         : { activeMessage: live.driver_message ? { id: live.driver_message_at || live.driver_message, text: live.driver_message, sentAt: live.driver_message_at, readAt: null, replyText: '' } : null };
 
       const activeMsg = state.activeMessage;
-      renderDispatchBanner(activeMsg);
+      renderDispatchState(activeMsg);
 
       if (activeMsg && activeMsg.id && activeMsg.id !== lastAlertedDispatchMsgId && !activeMsg.readAt) {
         lastAlertedDispatchMsgId = activeMsg.id;
         if (navigator.vibrate) {
           navigator.vibrate([120, 60, 120]);
         }
-        if (document.getElementById('navTab2')?.classList.contains('active') && typeof VindoxAPI.acknowledgeChefDispatchMessage === 'function') {
-          const ackRow = await VindoxAPI.acknowledgeChefDispatchMessage(DRIVER_ID, activeMsg.id, CHEF_COMPANY_ID || undefined);
-          if (ackRow && typeof VindoxAPI.getDispatchStateFromLiveRow === 'function') {
-            renderDispatchBanner(VindoxAPI.getDispatchStateFromLiveRow(ackRow).activeMessage);
-          }
+        const isModalOpen = document.getElementById('dispatchModal')?.classList.contains('active');
+        if (isModalOpen) {
+          acknowledgeChefDispatch(false);
+        } else {
+          triggerDispatchToastBanner(activeMsg);
         }
       }
     }
@@ -3930,9 +4155,6 @@
       if (tabNum === 2) {
         updateGreetingClock();
         greetingEl.classList.add('active');
-        if (currentActiveDispatchMsg && !currentActiveDispatchMsg.readAt && window.VindoxAPI && DRIVER_ID) {
-          acknowledgeChefDispatch();
-        }
       } else {
         greetingEl.classList.remove('active');
       }
