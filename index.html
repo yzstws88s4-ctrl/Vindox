@@ -713,9 +713,8 @@
       min-height: 0;
       display: flex;
       flex-direction: column;
-      justify-content: flex-start;
-      padding-top: 18px;
-      padding-bottom: 6px;
+      justify-content: flex-end;
+      padding-bottom: 8px;
     }
 
     .status-card-clean {
@@ -892,25 +891,23 @@
       line-height: 1.35;
     }
 
-    /* COCKPIT BUTTONS: AUFGETEILT IN DIE 3 HÖHENZONEN (WEISS -> LILA -> ROT) */
+    /* COCKPIT BUTTONS: SAUBERE, GLEICHMÄSSIGE GRUPPE MIT ABGESTUFTER GRÖSSE */
     .cockpit-action-box {
-      flex: 1;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-      min-height: 0;
+      gap: 12px;
+      width: 100%;
     }
 
     .btn-nav-giant {
       width: 100%;
-      height: 76px;
-      background: linear-gradient(180deg, #165DFF 0%, #0039B3 100%);
-      border: 1px solid rgba(110, 165, 255, 0.55);
-      color: #FFFFFF;
+      height: 72px;
+      background: linear-gradient(180deg, #0E2652 0%, #091836 100%);
+      border: 1px solid rgba(68, 124, 224, 0.34);
+      color: #F4F8FF;
       padding: 0 20px;
       border-radius: 20px;
-      font-size: 1.14rem;
+      font-size: 1.12rem;
       font-weight: 800;
       letter-spacing: -0.015em;
       display: flex;
@@ -918,39 +915,37 @@
       justify-content: center;
       gap: 11px;
       cursor: pointer;
-      box-shadow: 0 12px 28px rgba(0, 62, 204, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.08);
       text-decoration: none;
-      flex-shrink: 0;
     }
 
     .btn-nav-giant:hover {
-      border-color: rgba(145, 190, 255, 0.78);
-      background: linear-gradient(180deg, #246BFF 0%, #0044D4 100%);
+      border-color: rgba(92, 152, 255, 0.48);
+      background: linear-gradient(180deg, #133066 0%, #0B1E42 100%);
     }
 
     .btn-nav-giant svg {
-      width: 22px;
-      height: 22px;
-      fill: #FFFFFF;
+      width: 21px;
+      height: 21px;
+      fill: #8FB8FF;
     }
 
     .btn-next-stop-bright {
       width: 100%;
-      height: 62px;
+      height: 60px;
       background: linear-gradient(180deg, #FFFFFF, #E2E8F0);
       color: #030508;
       border: none;
       padding: 0 18px;
       border-radius: 18px;
-      font-size: 1.02rem;
+      font-size: 1.0rem;
       font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 9px;
       cursor: pointer;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
-      flex-shrink: 0;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.52);
     }
 
     .btn-next-stop-bright svg {
@@ -962,8 +957,8 @@
     .btn-prev-small {
       width: 100%;
       height: 42px;
-      background: rgba(255, 255, 255, 0.035);
-      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
       color: var(--text-sub);
       padding: 0 14px;
       border-radius: 14px;
@@ -974,7 +969,6 @@
       justify-content: center;
       gap: 6px;
       cursor: pointer;
-      flex-shrink: 0;
     }
 
     .btn-prev-small svg {
@@ -1914,11 +1908,14 @@
     }
 
     .driver-login-hero-text h2 {
-      font-size: 1.75rem;
+      font-size: 1.78rem;
       font-weight: 900;
-      letter-spacing: -0.035em;
+      letter-spacing: -0.03em;
       color: #FFFFFF;
       line-height: 1.08;
+      text-shadow:
+        0 0 10px rgba(255, 255, 255, 0.65),
+        0 0 24px rgba(255, 255, 255, 0.28);
     }
 
     .driver-login-hero-text p {
@@ -2040,7 +2037,7 @@
           <span class="dispatch-header-dot" id="dispatchHeaderDot">1</span>
         </button>
         <button class="btn-settings-header" id="settingsHeaderBtn" onclick="openSettingsModal()" title="Einstellungen &amp; Standort">
-          <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c-.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l-2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c-.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
         </button>
         <div class="network-badge">
           <span class="status-dot"></span> Online
@@ -2184,7 +2181,7 @@
         </button>
       </div>
 
-      <!-- COCKPIT UNTERER BEREICH (OPTIMIERTE HÖHENVERTEILUNG) -->
+      <!-- COCKPIT UNTERER BEREICH -->
       <div class="sub-content" id="subTab2">
         <div class="cockpit-action-box">
           <button class="btn-nav-giant" onclick="launchDirectNavigation()">
