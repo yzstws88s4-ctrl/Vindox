@@ -433,22 +433,15 @@
       display: flex;
     }
 
-    @keyframes vindoxBluePulseGlow {
-      0%, 100% {
-        text-shadow: 0 0 8px rgba(29, 107, 255, 0.45), 0 0 18px rgba(0, 85, 255, 0.25);
-      }
-      50% {
-        text-shadow: 0 0 14px rgba(92, 152, 255, 0.78), 0 0 26px rgba(0, 85, 255, 0.42);
-      }
-    }
-
+    /* LIVE-UHRZEIT IM COCKPIT: MODERN, CLEAN, REINWEISS OHNE GLOW & OHNE ANIMATION */
     .live-clock-white {
-      color: var(--accent-light);
+      color: #FFFFFF;
       font-variant-numeric: tabular-nums;
       font-weight: 800;
-      font-size: 0.76rem;
+      font-size: 0.78rem;
       letter-spacing: 0.03em;
-      animation: vindoxBluePulseGlow 2.6s ease-in-out infinite;
+      text-shadow: none;
+      animation: none;
     }
 
     .hero-panel-container {
@@ -721,8 +714,8 @@
       min-height: 0;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      padding: 8px 0 6px;
+      justify-content: flex-start;
+      padding: 8px 0 8px;
     }
 
     .status-card-clean {
@@ -912,14 +905,14 @@
       line-height: 1.35;
     }
 
-    /* COCKPIT BUTTONS: SAUBERE, GLEICHMÄSSIGE GRUPPE MIT ABGESTUFTER GRÖSSE */
+    /* COCKPIT BUTTONS: ROT = HOCH ("JETZT NAVIGIEREN"), GELB = MITTE ("NÄCHSTER STOPP ERFASST"), TÜRKIS = UNTEN ("VORHERIGER STOPP") */
     .cockpit-action-box {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      flex: 1;
       width: 100%;
-      margin-top: auto;
-      padding-bottom: 4px;
+      padding-top: 2px;
+      padding-bottom: 6px;
     }
 
     .btn-nav-giant {
@@ -956,6 +949,7 @@
     .btn-next-stop-bright {
       width: 100%;
       height: 60px;
+      margin-top: 22px;
       background: linear-gradient(180deg, #FFFFFF, #E2E8F0);
       color: #030508;
       border: none;
@@ -980,6 +974,7 @@
     .btn-prev-small {
       width: 100%;
       height: 44px;
+      margin-top: auto;
       background: rgba(255, 255, 255, 0.03);
       border: 1px solid rgba(255, 255, 255, 0.08);
       color: var(--text-sub);
@@ -1871,7 +1866,7 @@
       line-height: 1.45;
     }
 
-    /* LOGIN-MASKE IN VINDOX TIEFSCHWARZ & TIEFBLAU */
+    /* LOGIN-MASKE IN VINDOX TIEFSCHWARZ & TIEFBLAU — OHNE ANIMATIONEN */
     .driver-login-gate {
       position: fixed;
       inset: 0;
@@ -1886,10 +1881,19 @@
       justify-content: space-between;
       padding: max(28px, env(safe-area-inset-top)) 26px max(34px, env(safe-area-inset-bottom));
       overflow-y: auto;
+      animation: none;
+      transition: none;
     }
 
     .driver-login-gate.hidden {
       display: none;
+    }
+
+    .driver-login-gate *,
+    .driver-login-gate *::before,
+    .driver-login-gate *::after {
+      animation: none !important;
+      transition: none !important;
     }
 
     .driver-login-hero {
@@ -1941,15 +1945,14 @@
       gap: 6px;
     }
 
+    /* LOGIN-ÜBERSCHRIFT: MODERN, CLEAN & REINWEISS OHNE GLOW */
     .driver-login-hero-text h2 {
-      font-size: 1.78rem;
-      font-weight: 900;
-      letter-spacing: -0.03em;
+      font-size: 1.82rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
       color: #FFFFFF;
-      line-height: 1.08;
-      text-shadow:
-        0 0 10px rgba(255, 255, 255, 0.65),
-        0 0 24px rgba(255, 255, 255, 0.28);
+      line-height: 1.1;
+      text-shadow: none;
     }
 
     .driver-login-hero-text p {
@@ -2019,7 +2022,7 @@
 </head>
 <body>
 
-  <!-- FAHRER LOGIN MASKE (RAHMENLOS) -->
+  <!-- FAHRER LOGIN MASKE (RAHMENLOS, OHNE ANIMATION) -->
   <div class="driver-login-gate" id="driverLoginGate">
     <div class="driver-login-hero">
       <div class="driver-login-logo-wrap">
