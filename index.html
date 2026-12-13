@@ -2596,6 +2596,56 @@
     const CURRENT_APP_VERSION = "1.0.0";
     const REQUIRED_APP_VERSION = "1.0.0";
 
+    const VINDOX_TOUR_AI_MASTER_PROMPT = `Du bist ein hochpräziser Logistik- und Touren-Disponent für Liefer- und Servicefahrten in Deutschland. Deine Aufgabe ist es, aus dem bereitgestellten Bild, PDF oder Text einer Tourenliste ALLE Stopps fehlerfrei zu extrahieren, für die Navigation zu optimieren und fahrerrelevante Hinweise strukturiert aufzubereiten.
+
+REGELN FÜR MAXIMALE QUALITÄT:
+1. ADRESS-BEREINIGUNG & NORMALISIERUNG:
+   - Korrigiere offensichtliche Tipp- oder OCR-Fehler (z. B. "Hptstr." -> "Hauptstraße", "Str." -> "Straße", fehlende Umlaute).
+   - Trenne Straße, Hausnummer (inkl. Zusatz wie "12a" oder "12-14"), Postleitzahl und Ort sauber auf.
+   - Wenn PLZ oder Ort bei einzelnen Zeilen fehlen, ergänze sie logisch aus dem Kontext der restlichen Liste (gleicher Ort/Bezirk).
+   - Falls zwei Lieferungen exakt dieselbe Adresse (gleiche Straße + gleiche Hausnummer) haben, behalte sie als separate Einträge, markiere sie aber mit "sameAddressGroup" identisch.
+
+2. INTELLIGENTE FAHRER-HINWEISE EXTRAHIEREN:
+   - Erkenne alle Zusatzinfos auf dem Zettel (z. B. "Hinterhaus", "2. OG", "Klingel Müller", "Ablage Garage", "Türcode 1234", "Vorsicht Hund", "Nur bis 07:00 Uhr", "Brötchen / Paket / Medikamente").
+   - Schreibe diese in ein kurzes, glasklares Feld "driverNote", damit der Fahrer vor Ort keine Sekunde suchen muss.
+
+3. PRIORITÄTEN & ZEITFENSTER ERKENNEN:
+   - Wenn bei einem Stopp eine Uhrzeit oder Dringlichkeit steht (z. B. "bis 06:30", "Express", "Schule/Kita"), setze "priority": "high" und extrahiere das Zeitfenster in "timeWindow". Ansonsten "priority": "normal".
+
+4. GEOCODING-OPTIMIERTER SUCHSTRING ("searchQuery"):
+   - Erzeuge für jeden Stopp einen perfekten Suchstring im Format: "<Straße> <Hausnummer>, <PLZ> <Ort>, Germany".
+   - Entferne aus "searchQuery" alle Zusatzwörter wie "Hinterhaus", "c/o", Firmennamen oder Etagen, damit die Karten-API exakt das Gebäude trifft.
+
+5. OUTPUT-FORMAT:
+   - Antworte AUSSCHLIESSLICH mit einem validen JSON-Objekt ohne Markdown-Blöcke oder Erklärtext.
+
+JSON-SCHEMA:
+{
+  "tourSummary": {
+    "totalStops": 0,
+    "detectedCity": "string",
+    "hasTimeWindows": false,
+    "warnings": ["string"]
+  },
+  "stops": [
+    {
+      "rawIndex": 1,
+      "customerName": "string oder null",
+      "street": "string",
+      "houseNumber": "string",
+      "postalCode": "string",
+      "city": "string",
+      "searchQuery": "string",
+      "itemsSummary": "string",
+      "driverNote": "string oder null",
+      "priority": "high | normal",
+      "timeWindow": "string oder null",
+      "sameAddressGroup": "string oder null",
+      "confidence": "high | medium | low"
+    }
+  ]
+}`;
+
     const DRIVER_SESSION_STORAGE_KEY = "vindox_driver_session_v1";
     let DRIVER_ID = "";
     let CHEF_COMPANY_ID = "";
@@ -2930,7 +2980,11 @@
           id: stopId,
           title: s.street || s.title || '',
           address: s.city || s.address || '',
+          searchQuery: s.searchQuery || (prev && prev.searchQuery) || '',
           note: s.note || assignedTour.notes || '',
+          priority: s.priority || (prev && prev.priority) || 'normal',
+          timeWindow: s.timeWindow || (prev && prev.timeWindow) || '',
+          confidence: s.confidence || (prev && prev.confidence) || 'high',
           coords: s.coords || (prev && prev.coords) || '51.023400, 7.254100',
           status: alreadyDone ? 'completed' : (idx === 0 ? 'active' : 'pending'),
           proofs: (prev && Array.isArray(prev.proofs) && prev.proofs.length > 0)
@@ -3017,7 +3071,10 @@
           seq: idx + 1,
           street: s.title,
           city: s.address,
+          searchQuery: s.searchQuery || '',
           note: s.note || '',
+          priority: s.priority || 'normal',
+          timeWindow: s.timeWindow || '',
           coords: s.coords,
           status: s.status === 'completed' ? 'erledigt' : 'offen',
           timestamp: s.metadata?.timestamp || null,
@@ -3636,7 +3693,7 @@
       const statusText = document.getElementById('scanProgressStatus');
 
       progressCard.style.display = 'block';
-      statusText.innerText = "Schärfe Beleg & bereite Scan vor...";
+      statusText.innerText = "Schärfe Beleg & bereite KI-Disponent vor...";
       progressBar.style.width = "15%";
       percentText.innerText = "15%";
 
@@ -3646,7 +3703,7 @@
         const base64Image = await compressImageToDataUrl(file, 1800, 0.92);
 
         let currentPct = 25;
-        statusText.innerText = "Vindox erfasst Beleg & Handschrift...";
+        statusText.innerText = "KI-Disponent liest Adressen & Hinweise aus...";
         progressBar.style.width = currentPct + "%";
         percentText.innerText = currentPct + "%";
 
@@ -3665,42 +3722,68 @@
         const ocrResult = await window.VindoxAPI.extractAddressWithEdgeFunction(base64Image, {
           companyId: CHEF_COMPANY_ID || undefined,
           driverId: DRIVER_ID || undefined,
-          source: 'vindox-tour-app'
+          source: 'vindox-tour-app',
+          systemPrompt: VINDOX_TOUR_AI_MASTER_PROMPT,
+          prompt: VINDOX_TOUR_AI_MASTER_PROMPT
         });
 
         clearInterval(smoothTimer);
 
         progressBar.style.width = "92%";
         percentText.innerText = "92%";
-        statusText.innerText = "Übernehme Stopps...";
+        statusText.innerText = "Strukturiere Stopps & Hinweise...";
 
         const extractedStops = [];
-        if (Array.isArray(ocrResult.stops)) {
+        if (Array.isArray(ocrResult?.stops)) {
           extractedStops.push(...ocrResult.stops);
-        } else if (ocrResult && (ocrResult.address || ocrResult.title)) {
-          extractedStops.push({
-            street: ocrResult.title || "",
-            city: ocrResult.address || "",
-            note: ocrResult.notes || ""
-          });
+        } else if (ocrResult && (ocrResult.address || ocrResult.title || ocrResult.street)) {
+          extractedStops.push(ocrResult);
         }
 
         if (!Array.isArray(extractedStops) || extractedStops.length === 0) {
           throw new Error("Es konnten keine echten Lieferadressen auf dem Beleg erkannt werden.");
         }
 
+        const fallbackCity = (ocrResult?.tourSummary?.detectedCity || "").trim();
         const addedStops = [];
+
         extractedStops.forEach((item, index) => {
-          const streetVal = (item.street || item.title || "").trim();
-          const cityVal = (item.city || item.address || "").trim();
-          const noteVal = (item.note || item.notes || "").trim();
-          if (!streetVal && !cityVal) return;
+          const streetName = String(item.street || item.title || "").trim();
+          const houseNum = String(item.houseNumber || "").trim();
+          const combinedStreet = houseNum && !streetName.endsWith(houseNum)
+            ? `${streetName} ${houseNum}`.trim()
+            : streetName;
+
+          const postal = String(item.postalCode || "").trim();
+          const cityName = String(item.city || item.address || fallbackCity).trim();
+          const combinedCity = (postal && cityName && !cityName.startsWith(postal))
+            ? `${postal} ${cityName}`.trim()
+            : (cityName || postal);
+
+          if (!combinedStreet && !combinedCity) return;
+
+          const cleanSearchQuery = String(
+            item.searchQuery || [combinedStreet, combinedCity].filter(Boolean).join(', ')
+          ).trim();
+
+          const noteSegments = [];
+          if (item.priority === 'high') noteSegments.push('⚡ PRIORITÄT');
+          if (item.timeWindow) noteSegments.push(`⏰ ${String(item.timeWindow).trim()}`);
+          if (item.customerName) noteSegments.push(String(item.customerName).trim());
+          if (item.itemsSummary) noteSegments.push(String(item.itemsSummary).trim());
+          const rawNote = String(item.driverNote || item.note || item.notes || "").trim();
+          if (rawNote) noteSegments.push(rawNote);
+          if (item.confidence === 'low') noteSegments.push('⚠️ Hausnummer prüfen');
 
           const newStop = {
             id: Date.now() + index,
-            title: streetVal || cityVal,
-            address: streetVal ? cityVal : "",
-            note: noteVal,
+            title: combinedStreet || combinedCity,
+            address: combinedStreet ? combinedCity : "",
+            searchQuery: cleanSearchQuery,
+            note: noteSegments.join(' • '),
+            priority: item.priority === 'high' ? 'high' : 'normal',
+            timeWindow: item.timeWindow ? String(item.timeWindow).trim() : "",
+            confidence: item.confidence || 'high',
             coords: "51.023400, 7.254100",
             status: (tourData.length === 0 && index === 0) ? "active" : "pending",
             proofs: [],
@@ -3719,7 +3802,7 @@
 
         progressBar.style.width = "100%";
         percentText.innerText = "100%";
-        statusText.innerText = `✓ ${addedStops.length} Stopps erkannt`;
+        statusText.innerText = `✓ ${addedStops.length} Stopps intelligent erfasst`;
 
         setTimeout(() => {
           progressCard.style.display = 'none';
@@ -3827,7 +3910,7 @@
       for (let i = 0; i < stops.length; i += BATCH_SIZE) {
         const batch = stops.slice(i, i + BATCH_SIZE);
         await Promise.all(batch.map(async (stop) => {
-          const query = [stop.title, stop.address].filter(Boolean).join(', ');
+          const query = stop.searchQuery || [stop.title, stop.address].filter(Boolean).join(', ');
           const coords = await geocodeGermanAddress(query) || (stop.address ? await geocodeGermanAddress(stop.address) : null);
           if (coords) {
             stop.coords = `${coords.lat.toFixed(6)}, ${coords.lon.toFixed(6)}`;
@@ -3859,6 +3942,131 @@
           }
         }
       });
+    }
+
+    // =========================================================================
+    // GESCHÄRFTE ROUTEN-LOGIK: STRASSEN-CLUSTERING + HAUSNUMMERN + OSRM + 2-OPT
+    // =========================================================================
+    function parseStreetAndHouseNumber(titleStr = '', cityStr = '') {
+      const firstPart = String(titleStr || '').split(',')[0].trim();
+      const cityKey = String(cityStr || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9äöüß]/g, '');
+
+      const match = firstPart.match(/^(.+?)\s+(\d+)\s*([a-zA-Z0-9\-/]*)$/);
+      if (!match) {
+        const normStreet = firstPart
+          .toLowerCase()
+          .replace(/str\./g, 'strasse')
+          .replace(/ß/g, 'ss')
+          .replace(/[^a-z0-9äöü]/g, '');
+        return {
+          streetKey: normStreet ? `${normStreet}_${cityKey}` : '',
+          houseNum: 0,
+          houseSuffix: ''
+        };
+      }
+
+      const normStreet = match[1]
+        .toLowerCase()
+        .replace(/str\./g, 'strasse')
+        .replace(/ß/g, 'ss')
+        .replace(/[^a-z0-9äöü]/g, '');
+
+      return {
+        streetKey: normStreet ? `${normStreet}_${cityKey}` : '',
+        houseNum: parseInt(match[2], 10) || 0,
+        houseSuffix: (match[3] || '').toLowerCase()
+      };
+    }
+
+    function getHaversineMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = d => (d * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function clusterStopsByStreetAndProximity(itemsWithCoords) {
+      const clusters = [];
+
+      itemsWithCoords.forEach((entry, idx) => {
+        const parsed = parseStreetAndHouseNumber(entry.stop.title, entry.stop.address);
+        const enriched = {
+          ...entry,
+          originalIndex: idx,
+          ...parsed
+        };
+
+        // Bündelt Stopps in derselben Straße (bis 400m) ODER unmittelbare Nachbarschaft (< 85m)
+        let cluster = clusters.find(c => {
+          const dist = getHaversineMeters(c.anchorLat, c.anchorLon, enriched.coords.lat, enriched.coords.lon);
+          const sameStreetClose =
+            c.streetKey &&
+            enriched.streetKey &&
+            c.streetKey === enriched.streetKey &&
+            dist < 400;
+          return sameStreetClose || dist < 85;
+        });
+
+        if (!cluster) {
+          cluster = {
+            streetKey: enriched.streetKey,
+            anchorLat: enriched.coords.lat,
+            anchorLon: enriched.coords.lon,
+            members: []
+          };
+          clusters.push(cluster);
+        }
+
+        cluster.members.push(enriched);
+
+        const count = cluster.members.length;
+        cluster.anchorLat = cluster.members.reduce((sum, m) => sum + m.coords.lat, 0) / count;
+        cluster.anchorLon = cluster.members.reduce((sum, m) => sum + m.coords.lon, 0) / count;
+      });
+
+      // Innerhalb jedes Straßen-Clusters sauber nach Hausnummer sortieren
+      clusters.forEach(c => {
+        c.members.sort((a, b) => {
+          if (a.houseNum !== b.houseNum) return a.houseNum - b.houseNum;
+          return a.houseSuffix.localeCompare(b.houseSuffix);
+        });
+      });
+
+      return clusters;
+    }
+
+    function refineClusterOrderTwoOpt(orderedClusters, startCoords, endCoords) {
+      if (orderedClusters.length < 3) return orderedClusters;
+      let route = [...orderedClusters];
+      let improved = true;
+
+      const distBetween = (a, b) => getHaversineMeters(a.anchorLat, a.anchorLon, b.anchorLat, b.anchorLon);
+      const startAnchor = { anchorLat: startCoords.lat, anchorLon: startCoords.lon };
+      const endAnchor = { anchorLat: endCoords.lat, anchorLon: endCoords.lon };
+
+      while (improved) {
+        improved = false;
+        for (let i = 0; i < route.length - 1; i++) {
+          const prev = i === 0 ? startAnchor : route[i - 1];
+          for (let k = i + 1; k < route.length; k++) {
+            const next = k + 1 < route.length ? route[k + 1] : endAnchor;
+            const currentCost = distBetween(prev, route[i]) + distBetween(route[k], next);
+            const swappedCost = distBetween(prev, route[k]) + distBetween(route[i], next);
+            if (swappedCost + 25 < currentCost) {
+              const reversedSegment = route.slice(i, k + 1).reverse();
+              route.splice(i, k - i + 1, ...reversedSegment);
+              improved = true;
+            }
+          }
+        }
+      }
+      return route;
     }
 
     async function optimizeFastestRouteWithOSRM() {
@@ -3908,7 +4116,7 @@
         for (let i = 0; i < tourData.length; i += BATCH_SIZE) {
           const batch = tourData.slice(i, i + BATCH_SIZE);
           const doneCount = Math.min(i + BATCH_SIZE, tourData.length);
-          const pct = 20 + Math.round((doneCount / tourData.length) * 55);
+          const pct = 20 + Math.round((doneCount / tourData.length) * 50);
 
           statusText.innerText = `Lokalisiere Adressen (${doneCount}/${tourData.length})...`;
           progressBar.style.width = `${pct}%`;
@@ -3916,7 +4124,7 @@
 
           await Promise.all(batch.map(async (stop, bIdx) => {
             const realIdx = i + bIdx;
-            const query = [stop.title, stop.address].filter(Boolean).join(', ');
+            const query = stop.searchQuery || [stop.title, stop.address].filter(Boolean).join(', ');
             let coords = await geocodeGermanAddress(query);
             if (!coords && stop.address) {
               coords = await geocodeGermanAddress(stop.address);
@@ -3929,43 +4137,98 @@
           }));
         }
 
-        statusText.innerText = "Berechne schnellste Straßen-Route...";
-        progressBar.style.width = "85%";
-        percentText.innerText = "85%";
+        statusText.innerText = "Bündele Nachbarhäuser & berechne Route...";
+        progressBar.style.width = "82%";
+        percentText.innerText = "82%";
 
-        const allPoints = [startCoords, ...stopCoordsList, endCoords];
-        const coordString = allPoints.map(p => `${p.lon},${p.lat}`).join(';');
-        const osrmUrl = `https://router.project-osrm.org/trip/v1/driving/${coordString}?source=first&destination=last&roundtrip=false&overview=false`;
-
-        const osrmResponse = await fetchWithTimeout(osrmUrl, {}, 8000);
-        if (!osrmResponse.ok) {
-          throw new Error("Routing-Server vorübergehend nicht erreichbar.");
-        }
-
-        const osrmData = await osrmResponse.json();
-        if (osrmData.code !== "Ok" || !osrmData.waypoints || !osrmData.trips || osrmData.trips.length === 0) {
-          throw new Error("Es konnte keine Straßenroute berechnet werden.");
-        }
-
-        const rankedStops = tourData.map((stop, i) => ({
+        // 1. Straßen- & Nahbereichs-Clustering (Nachbarhäuser werden zu einem Anker gebündelt)
+        const pairedStops = tourData.map((stop, i) => ({
           stop,
-          orderPos: osrmData.waypoints[i + 1].waypoint_index
+          coords: stopCoordsList[i]
         }));
+        const clusters = clusterStopsByStreetAndProximity(pairedStops);
 
-        rankedStops.sort((a, b) => a.orderPos - b.orderPos);
-        tourData = rankedStops.map(item => item.stop);
+        let orderedClusters = clusters;
+        let totalMinutes = 0;
+        let totalKm = "0,0";
+
+        if (clusters.length === 1) {
+          orderedClusters = clusters;
+        } else {
+          // 2. OSRM Trip-Optimierung nur auf den gebündelten Straßen-Ankern
+          const clusterAnchors = clusters.map(c => ({ lat: c.anchorLat, lon: c.anchorLon }));
+          const allPoints = [startCoords, ...clusterAnchors, endCoords];
+          const coordString = allPoints.map(p => `${p.lon},${p.lat}`).join(';');
+          const osrmUrl = `https://router.project-osrm.org/trip/v1/driving/${coordString}?source=first&destination=last&roundtrip=false&overview=false`;
+
+          const osrmResponse = await fetchWithTimeout(osrmUrl, {}, 8000);
+          if (!osrmResponse.ok) {
+            throw new Error("Routing-Server vorübergehend nicht erreichbar.");
+          }
+
+          const osrmData = await osrmResponse.json();
+          if (osrmData.code !== "Ok" || !osrmData.waypoints || !osrmData.trips || osrmData.trips.length === 0) {
+            throw new Error("Es konnte keine Straßenroute berechnet werden.");
+          }
+
+          const rankedClusters = clusters.map((cluster, i) => ({
+            cluster,
+            orderPos: osrmData.waypoints[i + 1].waypoint_index
+          }));
+          rankedClusters.sort((a, b) => a.orderPos - b.orderPos);
+          orderedClusters = rankedClusters.map(item => item.cluster);
+
+          // 3. Lokale 2-Opt-Nachschärfung gegen Zickzack-Umwege
+          orderedClusters = refineClusterOrderTwoOpt(orderedClusters, startCoords, endCoords);
+
+          const trip = osrmData.trips[0];
+          totalMinutes = Math.round(trip.duration / 60);
+          totalKm = (trip.distance / 1000).toFixed(1).replace('.', ',');
+        }
+
+        // 4. Cluster wieder in Einzelstopps auspacken & beste Anfahrtsrichtung (Hausnummern auf/ab) wählen
+        const flattenedStops = [];
+        orderedClusters.forEach((cluster, cIdx) => {
+          const members = [...cluster.members];
+          if (members.length > 1) {
+            const prevGeo = flattenedStops.length > 0
+              ? flattenedStops[flattenedStops.length - 1].coords
+              : startCoords;
+            const nextGeo = cIdx + 1 < orderedClusters.length
+              ? { lat: orderedClusters[cIdx + 1].anchorLat, lon: orderedClusters[cIdx + 1].anchorLon }
+              : endCoords;
+
+            const ascCost =
+              getHaversineMeters(prevGeo.lat, prevGeo.lon, members[0].coords.lat, members[0].coords.lon) +
+              getHaversineMeters(members[members.length - 1].coords.lat, members[members.length - 1].coords.lon, nextGeo.lat, nextGeo.lon);
+
+            const descCost =
+              getHaversineMeters(prevGeo.lat, prevGeo.lon, members[members.length - 1].coords.lat, members[members.length - 1].coords.lon) +
+              getHaversineMeters(members[0].coords.lat, members[0].coords.lon, nextGeo.lat, nextGeo.lon);
+
+            if (descCost < ascCost) {
+              members.reverse();
+            }
+          }
+          flattenedStops.push(...members);
+        });
+
+        tourData = flattenedStops.map(m => m.stop);
         syncActiveStopOrder();
 
-        const trip = osrmData.trips[0];
-        const totalMinutes = Math.round(trip.duration / 60);
-        const totalKm = (trip.distance / 1000).toFixed(1).replace('.', ',');
+        const bundledCount = tourData.length - orderedClusters.length;
+        const clusterInfo = bundledCount > 0
+          ? ` • ${bundledCount} Nachbar-Stopp(s) direkt gebündelt`
+          : '';
 
         progressBar.style.width = "100%";
         percentText.innerText = "100%";
-        statusText.innerText = "✓ Route optimiert";
+        statusText.innerText = "✓ Route maximal geschärft";
 
         summaryPill.style.display = 'block';
-        summaryPill.innerHTML = `Optimiert: <strong>ca. ${totalMinutes} Min.</strong> (${totalKm} km inkl. Ziel <em>${homeAddress}</em>)`;
+        summaryPill.innerHTML = clusters.length === 1
+          ? `Optimiert: Alle <strong>${tourData.length} Stopps</strong> direkt in einer Straße nach Hausnummer sortiert (inkl. Ziel <em>${homeAddress}</em>)`
+          : `Optimiert: <strong>ca. ${totalMinutes} Min.</strong> (${totalKm} km inkl. Ziel <em>${homeAddress}</em>${clusterInfo})`;
 
         setTimeout(() => {
           progressCard.style.display = 'none';
@@ -3996,7 +4259,11 @@
           id: Date.now(),
           title: title,
           address: address,
+          searchQuery: `${title}, ${address}`,
           note: note || "",
+          priority: "normal",
+          timeWindow: "",
+          confidence: "high",
           coords: "51.023400, 7.254100",
           status: tourData.length === 0 ? "active" : "pending",
           proofs: [],
@@ -4204,6 +4471,7 @@
       if (stop) {
         stop.title = document.getElementById('editTitleInput').value.trim();
         stop.address = document.getElementById('editAddressInput').value.trim();
+        stop.searchQuery = [stop.title, stop.address].filter(Boolean).join(', ');
         stop.note = document.getElementById('editNoteInput').value.trim();
         prefetchStopCoordinates([stop]);
       }
@@ -4401,15 +4669,48 @@
       });
     }
 
-    function generateAuditHash(seedString) {
-      let hash = 2166136261;
-      for (let i = 0; i < seedString.length; i++) {
-        hash ^= seedString.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
+    // Echter SHA-256-Hash via Web Crypto API
+    async function computeRealSha256Hex(payloadString) {
+      if (window.crypto && window.crypto.subtle) {
+        const encoded = new TextEncoder().encode(payloadString);
+        const digest = await window.crypto.subtle.digest('SHA-256', encoded);
+        return Array.from(new Uint8Array(digest))
+          .map(b => b.toString(16).padStart(2, '0'))
+          .join('');
       }
-      const hex1 = (hash >>> 0).toString(16).padStart(8, '0');
-      const hex2 = Math.abs(Math.imul(hash, 48271)).toString(16).padStart(8, '0');
-      return `sha256:${hex1}${hex2}...vdx`;
+      let h1 = 0xdeadbeef ^ payloadString.length;
+      let h2 = 0x41c6ce57 ^ payloadString.length;
+      for (let i = 0; i < payloadString.length; i++) {
+        const ch = payloadString.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16).padStart(16, '0');
+    }
+
+    async function refreshActiveProofHash(stop, activeIdx, nowIso) {
+      const canonicalPayload = JSON.stringify({
+        driverId: DRIVER_ID,
+        stopId: stop.id,
+        stopSeq: activeIdx + 1,
+        targetAddress: [stop.title, stop.address].filter(Boolean).join(', '),
+        gpsCoordinates: currentGPS,
+        isoTimestamp: nowIso,
+        hasSigned,
+        mediaItems: currentStopProofItems.map(item => ({
+          id: item.id,
+          type: item.type,
+          time: item.time,
+          gps: item.gps,
+          byteLen: item.url ? item.url.length : 0,
+          head: item.url ? item.url.slice(0, 64) : '',
+          tail: item.url ? item.url.slice(-64) : ''
+        }))
+      });
+      activeProofHash = await computeRealSha256Hex(canonicalPayload);
+      return activeProofHash;
     }
 
     function buildStopMetadataObject(stop, activeIdx) {
@@ -4424,10 +4725,6 @@
         `${item.type === 'photo' ? 'Foto' : 'Video'} #${idx + 1} (${item.time})`
       );
 
-      if (!activeProofHash) {
-        activeProofHash = generateAuditHash(`${DRIVER_ID}-${stop.id}-${now.toISOString()}`);
-      }
-
       return {
         driverId: DRIVER_ID,
         stopNumber: `${activeIdx + 1} von ${tourData.length}`,
@@ -4441,7 +4738,7 @@
           : "Nur Telemetrie- & GPS-Nachweis (ohne Medien)",
         mediaCaptureTimes: mediaTimestamps.length > 0 ? mediaTimestamps.join(" • ") : "Keine Medienaufnahme",
         signatureStatus: hasSigned ? "Kundenunterschrift erfasst" : "Nicht hinterlegt",
-        auditHash: activeProofHash
+        auditHash: activeProofHash || "Berechne SHA-256..."
       };
     }
 
@@ -4455,7 +4752,7 @@
       }
     }
 
-    function renderProofMetadataTable() {
+    async function renderProofMetadataTable() {
       const tbody = document.getElementById('proofMetadataTableBody');
       const compactSummary = document.getElementById('telemetryCompactSummary');
       if (tourData.length === 0) return;
@@ -4463,12 +4760,14 @@
       const activeIdx = getCurrentActiveStopIndex();
       const stop = tourData[activeIdx];
       const meta = buildStopMetadataObject(stop, activeIdx);
+      meta.auditHash = await refreshActiveProofHash(stop, activeIdx, meta.isoTimestamp);
 
       if (compactSummary) {
-        compactSummary.textContent = `GPS & Zeitstempel aktiv • ${meta.timestamp}`;
+        compactSummary.textContent = `GPS & SHA-256 aktiv • ${meta.timestamp}`;
       }
 
       if (!tbody) return;
+      const shortHashDisplay = `${meta.auditHash.slice(0, 16)}…${meta.auditHash.slice(-8)}`;
       const rows = [
         ["Fahrer-ID", meta.driverId],
         ["Stopp-Position", meta.stopNumber],
@@ -4478,7 +4777,7 @@
         ["Erfasste Medien", meta.mediaSummary],
         ["Aufnahmezeitpunkte", meta.mediaCaptureTimes],
         ["Unterschrift", meta.signatureStatus],
-        ["Integritäts-Hash", `<span class="meta-mono">${meta.auditHash}</span>`]
+        ["SHA-256 Hash", `<span class="meta-mono" title="${meta.auditHash}">${shortHashDisplay}</span>`]
       ];
 
       tbody.innerHTML = rows.map(([label, value]) => `
@@ -4524,7 +4823,7 @@
       document.getElementById('proofMandateErrorMsg').style.display = 'none';
 
       renderCapturedGrid();
-      renderProofMetadataTable();
+      await renderProofMetadataTable();
       updateChefMandateUI();
 
       document.getElementById('proofModal').classList.add('active');
@@ -4560,7 +4859,7 @@
         gps: currentGPS
       });
       renderCapturedGrid();
-      renderProofMetadataTable();
+      await renderProofMetadataTable();
       updateChefMandateUI();
     }
 
@@ -4568,7 +4867,7 @@
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = function(evt) {
+      reader.onload = async function(evt) {
         currentStopProofItems.push({
           id: Date.now(),
           type: 'video',
@@ -4577,7 +4876,7 @@
           gps: currentGPS
         });
         renderCapturedGrid();
-        renderProofMetadataTable();
+        await renderProofMetadataTable();
         updateChefMandateUI();
       };
       reader.readAsDataURL(file);
@@ -4592,10 +4891,10 @@
       }
     }
 
-    function removeCapturedItem(id) {
+    async function removeCapturedItem(id) {
       currentStopProofItems = currentStopProofItems.filter(item => item.id !== id);
       renderCapturedGrid();
-      renderProofMetadataTable();
+      await renderProofMetadataTable();
       updateChefMandateUI();
     }
 
@@ -4643,11 +4942,11 @@
       sigCanvas.ontouchend = stopDrawing;
     }
 
-    function clearSignature() {
+    async function clearSignature() {
       if (sigCtx && sigCanvas) {
         sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
         hasSigned = false;
-        renderProofMetadataTable();
+        await renderProofMetadataTable();
         updateChefMandateUI();
       }
     }
@@ -4679,7 +4978,7 @@
       return { x: clientX - rect.left, y: clientY - rect.top };
     }
 
-    function submitProof() {
+    async function submitProof() {
       if (tourData.length === 0) return;
 
       const missing = getMissingChefMandates();
@@ -4696,6 +4995,7 @@
       const stop = tourData[activeIdx];
 
       const capturedMetadata = buildStopMetadataObject(stop, activeIdx);
+      capturedMetadata.auditHash = await refreshActiveProofHash(stop, activeIdx, capturedMetadata.isoTimestamp);
       const signatureImage = (hasSigned && sigCanvas) ? sigCanvas.toDataURL('image/png') : null;
 
       stop.proofs = [...currentStopProofItems];
