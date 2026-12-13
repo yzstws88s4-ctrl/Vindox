@@ -1322,7 +1322,7 @@
     .input-group {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 7px;
     }
 
     .field-label-clean {
@@ -1331,6 +1331,12 @@
       color: var(--text-sub);
       text-transform: uppercase;
       letter-spacing: 0.06em;
+    }
+
+    .field-hint-clean {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      line-height: 1.35;
     }
 
     .input-field {
@@ -2126,7 +2132,7 @@
           <span class="dispatch-header-dot" id="dispatchHeaderDot">1</span>
         </button>
         <button class="btn-settings-header" id="settingsHeaderBtn" onclick="openSettingsModal()" title="Einstellungen &amp; Standort">
-          <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l-2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c-.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l-2.39.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c-.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
         </button>
         <div class="network-badge">
           <span class="status-dot"></span> Online
@@ -2427,6 +2433,12 @@
       </div>
 
       <div class="modal-body-scroll">
+        <div class="input-group">
+          <div class="field-label-clean">Alternativer Startpunkt (Optional)</div>
+          <input type="text" id="settingsStartAddressInput" class="input-field" placeholder="Leer lassen für aktuelle GPS-Position">
+          <div class="field-hint-clean">Ohne Eintrag nutzt die Routenberechnung automatisch deinen aktuellen Standort.</div>
+        </div>
+
         <div class="input-group">
           <div class="field-label-clean">Heimat- / Firmenadresse (Zwingendes Touren-Ziel)</div>
           <input type="text" id="settingsHomeAddressInput" class="input-field" placeholder="z.B. Hauptstraße 1, 51766 Engelskirchen">
@@ -3502,20 +3514,25 @@ JSON-SCHEMA:
       return (stored && stored.trim().length > 10) ? stored.trim() : "";
     }
 
+    function getStartAddress() {
+      return (localStorage.getItem('vindox_start_address') || "").trim();
+    }
+
     function getHomeAddress() {
-      return localStorage.getItem('vindox_home_address') || "";
+      return (localStorage.getItem('vindox_home_address') || "").trim();
     }
 
     function updateSettingsIconState() {
       const btn = document.getElementById('settingsHeaderBtn');
       if (btn) {
-        if (getHomeAddress()) btn.classList.add('configured');
+        if (getHomeAddress() || getStartAddress()) btn.classList.add('configured');
         else btn.classList.remove('configured');
       }
     }
 
     function openSettingsModal() {
-      document.getElementById('settingsHomeAddressInput').value = localStorage.getItem('vindox_home_address') || "";
+      document.getElementById('settingsStartAddressInput').value = getStartAddress();
+      document.getElementById('settingsHomeAddressInput').value = getHomeAddress();
       const box = document.getElementById('osPermissionGuideBox');
       if (box) box.classList.remove('active');
 
@@ -3528,7 +3545,15 @@ JSON-SCHEMA:
     }
 
     function saveSettingsFromModal() {
+      const startVal = document.getElementById('settingsStartAddressInput').value.trim();
       const homeVal = document.getElementById('settingsHomeAddressInput').value.trim();
+
+      if (startVal) {
+        localStorage.setItem('vindox_start_address', startVal);
+      } else {
+        localStorage.removeItem('vindox_start_address');
+      }
+
       if (homeVal) {
         localStorage.setItem('vindox_home_address', homeVal);
       } else {
@@ -3866,6 +3891,17 @@ JSON-SCHEMA:
       });
     }
 
+    async function resolveStartCoordinates(startAddress) {
+      if (startAddress) {
+        const geocodedStart = await geocodeGermanAddress(startAddress);
+        if (!geocodedStart) {
+          throw new Error(`Der alternative Startpunkt "${startAddress}" konnte nicht gefunden werden. Bitte unter Einstellungen prüfen.`);
+        }
+        return geocodedStart;
+      }
+      return getLiveGPSCoordinates();
+    }
+
     async function geocodeGermanAddress(fullAddress) {
       const cleanAddr = (fullAddress || '').trim();
       if (!cleanAddr) return null;
@@ -4002,7 +4038,6 @@ JSON-SCHEMA:
           ...parsed
         };
 
-        // Bündelt Stopps in derselben Straße (bis 400m) ODER unmittelbare Nachbarschaft (< 85m)
         let cluster = clusters.find(c => {
           const dist = getHaversineMeters(c.anchorLat, c.anchorLon, enriched.coords.lat, enriched.coords.lon);
           const sameStreetClose =
@@ -4030,7 +4065,6 @@ JSON-SCHEMA:
         cluster.anchorLon = cluster.members.reduce((sum, m) => sum + m.coords.lon, 0) / count;
       });
 
-      // Innerhalb jedes Straßen-Clusters sauber nach Hausnummer sortieren
       clusters.forEach(c => {
         c.members.sort((a, b) => {
           if (a.houseNum !== b.houseNum) return a.houseNum - b.houseNum;
@@ -4075,6 +4109,7 @@ JSON-SCHEMA:
         return;
       }
 
+      const startAddress = getStartAddress();
       let homeAddress = getHomeAddress();
       if (!homeAddress) {
         homeAddress = prompt("Bitte gib deine Zieladresse ein (Heimat / Firma nach der Tour):", "Hauptstraße 1, 51766 Engelskirchen");
@@ -4102,7 +4137,7 @@ JSON-SCHEMA:
 
       try {
         const [startCoords, endCoords] = await Promise.all([
-          getLiveGPSCoordinates(),
+          resolveStartCoordinates(startAddress),
           geocodeGermanAddress(homeAddress)
         ]);
 
@@ -4137,11 +4172,10 @@ JSON-SCHEMA:
           }));
         }
 
-        statusText.innerText = "Bündele Nachbarhäuser & berechne Route...";
+        statusText.innerText = "Berechne schnellste Route...";
         progressBar.style.width = "82%";
         percentText.innerText = "82%";
 
-        // 1. Straßen- & Nahbereichs-Clustering (Nachbarhäuser werden zu einem Anker gebündelt)
         const pairedStops = tourData.map((stop, i) => ({
           stop,
           coords: stopCoordsList[i]
@@ -4155,7 +4189,6 @@ JSON-SCHEMA:
         if (clusters.length === 1) {
           orderedClusters = clusters;
         } else {
-          // 2. OSRM Trip-Optimierung nur auf den gebündelten Straßen-Ankern
           const clusterAnchors = clusters.map(c => ({ lat: c.anchorLat, lon: c.anchorLon }));
           const allPoints = [startCoords, ...clusterAnchors, endCoords];
           const coordString = allPoints.map(p => `${p.lon},${p.lat}`).join(';');
@@ -4178,7 +4211,6 @@ JSON-SCHEMA:
           rankedClusters.sort((a, b) => a.orderPos - b.orderPos);
           orderedClusters = rankedClusters.map(item => item.cluster);
 
-          // 3. Lokale 2-Opt-Nachschärfung gegen Zickzack-Umwege
           orderedClusters = refineClusterOrderTwoOpt(orderedClusters, startCoords, endCoords);
 
           const trip = osrmData.trips[0];
@@ -4186,7 +4218,6 @@ JSON-SCHEMA:
           totalKm = (trip.distance / 1000).toFixed(1).replace('.', ',');
         }
 
-        // 4. Cluster wieder in Einzelstopps auspacken & beste Anfahrtsrichtung (Hausnummern auf/ab) wählen
         const flattenedStops = [];
         orderedClusters.forEach((cluster, cIdx) => {
           const members = [...cluster.members];
@@ -4216,19 +4247,14 @@ JSON-SCHEMA:
         tourData = flattenedStops.map(m => m.stop);
         syncActiveStopOrder();
 
-        const bundledCount = tourData.length - orderedClusters.length;
-        const clusterInfo = bundledCount > 0
-          ? ` • ${bundledCount} Nachbar-Stopp(s) direkt gebündelt`
-          : '';
-
         progressBar.style.width = "100%";
         percentText.innerText = "100%";
-        statusText.innerText = "✓ Route maximal geschärft";
+        statusText.innerText = "✓ Route berechnet";
 
         summaryPill.style.display = 'block';
         summaryPill.innerHTML = clusters.length === 1
-          ? `Optimiert: Alle <strong>${tourData.length} Stopps</strong> direkt in einer Straße nach Hausnummer sortiert (inkl. Ziel <em>${homeAddress}</em>)`
-          : `Optimiert: <strong>ca. ${totalMinutes} Min.</strong> (${totalKm} km inkl. Ziel <em>${homeAddress}</em>${clusterInfo})`;
+          ? `Optimiert: Alle <strong>${tourData.length} Stopps</strong> sortiert (inkl. Ziel <em>${homeAddress}</em>)`
+          : `Optimiert: <strong>ca. ${totalMinutes} Min.</strong> (${totalKm} km inkl. Ziel <em>${homeAddress}</em>)`;
 
         setTimeout(() => {
           progressCard.style.display = 'none';
@@ -4669,7 +4695,6 @@ JSON-SCHEMA:
       });
     }
 
-    // Echter SHA-256-Hash via Web Crypto API
     async function computeRealSha256Hex(payloadString) {
       if (window.crypto && window.crypto.subtle) {
         const encoded = new TextEncoder().encode(payloadString);
