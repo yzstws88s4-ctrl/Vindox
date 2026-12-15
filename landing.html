@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Vindox – End-to-End Logistik & Beweissicherungs-Plattform</title>
+  <title>Vindox – End-to-End Logistik, Disposition &amp; Beweissicherung</title>
 
   <!-- PWA & Favicon Settings -->
   <meta name="apple-mobile-web-app-title" content="Vindox">
@@ -39,9 +39,13 @@
       --shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
     }
 
-    * { 
-      box-sizing: border-box; 
-      -webkit-tap-highlight-color: transparent; 
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
     }
 
     html, body {
@@ -67,9 +71,9 @@
       left: 50%;
       transform: translateX(-50%);
       width: 100%;
-      max-width: 800px;
-      height: 500px;
-      background: radial-gradient(circle, rgba(37, 99, 235, 0.2) 0%, rgba(3,7,18,0) 70%);
+      max-width: 820px;
+      height: 520px;
+      background: radial-gradient(circle, rgba(37, 99, 235, 0.22) 0%, rgba(3,7,18,0) 70%);
       pointer-events: none;
       z-index: 0;
     }
@@ -102,6 +106,7 @@
       border-radius: 10px;
       border: 1px solid var(--accent-line);
       box-shadow: 0 4px 12px var(--accent-glow);
+      object-fit: cover;
     }
 
     .brand-name {
@@ -112,7 +117,7 @@
 
     .nav-links {
       display: flex;
-      gap: 24px;
+      gap: 22px;
       align-items: center;
     }
 
@@ -138,12 +143,50 @@
       transition: all 0.2s ease;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 8px;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
     }
 
     .btn-login:hover {
       background: var(--accent-hover);
       transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.04);
+      color: #f9fafb;
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13.5px;
+      text-decoration: none;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(96, 165, 250, 0.45);
+      transform: translateY(-2px);
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(37, 99, 235, 0.18);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      color: #93c5fd;
+      border-radius: 999px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
     }
 
     .container {
@@ -184,7 +227,7 @@
       letter-spacing: -0.035em;
       line-height: 1.08;
       margin: 0 auto 22px auto;
-      max-width: 920px;
+      max-width: 940px;
       color: #ffffff;
     }
 
@@ -197,17 +240,26 @@
     .hero-subtitle {
       font-size: clamp(16px, 2.2vw, 19px);
       color: var(--text-sub);
-      max-width: 700px;
-      margin: 0 auto 40px auto;
+      max-width: 720px;
+      margin: 0 auto 30px auto;
       font-weight: 400;
       line-height: 1.65;
+    }
+
+    .hero-cta-group {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
     }
 
     .hero-stats-row {
       display: flex;
       justify-content: center;
       gap: 40px;
-      margin-top: 50px;
+      margin-top: 46px;
       padding-top: 30px;
       border-top: 1px solid var(--border);
       flex-wrap: wrap;
@@ -239,7 +291,7 @@
     .section-subtitle {
       text-align: center;
       color: var(--text-sub);
-      max-width: 650px;
+      max-width: 680px;
       margin: 0 auto 40px auto;
       font-size: 15px;
     }
@@ -304,7 +356,7 @@
       line-height: 1.6;
     }
 
-    /* Vergleichsbox (ohne störenden helleren Außenkasten) */
+    /* Vergleichsbox */
     .comparison-box {
       margin: 70px 0;
       padding: 6px 0;
@@ -506,6 +558,25 @@
       border-color: rgba(96, 165, 250, 0.6);
     }
 
+    .calc-checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: rgba(37, 99, 235, 0.07);
+      border: 1px solid rgba(37, 99, 235, 0.22);
+      padding: 11px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      color: #e5e7eb;
+      cursor: pointer;
+    }
+
+    .calc-checkbox-row input {
+      margin-top: 3px;
+      accent-color: #2563eb;
+      cursor: pointer;
+    }
+
     .calc-results-panel {
       background: rgba(37, 99, 235, 0.05);
       border: 1px solid rgba(37, 99, 235, 0.3);
@@ -636,6 +707,57 @@
       display: block;
     }
 
+    /* White-Label / Eigene Firmen-App Banner */
+    .whitelabel-box {
+      margin: 34px auto 0 auto;
+      max-width: 860px;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.12) 0%, rgba(15, 23, 42, 0.88) 100%);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      border-radius: 22px;
+      padding: 28px;
+      box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.75);
+    }
+
+    .whitelabel-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .whitelabel-price {
+      text-align: right;
+    }
+
+    .whitelabel-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin: 20px 0 22px 0;
+      font-size: 13.5px;
+      color: #d1d5db;
+    }
+
+    .whitelabel-item {
+      background: rgba(3, 7, 18, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .whitelabel-item strong {
+      display: block;
+      color: #ffffff;
+      font-size: 13.5px;
+      margin-bottom: 2px;
+    }
+
+    .whitelabel-item span {
+      color: var(--text-sub);
+      font-size: 12.5px;
+    }
+
     @media (max-width: 840px) {
       .comparison-grid { grid-template-columns: 1fr; }
       .nav-links { display: none; }
@@ -644,6 +766,7 @@
       .calc-box { padding: 22px 16px 32px 16px; }
       .calc-inputs-panel, .calc-results-panel { padding: 18px 16px; }
       .hero-stats-row { gap: 20px; }
+      .whitelabel-price { text-align: left; }
     }
 
     /* Pricing Section */
@@ -729,7 +852,7 @@
       background: var(--surface-solid);
       border: 1px solid var(--accent-line);
       width: 100%;
-      max-width: 650px;
+      max-width: 680px;
       max-height: 85vh;
       border-radius: 18px;
       padding: 24px;
@@ -769,8 +892,37 @@
     .legal-tab-content { display: none; }
     .legal-tab-content.active { display: block; }
     .legal-tab-content h2 { margin-top: 0; font-size: 1.2rem; }
-    .legal-tab-content h3 { font-size: 0.95rem; margin-top: 16px; margin-bottom: 4px; }
+    .legal-tab-content h3 { font-size: 0.95rem; margin-top: 16px; margin-bottom: 4px; color: #f9fafb; }
     .legal-tab-content p { font-size: 0.85rem; line-height: 1.6; color: var(--text-sub); }
+
+    .form-group {
+      margin-bottom: 14px;
+      text-align: left;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: #e5e7eb;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(3, 7, 18, 0.8);
+      color: #f9fafb;
+      font-family: inherit;
+      font-size: 13.5px;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: #60a5fa;
+    }
   </style>
 </head>
 <body>
@@ -786,27 +938,32 @@
       <a href="#features">Technologie</a>
       <a href="#comparison">Vergleich</a>
       <a href="#roi">Wirtschaftlichkeit</a>
-      <a href="#pricing">Tarife</a>
+      <a href="#pricing">Tarife &amp; Firmen-App</a>
       <a href="login.html" class="btn-login">Anmelden &rarr;</a>
     </div>
   </header>
 
   <div class="container">
-    
+
     <!-- Hero Section -->
     <section class="hero">
       <div class="hero-pretitle">
-        <span>B2B Operations & Beweissicherung</span>
+        <span>B2B Operations, Disposition &amp; Beweissicherung</span>
       </div>
-      <h1 class="hero-title">Vom Zettel-Chaos zur perfekten Tour & <span>harten Beweisen.</span></h1>
+      <h1 class="hero-title">Vom Zettel-Chaos zur perfekten Tour &amp; <span>harten Beweisen.</span></h1>
       <p class="hero-subtitle">
-        Vindox verbindet ultraleichte mobile Fahrer-Apps mit einem kompromisslosen Kontrollzentrum für Flotten und Servicebetriebe. Inklusive KI-Zettelleser, OSRM-Straßenrouting und SHA-256 Audit-Trail.
+        Vindox verbindet ultraleichte mobile Fahrer-Apps mit einem kompromisslosen Kontrollzentrum für Flotten, Lieferdienste und Servicebetriebe – inklusive KI-Zettelleser, OSRM-Straßenrouting und SHA-256 Audit-Trail.
       </p>
+
+      <div class="hero-cta-group">
+        <a href="#pricing" class="btn-login" style="padding: 12px 22px; font-size: 14px;">Tarife &amp; Firmen-App ansehen &darr;</a>
+        <button type="button" class="btn-secondary" onclick="openWhiteLabelModal()">Eigene Firmen-App anfragen</button>
+      </div>
 
       <div class="hero-stats-row">
         <div class="hero-stat-item">
           <div class="hero-stat-num">100%</div>
-          <div class="hero-stat-label">Gerichtsfester Nachweis</div>
+          <div class="hero-stat-label">Nachvollziehbarer Nachweis</div>
         </div>
         <div class="hero-stat-item">
           <div class="hero-stat-num">0 Sek.</div>
@@ -814,31 +971,31 @@
         </div>
         <div class="hero-stat-item">
           <div class="hero-stat-num">2 Min.</div>
-          <div class="hero-stat-label">Setup & Startklar</div>
+          <div class="hero-stat-label">Setup &amp; Startklar</div>
         </div>
       </div>
     </section>
 
     <!-- Features Section -->
-    <h2 class="section-title" id="features">Vier Hauptkomponenten. Null Kompromisse.</h2>
-    <p class="section-subtitle">Entwickelt für maximale Effizienz auf der Straße und absolute Kontrolle im Büro.</p>
+    <h2 class="section-title" id="features">Sechs Kernmodule. Null Kompromisse.</h2>
+    <p class="section-subtitle">Entwickelt für maximale Geschwindigkeit auf der Straße und volle Übersicht im Büro.</p>
 
     <div class="grid-3">
-      
+
       <div class="card">
         <div class="card-icon">
           <svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
         </div>
         <h3 class="card-title">Mobile Fahrer-App (PWA)</h3>
-        <p class="card-desc">Sofort einsatzbereit im Smartphone-Browser. Keine Installation im App Store nötig, extrem schnell und kinderleicht bedienbar für jeden Fahrer.</p>
+        <p class="card-desc">Sofort einsatzbereit im Smartphone-Browser. Keine App-Store-Hürde, extrem schnell und intuitiv bedienbar – auch im stressigen Tourenalltag.</p>
       </div>
 
       <div class="card">
         <div class="card-icon">
           <svg viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>
         </div>
-        <h3 class="card-title">KI-Zettel- & OCR-Erfassung</h3>
-        <p class="card-desc">Laden Sie Screenshots oder Lieferscheine hoch. Die KI filtert alle echten Zieladressen heraus und bereitet sie in Sekundenschnelle als Stopps auf.</p>
+        <h3 class="card-title">KI-Zettel- &amp; OCR-Erfassung</h3>
+        <p class="card-desc">Laden Sie Screenshots, Listen oder Lieferscheine hoch. Zieladressen werden erfasst und in Sekundenschnelle als strukturierte Stopps aufbereitet.</p>
       </div>
 
       <div class="card">
@@ -846,7 +1003,7 @@
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
         </div>
         <h3 class="card-title">OSRM Smart-Routing</h3>
-        <p class="card-desc">Berechnet die schnellste Straßen-Route auf Basis von Live-GPS und plant den automatischen Heimweg zurück zur festen Firmenadresse mit ein.</p>
+        <p class="card-desc">Berechnet sinnvolle Straßen-Reihenfolgen auf Basis von Live-GPS und plant den Rückweg zur Firmenadresse direkt mit ein.</p>
       </div>
 
       <div class="card">
@@ -854,7 +1011,7 @@
           <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
         </div>
         <h3 class="card-title">SHA-256 Audit-Trail</h3>
-        <p class="card-desc">Jeder Stopp wird mit exakten GPS-Koordinaten, Zeitstempel, Fotobeweis und digitaler Kundenunterschrift fälschungssicher abgesichert.</p>
+        <p class="card-desc">Jeder Stopp wird mit GPS-Koordinaten, Zeitstempel, Fotobeweis und digitaler Unterschrift mit Hash-Absicherung dokumentiert.</p>
       </div>
 
       <div class="card">
@@ -862,7 +1019,7 @@
           <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
         </div>
         <h3 class="card-title">Executive Command Center</h3>
-        <p class="card-desc">Das Büro-Dashboard mit Live-Monitor in Echtzeit, digitaler Fahrer-Verwaltung und vollständiger Kontrolle über alle laufenden Touren.</p>
+        <p class="card-desc">Das Büro-Dashboard mit Live-Übersicht, digitaler Fahrer-Verwaltung, Tour-Zuweisung und voller Kontrolle über alle laufenden Einsätze.</p>
       </div>
 
       <div class="card">
@@ -870,7 +1027,7 @@
           <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
         </div>
         <h3 class="card-title">Sofort-Rechnung per Mausklick</h3>
-        <p class="card-desc">Generieren Sie aus den erfassten Touren und hinterlegten Firmendaten direkt fertige Rechnungen im professionellen PDF-Layout.</p>
+        <p class="card-desc">Generieren Sie aus erfassten Touren und hinterlegten Firmendaten direkt fertige Rechnungen im professionellen PDF-Layout.</p>
       </div>
 
     </div>
@@ -959,14 +1116,14 @@
 
     <!-- Wirtschaftlichkeits-Rechner -->
     <div class="calc-box" id="roi">
-      
+
       <div class="calc-header">
         <div>
-          <span style="font-size: 11px; font-weight: 800; color: #60a5fa; text-transform: uppercase; letter-spacing: 0.1em; display: block; margin-bottom: 6px;">ROI & Wirtschaftlichkeit</span>
-          <h2 style="margin: 0; font-size: 26px; font-weight: 800; color: #f9fafb; letter-spacing: -0.02em;">Der Ersparnis- & Mehrwert-Rechner</h2>
+          <span style="font-size: 11px; font-weight: 800; color: #60a5fa; text-transform: uppercase; letter-spacing: 0.1em; display: block; margin-bottom: 6px;">ROI &amp; Wirtschaftlichkeit</span>
+          <h2 style="margin: 0; font-size: 26px; font-weight: 800; color: #f9fafb; letter-spacing: -0.02em;">Der Ersparnis- &amp; Mehrwert-Rechner</h2>
           <p style="color: #9ca3af; margin: 6px 0 0 0; font-size: 14px; max-width: 650px;">Konservativ kalkuliert und klar nach Kategorien aufgeschlüsselt – auf Basis Ihrer gesamten Stopps im Betrieb.</p>
         </div>
-        
+
         <div class="calc-period-toggle">
           <button id="btnPeriodMonth" class="calc-toggle-btn active" onclick="setPeriod('month')">Monatlich</button>
           <button id="btnPeriodYear" class="calc-toggle-btn" onclick="setPeriod('year')">J&auml;hrlich</button>
@@ -974,7 +1131,7 @@
       </div>
 
       <div class="calc-main-grid">
-        
+
         <!-- Linke Seite: Eingaben & Schnell-Szenarien -->
         <div class="calc-inputs-panel">
           <div style="font-size: 12px; font-weight: 800; color: #93c5fd; text-transform: uppercase; letter-spacing: 0.05em;">1. Ihre Betriebswerte anpassen</div>
@@ -1020,6 +1177,14 @@
             <div class="calc-slider-hint">Eskalierte Streitfälle oder Forderungsausfälle pro Jahr, bei denen harte Beweise den Ausschlag geben.</div>
             <input type="range" id="inputCourt" class="calc-range" min="0" max="10" value="1" oninput="clearPresetActive(); calculateROI()">
           </div>
+
+          <label class="calc-checkbox-row">
+            <input type="checkbox" id="inputWhiteLabel" onchange="calculateROI()">
+            <span>
+              <strong>Eigene Firmen-App (White-Label) einrechnen</strong><br>
+              <span style="color:#9ca3af; font-size:11.5px;">Berücksichtigt 2.000 &euro; einmalige Einrichtung (im Jahres-Netto bzw. als Amortisationshinweis).</span>
+            </span>
+          </label>
 
           <div style="font-size: 11.5px; color: #9ca3af; line-height: 1.45; background: rgba(37, 99, 235, 0.08); border: 1px solid rgba(37, 99, 235, 0.2); padding: 10px 12px; border-radius: 10px;">
             Aktiver Tarif in der Kalkulation: <strong id="lblActiveTariff" style="color: #f9fafb;">Vindox Flotte &amp; Team (149 &euro; / Monat netto)</strong>
@@ -1081,7 +1246,7 @@
               <strong id="resGrossSavings" style="color: #f9fafb;">963 &euro;</strong>
             </div>
             <div class="calc-summary-row" style="margin-bottom: 0;">
-              <span>Vindox Software-Invest (netto):</span>
+              <span id="lblCostRow">Vindox Software-Invest (netto):</span>
               <strong id="resCost" style="color: #93c5fd;">- 149 &euro;</strong>
             </div>
 
@@ -1097,7 +1262,7 @@
                 • <strong>Sprit &amp; Weg:</strong> 0,45 &euro; direkte Strecken-/Kraftstoffersparnis pro Stopp (~2–3 km weniger Umweg).<br>
                 • <strong>Reklamationen:</strong> 55 &euro; abgewendeter Schaden pro gemeldetem Fall (ca. 70 % Abwehrquote bei ~80 &euro; durchschnittlichem Aufwand/Nachfahrt).<br>
                 • <strong>Streit- &amp; Gerichtsschutz:</strong> 1.200 &euro; abgewendeter Streit-/Ausfallschaden pro Fall im Jahr (im Monatsmodus als 1/12 umgelegt).<br>
-                • <strong>Tarif:</strong> 49 &euro;/Monat netto (1 Fahrer) bzw. 149 &euro;/Monat netto (ab 2 Fahrern).
+                • <strong>Tarif:</strong> 49 &euro;/Monat netto (1 Fahrer) bzw. 149 &euro;/Monat netto (ab 2 Fahrern); optional 2.000 &euro; einmaliges White-Label-Setup.
               </div>
             </div>
           </div>
@@ -1109,25 +1274,25 @@
 
     <!-- Pricing Section -->
     <h2 class="section-title" id="pricing">Klare, faire Konditionen</h2>
-    <p class="section-subtitle">Wählen Sie das Modell, das perfekt zu Ihrer Unternehmensgröße passt.</p>
+    <p class="section-subtitle">Wählen Sie den schnellen Standard-Zugang oder Ihre eigene Firmen-App unter eigener Domain.</p>
 
     <div class="grid-2" style="max-width: 860px; margin: 0 auto 20px auto;">
-      
+
       <!-- Vindox Solo Tarif -->
       <div class="pricing-card">
         <div>
-          <div style="font-size:11px; font-weight:800; color:#60a5fa; text-transform:uppercase; letter-spacing:0.05em;">Für Solo-Fahrer & Selbstständige</div>
+          <div style="font-size:11px; font-weight:800; color:#60a5fa; text-transform:uppercase; letter-spacing:0.05em;">Für Solo-Fahrer &amp; Selbstständige</div>
           <h3 style="font-size: 22px; margin: 4px 0;">Vindox Solo</h3>
-          <p style="color:var(--text-sub); font-size: 13.5px; margin: 0;">Die professionelle Tour-App mit vereinfachtem Chef-Dashboard für Einzelsieger</p>
-          
+          <p style="color:var(--text-sub); font-size: 13.5px; margin: 0;">Die professionelle Tour-App mit vereinfachtem Dashboard für Einzelbetriebe</p>
+
           <div class="price-tag">49 &euro; <span style="font-size:15px; color:var(--text-sub); font-weight: 500;">/Monat netto</span></div>
-          
+
           <ul class="pricing-features">
             <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> <span><strong>Volle Tour-App (PWA)</strong> für das Smartphone</span></li>
-            <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> <span><strong>KI-Zettelleser & OCR-Scan</strong> für schnelle Erfassung</span></li>
+            <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> <span><strong>KI-Zettelleser &amp; OCR-Scan</strong> für schnelle Erfassung</span></li>
             <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> <span><strong>OSRM-Smart-Routing</strong> inkl. Heimweg-Optimierung</span></li>
-            <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> <span><strong>SHA-256 Audit-Trail</strong> mit Fotobeweis & Unterschrift</span></li>
-            <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> <span>Vereinfachtes Dashboard zur Nachweisführung</span></li>
+            <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> <span><strong>SHA-256 Audit-Trail</strong> mit Fotobeweis &amp; Unterschrift</span></li>
+            <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> <span>Dashboard zur Nachweisführung &amp; Übersicht</span></li>
           </ul>
         </div>
         <a href="https://buy.stripe.com/00wdR86bH0Fybu308rdby00" class="btn-login" style="width: 100%; justify-content: center; padding: 12px;">Solo-Zugang Freischalten</a>
@@ -1138,19 +1303,19 @@
         <div>
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <span style="font-size:11px; font-weight:800; color:#93c5fd; text-transform:uppercase; letter-spacing:0.05em;">Für wachsende Teams</span>
-            <span class="badge" style="margin:0; padding:3px 8px; font-size:10.5px;">Vollversion</span>
+            <span class="badge" style="padding:3px 8px; font-size:10.5px;">Vollversion</span>
           </div>
-          <h3 style="font-size: 22px; margin: 4px 0;">Vindox Flotte & Team</h3>
-          <p style="color:var(--text-sub); font-size: 13.5px; margin: 0;">Das komplette Executive Command Center für Chefs mit mehreren Fahrern</p>
-          
+          <h3 style="font-size: 22px; margin: 4px 0;">Vindox Flotte &amp; Team</h3>
+          <p style="color:var(--text-sub); font-size: 13.5px; margin: 0;">Das komplette Executive Command Center für Betriebe mit mehreren Fahrern</p>
+
           <div class="price-tag">149 &euro; <span style="font-size:15px; color:var(--text-sub); font-weight: 500;">/Monat netto</span></div>
 
           <ul class="pricing-features">
             <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> <span><strong>Executive Command Center</strong> in Vollversion</span></li>
             <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> <span><strong>Echtzeit-Live-Monitor</strong> für die gesamte Flotte</span></li>
-            <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> <span><strong>Digitale Fahrer-Verwaltung</strong> & Tour-Zuweisung</span></li>
+            <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> <span><strong>Digitale Fahrer-Verwaltung</strong> &amp; Tour-Zuweisung</span></li>
             <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> <span><strong>Integrierte Rechnungsstellung</strong> inkl. PDF-Export</span></li>
-            <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> <span>Unbegrenzte Tour-Erfassung & rechtssichere Archive</span></li>
+            <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> <span>Unbegrenzte Tour-Erfassung &amp; Nachweis-Archiv</span></li>
           </ul>
         </div>
         <a href="https://buy.stripe.com/bJedR82ZvewodCbg7pdby01" class="btn-login" style="width: 100%; justify-content: center; padding: 12px; background:#2563eb;">Flotten-Paket Einrichten</a>
@@ -1158,8 +1323,46 @@
 
     </div>
 
-    <div style="text-align: center; margin-bottom: 60px; font-size: 13.5px; color: var(--text-sub); font-weight: 500;">
-      Monatlich kündbar • Keine versteckten Kosten • DSGVO-konform
+    <!-- Eigene Firmen-App / White-Label Paket (2.000 € Setup) -->
+    <div class="whitelabel-box" id="whitelabel">
+      <div class="whitelabel-top">
+        <div style="max-width: 540px;">
+          <span class="badge" style="padding: 4px 10px; font-size: 10.5px; margin-bottom: 8px;">White-Label &amp; Custom Setup</span>
+          <h3 style="margin: 0 0 6px 0; font-size: 22px; font-weight: 800; color: #ffffff;">Eigene Firmen-App unter Ihrer Domain</h3>
+          <p style="margin: 0; color: var(--text-sub); font-size: 13.5px;">
+            Sie möchten kein Standard-Auftritt, sondern das komplette System exakt auf Ihren Betrieb zugeschnitten – mit eigenem Branding, eigener Adresse und direkter Einrichtung?
+          </p>
+        </div>
+        <div class="whitelabel-price">
+          <div style="font-size: 11px; font-weight: 700; color: #93c5fd; text-transform: uppercase;">Einmalige Einrichtung</div>
+          <div style="font-size: 32px; font-weight: 800; color: #ffffff; line-height: 1.15;">2.000 &euro; <span style="font-size: 13px; color: var(--text-sub); font-weight: 500;">netto</span></div>
+          <div style="font-size: 12px; color: var(--text-sub); margin-top: 2px;">zzgl. laufender Betrieb ab 149 &euro;/Monat</div>
+        </div>
+      </div>
+
+      <div class="whitelabel-grid">
+        <div class="whitelabel-item">
+          <strong>Eigene Subdomain &amp; Branding</strong>
+          <span>z. B. app.ihrefirma.de, eigenes Logo, Icons &amp; Firmenfarben.</span>
+        </div>
+        <div class="whitelabel-item">
+          <strong>Workflow &amp; Nachweise nach Maß</strong>
+          <span>Angepasste Stopp-/Nachweis-Logik für Catering, Kurier, Handel oder Service.</span>
+        </div>
+        <div class="whitelabel-item">
+          <strong>Startfertige Einrichtung</strong>
+          <span>Vorab-Konfiguration, Stamm-/Startdaten-Support &amp; schnelle Einweisung.</span>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;">
+        <span style="font-size: 12.5px; color: var(--text-sub);">Ideal für Betriebe mit eigener Außenwirkung – schnell aufgesetzt statt monatelanger Agentur-Entwicklung.</span>
+        <button type="button" class="btn-login" onclick="openWhiteLabelModal()">Firmen-App unverbindlich anfragen &rarr;</button>
+      </div>
+    </div>
+
+    <div style="text-align: center; margin: 28px 0 60px 0; font-size: 13.5px; color: var(--text-sub); font-weight: 500;">
+      Monatlich kündbar • Keine versteckten Kosten • B2B-Fokus &amp; DSGVO-orientiert
     </div>
 
   </div>
@@ -1182,7 +1385,7 @@
   <div id="legalModal" class="legal-modal-backdrop" onclick="closeLegalModal(event)">
     <div class="legal-modal-content">
       <button class="legal-modal-close" onclick="closeLegalModalDirect()">&times;</button>
-      
+
       <div class="legal-tab-nav">
         <button id="tabBtnImpressum" class="legal-tab-btn" onclick="switchLegalTab('impressum')">Impressum</button>
         <button id="tabBtnDatenschutz" class="legal-tab-btn" onclick="switchLegalTab('datenschutz')">Datenschutzerklärung</button>
@@ -1205,32 +1408,72 @@
 
       <div id="contentDatenschutz" class="legal-tab-content">
         <h2>Datenschutzerklärung</h2>
-        <p><strong>Allgemeine Hinweise:</strong> Vindox verarbeitet personenbezogene Daten (z.B. GPS-Daten, Zeitstempel, E-Mail-Adressen) ausschließlich im Rahmen der DSGVO zur Durchführung von Touren und Audits im B2B-Verhältnis.</p>
-        <p>Verantwortlicher: Björn Koch, Thüringer Straße 37, 51766 Engelskirchen, E-Mail: hello@vindox.de</p>
+        <p><strong>1. Verantwortlicher:</strong><br>Björn Koch, Vindox, Thüringer Straße 37, 51766 Engelskirchen, E-Mail: hello@vindox.de, Telefon: 0160 1840201.</p>
+        <p><strong>2. Zwecke &amp; Rechtsgrundlagen (DSGVO):</strong><br>Wir verarbeiten Zugangs-, Touren-, Adress-, Zeitstempel-, Standort-/GPS-, Foto-, Signatur- und Hash-Daten zur Bereitstellung und Dokumentation der Vindox-Plattform im B2B-Betrieb (Art. 6 Abs. 1 lit. b und lit. f DSGVO). Bei Verarbeitung personenbezogener Daten im Auftrag des Kunden erfolgt dies auf Grundlage einer Auftragsverarbeitungsvereinbarung (Art. 28 DSGVO).</p>
+        <p><strong>3. Auftragsverarbeiter &amp; Dienste:</strong><br>Zur technischen Bereitstellung, Datenbank-/Authentifizierungsdiensten, Karten-/Routing-Abfragen und Zahlungsabwicklung werden spezialisierte Dienstleister (z. B. Hosting/Backend, Routing-/Karten-Dienste und Stripe für Zahlungen) eingesetzt. Es gelten die jeweiligen Datenschutz- und Auftragsverarbeitungsbedingungen.</p>
+        <p><strong>4. Speicherdauer &amp; Rechte betroffener Personen:</strong><br>Daten werden nur so lange gespeichert, wie es für den jeweiligen Zweck, vertragliche Pflichten oder gesetzliche Aufbewahrungspflichten erforderlich ist. Betroffenen Personen stehen Rechte auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch (Art. 15–21 DSGVO) sowie ein Beschwerderecht bei einer Aufsichtsbehörde zu.</p>
       </div>
 
       <div id="contentAgb" class="legal-tab-content">
         <h2>Allgemeine Geschäftsbedingungen (AGB) – B2B</h2>
-        
-        <h3>§ 1 Geltungsbereich & Vertragspartner</h3>
-        <p>1. Diese AGB gelten für alle Verträge über die Nutzung der B2B-SaaS-Plattform Vindox zwischen Björn Koch, Vindox, Thüringer Straße 37, 51766 Engelskirchen (Anbieter) und dem Kunden.</p>
+
+        <h3>§ 1 Geltungsbereich &amp; Vertragspartner</h3>
+        <p>1. Diese AGB gelten für alle Verträge über die Nutzung der B2B-SaaS-Plattform Vindox sowie optionaler White-Label-/Einrichtungsleistungen zwischen Björn Koch, Vindox, Thüringer Straße 37, 51766 Engelskirchen (Anbieter) und dem Kunden.</p>
         <p>2. Das Angebot richtet sich ausschließlich an Unternehmer im Sinne des § 14 BGB. Ein Vertragsschluss mit Verbrauchern (§ 13 BGB) ist ausgeschlossen.</p>
 
-        <h3>§ 2 Leistungsumfang</h3>
-        <p>1. Der Anbieter stellt dem Kunden die cloudbasierte Software Vindox zur Routen- und Tourendisposition, Fahrerführung sowie zur Foto- und Statusdokumentation zur Verfügung.</p>
+        <h3>§ 2 Leistungsumfang &amp; White-Label-Setup</h3>
+        <p>1. Der Anbieter stellt dem Kunden die cloudbasierte Software Vindox zur Touren-/Routendisposition, Fahrerführung sowie zur Nachweis- und Statusdokumentation zur Verfügung.</p>
+        <p>2. Beim optionalen White-Label-/Custom-Setup (z. B. 2.000 &euro; netto einmalig) erfolgt die Einrichtung nach vereinbartem Leistungsumfang (Branding, Subdomain/Anbindung, Konfiguration). Der Kunde stellt benötigte Inhalte (Logos, Domains/DNS-Zugänge, Stammdaten) rechtzeitig und frei von Rechten Dritter bereit.</p>
 
-        <h3>§ 3 Preise, Abrechnung & Zahlungsbedingungen</h3>
-        <p>1. Die Vergütung richtet sich nach dem gewählten Tarif (Solo oder Flotte). Alle Preise verstehen sich netto zzgl. gesetzlicher Umsatzsteuer.</p>
-        <p>2. Die Abrechnung erfolgt monatlich im Voraus über den Zahlungsdienstleister Stripe.</p>
+        <h3>§ 3 Preise, Abrechnung &amp; Zahlungsbedingungen</h3>
+        <p>1. Die Vergütung richtet sich nach dem gewählten Tarif (Solo, Flotte &amp; Team oder White-Label). Sofern die Kleinunternehmerregelung nach § 19 UStG greift, wird keine Umsatzsteuer ausgewiesen; andernfalls verstehen sich Preise zzgl. gesetzlicher Umsatzsteuer.</p>
+        <p>2. Laufende Abonnements werden monatlich im Voraus über Stripe abgerechnet; einmalige Einrichtungsvergütungen werden nach Beauftragung bzw. Bereitstellung fällig.</p>
 
-        <h3>§ 4 Pflichten des Kunden & Datenschutz (AVV)</h3>
+        <h3>§ 4 Pflichten des Kunden &amp; Datenschutz (AVV)</h3>
         <p>1. Der Kunde ist verpflichtet, Zugangsdaten geheim zu halten und vor unbefugtem Zugriff zu schützen.</p>
-        <p>2. Der Kunde stellt sicher, dass Mitarbeiter über die GPS- und Foto-Erfassung informiert sind.</p>
-        <p>3. Es gilt die Vereinbarung zur Auftragsverarbeitung (AVV) gemäß Art. 28 DSGVO.</p>
+        <p>2. Der Kunde stellt sicher, dass eingesetzte Fahrer/Mitarbeiter sowie Empfänger über die Erfassung von Standort-/Zeit-/Foto-/Signaturdaten ordnungsgemäß informiert sind und ggf. erforderliche Einwilligungen/Rechtsgrundlagen vorliegen.</p>
+        <p>3. Für die Verarbeitung personenbezogener Daten im Auftrag gilt die Vereinbarung zur Auftragsverarbeitung (AVV) gemäß Art. 28 DSGVO.</p>
 
-        <h3>§ 5 Vertragslaufzeit & Kündigung</h3>
-        <p>1. Der Vertrag verlängert sich monatlich und ist jederzeit zum Ende des Abrechnungszeitraums kündbar.</p>
+        <h3>§ 5 Vertragslaufzeit &amp; Kündigung</h3>
+        <p>1. Laufende Tarife verlängern sich monatlich und sind mit Frist zum Ende des jeweiligen Abrechnungszeitraums kündbar.</p>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal Firmen-App / White-Label Anfrage -->
+  <div id="whiteLabelModal" class="legal-modal-backdrop" onclick="closeWhiteLabelModal(event)">
+    <div class="legal-modal-content" style="max-width: 520px;">
+      <button class="legal-modal-close" onclick="closeWhiteLabelModalDirect()">&times;</button>
+      <span class="badge" style="padding: 3px 9px; font-size: 10.5px;">Eigene Firmen-App • 2.000 € Setup</span>
+      <h2 style="margin: 8px 0 6px 0; font-size: 20px;">White-Label &amp; Setup anfragen</h2>
+      <p style="margin: 0 0 18px 0; font-size: 13px; color: var(--text-sub);">
+        Kurz ausfüllen – die Anfrage öffnet direkt Ihre E-Mail an <strong>hello@vindox.de</strong> (oder Sie kopieren den Text mit einem Klick).
+      </p>
+
+      <form id="whiteLabelForm" onsubmit="submitWhiteLabelForm(event)">
+        <div class="form-group">
+          <label for="wlCompany">Firma &amp; Branche *</label>
+          <input type="text" id="wlCompany" class="form-control" required placeholder="z. B. Muster Catering GmbH – Event &amp; Lieferung">
+        </div>
+        <div class="form-group">
+          <label for="wlContact">Ihr Name &amp; E-Mail/Telefon *</label>
+          <input type="text" id="wlContact" class="form-control" required placeholder="z. B. Max Mustermann, max@firma.de">
+        </div>
+        <div class="form-group">
+          <label for="wlDrivers">Anzahl Fahrer / Fahrzeuge</label>
+          <input type="text" id="wlDrivers" class="form-control" placeholder="z. B. 6 Fahrer, ca. 120 Stopps/Tag">
+        </div>
+        <div class="form-group">
+          <label for="wlNotes">Wunsch-Domain &amp; Besonderheiten</label>
+          <textarea id="wlNotes" rows="3" class="form-control" placeholder="z. B. app.ihrefirma.de, Logo/Farben, Foto- &amp; Unterschriftenpflicht..."></textarea>
+        </div>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px;">
+          <button type="submit" class="btn-login" style="flex: 1; padding: 11px 16px;">Anfrage per E-Mail senden</button>
+          <button type="button" class="btn-secondary" onclick="copyWhiteLabelInquiry()">Text kopieren</button>
+        </div>
+        <div id="wlCopyFeedback" style="font-size: 12px; color: #34d399; margin-top: 10px; display: none;"></div>
+      </form>
     </div>
   </div>
 
@@ -1329,6 +1572,7 @@
       const toursInput = parseInt(document.getElementById('inputTours').value, 10);
       const incidentsInput = parseInt(document.getElementById('inputIncidents').value, 10);
       const courtCases = parseInt(document.getElementById('inputCourt').value, 10);
+      const includeWhiteLabel = document.getElementById('inputWhiteLabel').checked;
 
       document.getElementById('valDrivers').innerText = drivers;
       document.getElementById('valTours').innerText = toursInput.toLocaleString('de-DE');
@@ -1347,12 +1591,13 @@
       const savingGerichtAnnual = Math.round(annualCourtCases * 1200);
 
       const softwareCostMonthly = (drivers === 1) ? 49 : 149;
-      const softwareCostAnnual = softwareCostMonthly * 12;
+      const whiteLabelSetup = includeWhiteLabel ? 2000 : 0;
+      const softwareCostAnnual = (softwareCostMonthly * 12) + whiteLabelSetup;
 
       document.getElementById('lblActiveTariff').innerText =
         (drivers === 1)
-          ? 'Vindox Solo (49 € / Monat netto)'
-          : 'Vindox Flotte & Team (149 € / Monat netto)';
+          ? 'Vindox Solo (49 € / Monat netto)' + (includeWhiteLabel ? ' + 2.000 € White-Label Setup' : '')
+          : 'Vindox Flotte & Team (149 € / Monat netto)' + (includeWhiteLabel ? ' + 2.000 € White-Label Setup' : '');
 
       const uiMultiplier = isYear ? 1 : (1 / 12);
 
@@ -1375,10 +1620,14 @@
         ? 'Jahresschutz (1.200 € / Fall)'
         : 'Umgelegter Jahresschutz (1/12 von ' + savingGerichtAnnual.toLocaleString('de-DE') + ' €/Jahr)';
 
+      document.getElementById('lblCostRow').innerText = includeWhiteLabel
+        ? (isYear ? 'Software + White-Label-Setup (netto):' : 'Software + 1/12 White-Label-Setup (netto):')
+        : 'Vindox Software-Invest (netto):';
+
       document.getElementById('lblResultTitle').innerText = isYear ? 'Jährlicher Netto-Vorteil' : 'Monatlicher Netto-Vorteil';
       document.getElementById('lblProfitSubtitle').innerText = isYear
-        ? 'Konservativer Mehrwert minus Jahres-Softwarekosten'
-        : 'Konservativer Mehrwert nach Abzug der Monatskosten';
+        ? 'Konservativer Mehrwert minus Jahres-Invest'
+        : 'Konservativer Mehrwert nach Abzug der Kosten';
 
       document.getElementById('resTour').innerText = dispTour.toLocaleString('de-DE') + ' €';
       document.getElementById('resSprit').innerText = dispSprit.toLocaleString('de-DE') + ' €';
@@ -1406,7 +1655,7 @@
       document.getElementById('contentImpressum').classList.remove('active');
       document.getElementById('contentDatenschutz').classList.remove('active');
       document.getElementById('contentAgb').classList.remove('active');
-      
+
       document.getElementById('tabBtnImpressum').classList.remove('active');
       document.getElementById('tabBtnDatenschutz').classList.remove('active');
       document.getElementById('tabBtnAgb').classList.remove('active');
@@ -1420,6 +1669,54 @@
       } else if (tabName === 'agb') {
         document.getElementById('contentAgb').classList.add('active');
         document.getElementById('tabBtnAgb').classList.add('active');
+      }
+    }
+
+    function openWhiteLabelModal() {
+      document.getElementById('whiteLabelModal').style.display = 'flex';
+      document.getElementById('wlCopyFeedback').style.display = 'none';
+    }
+    function closeWhiteLabelModalDirect() {
+      document.getElementById('whiteLabelModal').style.display = 'none';
+    }
+    function closeWhiteLabelModal(event) {
+      if (event.target.id === 'whiteLabelModal') closeWhiteLabelModalDirect();
+    }
+
+    function buildWhiteLabelMessage() {
+      const company = document.getElementById('wlCompany').value.trim() || '-';
+      const contact = document.getElementById('wlContact').value.trim() || '-';
+      const drivers = document.getElementById('wlDrivers').value.trim() || '-';
+      const notes = document.getElementById('wlNotes').value.trim() || '-';
+
+      return [
+        'Anfrage: Eigene Firmen-App / White-Label (Vindox)',
+        'Firma & Branche: ' + company,
+        'Kontakt: ' + contact,
+        'Fahrer / Umfang: ' + drivers,
+        'Wünsche / Domain / Hinweise: ' + notes
+      ].join('\n');
+    }
+
+    function submitWhiteLabelForm(event) {
+      event.preventDefault();
+      const bodyText = buildWhiteLabelMessage();
+      const subject = encodeURIComponent('White-Label Firmen-App Anfrage – Vindox');
+      const body = encodeURIComponent(bodyText);
+      window.location.href = 'mailto:hello@vindox.de?subject=' + subject + '&body=' + body;
+    }
+
+    function copyWhiteLabelInquiry() {
+      const text = buildWhiteLabelMessage();
+      const feedback = document.getElementById('wlCopyFeedback');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          feedback.innerText = 'Anfragetext in die Zwischenablage kopiert.';
+          feedback.style.display = 'block';
+        }).catch(() => {
+          feedback.innerText = 'Bitte Text manuell markieren und kopieren.';
+          feedback.style.display = 'block';
+        });
       }
     }
 
