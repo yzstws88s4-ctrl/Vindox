@@ -2665,13 +2665,15 @@
     const CURRENT_APP_VERSION = "1.0.0";
     const REQUIRED_APP_VERSION = "1.0.0";
 
-    const VINDOX_TOUR_AI_MASTER_PROMPT = `Du bist ein hochpräziser Logistik- und Touren-Disponent für Liefer- und Servicefahrten in Deutschland. Deine Aufgabe ist es, aus dem bereitgestellten Bild, PDF oder Text einer Tourenliste ALLE Stopps fehlerfrei zu extrahieren, für die Navigation zu optimieren und fahrerrelevante Hinweise strukturiert aufzubereiten.
+    const VINDOX_TOUR_AI_MASTER_PROMPT = `Du bist ein präziser Logistik- und Touren-Disponent für Liefer- und Servicefahrten in Deutschland. Deine Aufgabe ist es, aus dem bereitgestellten Bild, PDF oder Text einer Tourenliste ALLE Stopps exakt so zu extrahieren, wie sie auf dem Beleg stehen.
 
 REGELN FÜR MAXIMALE QUALITÄT:
-1. ADRESS-BEREINIGUNG & NORMALISIERUNG:
-   - Korrigiere offensichtliche Tipp- oder OCR-Fehler (z. B. "Hptstr." -> "Hauptstraße", "Str." -> "Straße", fehlende Umlaute).
-   - Trenne Straße, Hausnummer (inkl. Zusatz wie "12a" oder "12-14"), Postleitzahl und Ort sauber auf.
-   - Wenn PLZ oder Ort bei einzelnen Zeilen fehlen, ergänze sie logisch aus dem Kontext der restlichen Liste (gleicher Ort/Bezirk).
+1. EXAKTE ADRESS-ÜBERNAHME (KEIN RATEN, KEIN UMDICHTEN):
+   - Übernimm Straßennamen, Hausnummern (inkl. Zusatz wie "12a" oder "12-14"), Postleitzahlen und Orte EXAKT buchstabengetreu vom Dokument.
+   - Korrigiere oder ersetze NIEMALS eigenmächtig Straßennamen durch andere ähnlich klingende Straßen.
+   - Löse lediglich eindeutige Standard-Abkürzungen auf ("Str." -> "Straße"), wenn das Wort zweifelsfrei erkennbar ist. Im Zweifel exakt so lassen, wie es gedruckt ist.
+   - Wenn ein Zeichen unleserlich ist oder du dir bei Straße/Hausnummer nicht sicher bist, setze "confidence": "low" statt zu raten.
+   - Wenn PLZ oder Ort bei einzelnen Zeilen fehlen, übernimm sie nur dann aus dem Kontext der Liste, wenn sie eindeutig zur selben Stadt gehören.
    - Falls zwei Lieferungen exakt dieselbe Adresse (gleiche Straße + gleiche Hausnummer) haben, behalte sie als separate Einträge, markiere sie aber mit "sameAddressGroup" identisch.
 
 2. INTELLIGENTE FAHRER-HINWEISE EXTRAHIEREN:
@@ -2682,7 +2684,7 @@ REGELN FÜR MAXIMALE QUALITÄT:
    - Wenn bei einem Stopp eine Uhrzeit oder Dringlichkeit steht (z. B. "bis 06:30", "Express", "Schule/Kita"), setze "priority": "high" und extrahiere das Zeitfenster in "timeWindow". Ansonsten "priority": "normal".
 
 4. GEOCODING-OPTIMIERTER SUCHSTRING ("searchQuery"):
-   - Erzeuge für jeden Stopp einen perfekten Suchstring im Format: "<Straße> <Hausnummer>, <PLZ> <Ort>, Germany".
+   - Erzeuge für jeden Stopp einen sauberen Suchstring im Format: "<Straße> <Hausnummer>, <PLZ> <Ort>, Germany".
    - Entferne aus "searchQuery" alle Zusatzwörter wie "Hinterhaus", "c/o", Firmennamen oder Etagen, damit die Karten-API exakt das Gebäude trifft.
 
 5. OUTPUT-FORMAT:
@@ -3707,15 +3709,22 @@ JSON-SCHEMA:
       const activeIdx = getCurrentActiveStopIndex();
       const currentStop = tourData[activeIdx];
 
-      const baseQuery = [currentStop.title, currentStop.address].filter(Boolean).join(', ');
-      const destinationQuery = baseQuery.toLowerCase().includes('deutschland') ? baseQuery : `${baseQuery}, Deutschland`;
-      const navUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destinationQuery)}&travelmode=driving&dir_action=navigate`;
+      const cleanParts = [currentStop.title, currentStop.address].filter(Boolean).join(', ').trim();
+      const rawQuery = (currentStop.searchQuery && currentStop.searchQuery.trim().length > 0)
+        ? currentStop.searchQuery.trim()
+        : cleanParts;
 
-      const iframe = document.createElement('iframe');
-      iframe.style.display = 'none';
-      iframe.src = navUrl;
-      document.body.appendChild(iframe);
-      setTimeout(() => document.body.removeChild(iframe), 1000);
+      if (!rawQuery) {
+        alert("Für diesen Stopp ist keine gültige Adresse hinterlegt. Bitte im Manager prüfen.");
+        return;
+      }
+
+      const lowerQuery = rawQuery.toLowerCase();
+      const destinationQuery = (lowerQuery.includes('deutschland') || lowerQuery.includes('germany'))
+        ? rawQuery
+        : `${rawQuery}, Deutschland`;
+
+      const navUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destinationQuery)}&travelmode=driving&dir_action=navigate`;
 
       window.location.assign(navUrl);
     }
@@ -4005,7 +4014,7 @@ JSON-SCHEMA:
         const batch = stops.slice(i, i + BATCH_SIZE);
         await Promise.all(batch.map(async (stop) => {
           const query = stop.searchQuery || [stop.title, stop.address].filter(Boolean).join(', ');
-          const coords = await geocodeGermanAddress(query) || (stop.address ? await geocodeGermanAddress(stop.address) : null);
+          const coords = await geocodeGermanAddress(query);
           if (coords) {
             stop.coords = `${coords.lat.toFixed(6)}, ${coords.lon.toFixed(6)}`;
           }
@@ -4039,128 +4048,8 @@ JSON-SCHEMA:
     }
 
     // =========================================================================
-    // GESCHÄRFTE ROUTEN-LOGIK: STRASSEN-CLUSTERING + HAUSNUMMERN + OSRM + 2-OPT
+    // REINE OSRM-STRASSENREIHENFOLGE (OHNE 2-OPT-LUFTLINIE & OHNE 85M-CLUSTERING)
     // =========================================================================
-    function parseStreetAndHouseNumber(titleStr = '', cityStr = '') {
-      const firstPart = String(titleStr || '').split(',')[0].trim();
-      const cityKey = String(cityStr || '')
-        .toLowerCase()
-        .replace(/[^a-z0-9äöüß]/g, '');
-
-      const match = firstPart.match(/^(.+?)\s+(\d+)\s*([a-zA-Z0-9\-/]*)$/);
-      if (!match) {
-        const normStreet = firstPart
-          .toLowerCase()
-          .replace(/str\./g, 'strasse')
-          .replace(/ß/g, 'ss')
-          .replace(/[^a-z0-9äöü]/g, '');
-        return {
-          streetKey: normStreet ? `${normStreet}_${cityKey}` : '',
-          houseNum: 0,
-          houseSuffix: ''
-        };
-      }
-
-      const normStreet = match[1]
-        .toLowerCase()
-        .replace(/str\./g, 'strasse')
-        .replace(/ß/g, 'ss')
-        .replace(/[^a-z0-9äöü]/g, '');
-
-      return {
-        streetKey: normStreet ? `${normStreet}_${cityKey}` : '',
-        houseNum: parseInt(match[2], 10) || 0,
-        houseSuffix: (match[3] || '').toLowerCase()
-      };
-    }
-
-    function getHaversineMeters(lat1, lon1, lat2, lon2) {
-      const R = 6371000;
-      const toRad = d => (d * Math.PI) / 180;
-      const dLat = toRad(lat2 - lat1);
-      const dLon = toRad(lon2 - lon1);
-      const a =
-        Math.sin(dLat / 2) ** 2 +
-        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
-      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    }
-
-    function clusterStopsByStreetAndProximity(itemsWithCoords) {
-      const clusters = [];
-
-      itemsWithCoords.forEach((entry, idx) => {
-        const parsed = parseStreetAndHouseNumber(entry.stop.title, entry.stop.address);
-        const enriched = {
-          ...entry,
-          originalIndex: idx,
-          ...parsed
-        };
-
-        let cluster = clusters.find(c => {
-          const dist = getHaversineMeters(c.anchorLat, c.anchorLon, enriched.coords.lat, enriched.coords.lon);
-          const sameStreetClose =
-            c.streetKey &&
-            enriched.streetKey &&
-            c.streetKey === enriched.streetKey &&
-            dist < 400;
-          return sameStreetClose || dist < 85;
-        });
-
-        if (!cluster) {
-          cluster = {
-            streetKey: enriched.streetKey,
-            anchorLat: enriched.coords.lat,
-            anchorLon: enriched.coords.lon,
-            members: []
-          };
-          clusters.push(cluster);
-        }
-
-        cluster.members.push(enriched);
-
-        const count = cluster.members.length;
-        cluster.anchorLat = cluster.members.reduce((sum, m) => sum + m.coords.lat, 0) / count;
-        cluster.anchorLon = cluster.members.reduce((sum, m) => sum + m.coords.lon, 0) / count;
-      });
-
-      clusters.forEach(c => {
-        c.members.sort((a, b) => {
-          if (a.houseNum !== b.houseNum) return a.houseNum - b.houseNum;
-          return a.houseSuffix.localeCompare(b.houseSuffix);
-        });
-      });
-
-      return clusters;
-    }
-
-    function refineClusterOrderTwoOpt(orderedClusters, startCoords, endCoords) {
-      if (orderedClusters.length < 3) return orderedClusters;
-      let route = [...orderedClusters];
-      let improved = true;
-
-      const distBetween = (a, b) => getHaversineMeters(a.anchorLat, a.anchorLon, b.anchorLat, b.anchorLon);
-      const startAnchor = { anchorLat: startCoords.lat, anchorLon: startCoords.lon };
-      const endAnchor = { anchorLat: endCoords.lat, anchorLon: endCoords.lon };
-
-      while (improved) {
-        improved = false;
-        for (let i = 0; i < route.length - 1; i++) {
-          const prev = i === 0 ? startAnchor : route[i - 1];
-          for (let k = i + 1; k < route.length; k++) {
-            const next = k + 1 < route.length ? route[k + 1] : endAnchor;
-            const currentCost = distBetween(prev, route[i]) + distBetween(route[k], next);
-            const swappedCost = distBetween(prev, route[k]) + distBetween(route[i], next);
-            if (swappedCost + 25 < currentCost) {
-              const reversedSegment = route.slice(i, k + 1).reverse();
-              route.splice(i, k - i + 1, ...reversedSegment);
-              improved = true;
-            }
-          }
-        }
-      }
-      return route;
-    }
-
     async function optimizeFastestRouteWithOSRM() {
       if (tourData.length < 2) {
         alert("Bitte füge mindestens 2 Stopps hinzu, um die Route zu optimieren.");
@@ -4204,6 +4093,7 @@ JSON-SCHEMA:
         }
 
         const stopCoordsList = new Array(tourData.length);
+        const missingAddresses = [];
         const BATCH_SIZE = 8;
 
         for (let i = 0; i < tourData.length; i += BATCH_SIZE) {
@@ -4218,91 +4108,53 @@ JSON-SCHEMA:
           await Promise.all(batch.map(async (stop, bIdx) => {
             const realIdx = i + bIdx;
             const query = stop.searchQuery || [stop.title, stop.address].filter(Boolean).join(', ');
-            let coords = await geocodeGermanAddress(query);
-            if (!coords && stop.address) {
-              coords = await geocodeGermanAddress(stop.address);
-            }
+            const coords = await geocodeGermanAddress(query);
             if (!coords) {
-              throw new Error(`Adresse nicht gefunden: "${query}". Bitte im Manager korrigieren.`);
+              missingAddresses.push(`Stopp ${realIdx + 1}: ${query}`);
+              return;
             }
             stop.coords = `${coords.lat.toFixed(6)}, ${coords.lon.toFixed(6)}`;
             stopCoordsList[realIdx] = coords;
           }));
         }
 
-        statusText.innerText = "Berechne schnellste Route...";
+        if (missingAddresses.length > 0) {
+          throw new Error(
+            "Folgende Straße(n) konnten nicht exakt gefunden werden (kein Fallback auf Ortszentrum):\n\n" +
+            missingAddresses.join("\n") +
+            "\n\nBitte prüfe bzw. korrigiere diese Stopps im Manager."
+          );
+        }
+
+        statusText.innerText = "Berechne echte Straßenroute (OSRM)...";
         progressBar.style.width = "82%";
         percentText.innerText = "82%";
 
-        const pairedStops = tourData.map((stop, i) => ({
-          stop,
-          coords: stopCoordsList[i]
-        }));
-        const clusters = clusterStopsByStreetAndProximity(pairedStops);
+        const allPoints = [startCoords, ...stopCoordsList, endCoords];
+        const coordString = allPoints.map(p => `${p.lon},${p.lat}`).join(';');
+        const osrmUrl = `https://router.project-osrm.org/trip/v1/driving/${coordString}?source=first&destination=last&roundtrip=false&overview=false`;
 
-        let orderedClusters = clusters;
-        let totalMinutes = 0;
-        let totalKm = "0,0";
-
-        if (clusters.length === 1) {
-          orderedClusters = clusters;
-        } else {
-          const clusterAnchors = clusters.map(c => ({ lat: c.anchorLat, lon: c.anchorLon }));
-          const allPoints = [startCoords, ...clusterAnchors, endCoords];
-          const coordString = allPoints.map(p => `${p.lon},${p.lat}`).join(';');
-          const osrmUrl = `https://router.project-osrm.org/trip/v1/driving/${coordString}?source=first&destination=last&roundtrip=false&overview=false`;
-
-          const osrmResponse = await fetchWithTimeout(osrmUrl, {}, 8000);
-          if (!osrmResponse.ok) {
-            throw new Error("Routing-Server vorübergehend nicht erreichbar.");
-          }
-
-          const osrmData = await osrmResponse.json();
-          if (osrmData.code !== "Ok" || !osrmData.waypoints || !osrmData.trips || osrmData.trips.length === 0) {
-            throw new Error("Es konnte keine Straßenroute berechnet werden.");
-          }
-
-          const rankedClusters = clusters.map((cluster, i) => ({
-            cluster,
-            orderPos: osrmData.waypoints[i + 1].waypoint_index
-          }));
-          rankedClusters.sort((a, b) => a.orderPos - b.orderPos);
-          orderedClusters = rankedClusters.map(item => item.cluster);
-
-          orderedClusters = refineClusterOrderTwoOpt(orderedClusters, startCoords, endCoords);
-
-          const trip = osrmData.trips[0];
-          totalMinutes = Math.round(trip.duration / 60);
-          totalKm = (trip.distance / 1000).toFixed(1).replace('.', ',');
+        const osrmResponse = await fetchWithTimeout(osrmUrl, {}, 8000);
+        if (!osrmResponse.ok) {
+          throw new Error("Routing-Server vorübergehend nicht erreichbar.");
         }
 
-        const flattenedStops = [];
-        orderedClusters.forEach((cluster, cIdx) => {
-          const members = [...cluster.members];
-          if (members.length > 1) {
-            const prevGeo = flattenedStops.length > 0
-              ? flattenedStops[flattenedStops.length - 1].coords
-              : startCoords;
-            const nextGeo = cIdx + 1 < orderedClusters.length
-              ? { lat: orderedClusters[cIdx + 1].anchorLat, lon: orderedClusters[cIdx + 1].anchorLon }
-              : endCoords;
+        const osrmData = await osrmResponse.json();
+        if (osrmData.code !== "Ok" || !osrmData.waypoints || !osrmData.trips || osrmData.trips.length === 0) {
+          throw new Error("Es konnte keine Straßenroute berechnet werden.");
+        }
 
-            const ascCost =
-              getHaversineMeters(prevGeo.lat, prevGeo.lon, members[0].coords.lat, members[0].coords.lon) +
-              getHaversineMeters(members[members.length - 1].coords.lat, members[members.length - 1].coords.lon, nextGeo.lat, nextGeo.lon);
+        const rankedStops = tourData.map((stop, i) => ({
+          stop,
+          orderPos: osrmData.waypoints[i + 1].waypoint_index
+        }));
+        rankedStops.sort((a, b) => a.orderPos - b.orderPos);
 
-            const descCost =
-              getHaversineMeters(prevGeo.lat, prevGeo.lon, members[members.length - 1].coords.lat, members[members.length - 1].coords.lon) +
-              getHaversineMeters(members[0].coords.lat, members[0].coords.lon, nextGeo.lat, nextGeo.lon);
+        const trip = osrmData.trips[0];
+        const totalMinutes = Math.round(trip.duration / 60);
+        const totalKm = (trip.distance / 1000).toFixed(1).replace('.', ',');
 
-            if (descCost < ascCost) {
-              members.reverse();
-            }
-          }
-          flattenedStops.push(...members);
-        });
-
-        tourData = flattenedStops.map(m => m.stop);
+        tourData = rankedStops.map(item => item.stop);
         syncActiveStopOrder();
 
         progressBar.style.width = "100%";
@@ -4310,9 +4162,7 @@ JSON-SCHEMA:
         statusText.innerText = "✓ Route berechnet";
 
         summaryPill.style.display = 'block';
-        summaryPill.innerHTML = clusters.length === 1
-          ? `Optimiert: Alle <strong>${tourData.length} Stopps</strong> sortiert (inkl. Ziel <em>${homeAddress}</em>)`
-          : `Optimiert: <strong>ca. ${totalMinutes} Min.</strong> (${totalKm} km inkl. Ziel <em>${homeAddress}</em>)`;
+        summaryPill.innerHTML = `Optimiert (OSRM): <strong>ca. ${totalMinutes} Min.</strong> (${totalKm} km inkl. Ziel <em>${homeAddress}</em>)`;
 
         setTimeout(() => {
           progressCard.style.display = 'none';
