@@ -2115,6 +2115,7 @@
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="vindox-api.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
 <body>
 
@@ -2150,7 +2151,7 @@
   </div>
 
   <!-- Hidden File Inputs -->
-  <input type="file" id="screenshotInput" accept="image/*" style="display: none;" onchange="parseAddressScreenshot(event)">
+  <input type="file" id="screenshotInput" accept="image/*,application/pdf,.pdf" multiple style="display: none;" onchange="parseAddressScreenshot(event)">
   <input type="file" id="cameraPhotoInput" accept="image/*" capture="environment" style="display: none;" onchange="handleCapturedPhoto(event)">
   <input type="file" id="cameraVideoInput" accept="video/*" capture="environment" style="display: none;" onchange="handleCapturedVideo(event)">
 
@@ -2209,12 +2210,12 @@
         <div class="panel-card">
           <div class="hero-content active" id="heroTab1">
             <div style="font-size: 0.95rem; font-weight: 800;">Intelligente Touren-Erfassung</div>
-            <div style="font-size: 0.78rem; color: var(--text-sub); margin-top: 4px; line-height: 1.4;">Lade eine Adressliste, einen Lieferschein, eine Datei oder ein Foto hoch. Das System filtert alle echten Zieladressen heraus.</div>
+            <div style="font-size: 0.78rem; color: var(--text-sub); margin-top: 4px; line-height: 1.4;">Lade eine Adressliste, einen Lieferschein, ein mehrseitiges PDF oder mehrere Screenshots/Fotos hoch. Das System filtert alle echten Zieladressen heraus.</div>
 
             <div class="import-action-grid">
               <button class="btn-import-option" onclick="openScreenshotUploader()">
                 <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
-                Screenshot / Beleg
+                Screenshot / PDF
               </button>
               <button class="btn-import-option" onclick="openManualModal()">
                 <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
@@ -2664,6 +2665,11 @@
   <script>
     const CURRENT_APP_VERSION = "1.0.0";
     const REQUIRED_APP_VERSION = "1.0.0";
+
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
 
     const VINDOX_TOUR_AI_MASTER_PROMPT = `Du bist ein präziser Logistik- und Touren-Disponent für Liefer- und Servicefahrten in Deutschland. Deine Aufgabe ist es, aus dem bereitgestellten Bild, PDF oder Text einer Tourenliste ALLE Stopps exakt so zu extrahieren, wie sie auf dem Beleg stehen.
 
@@ -3775,9 +3781,79 @@ JSON-SCHEMA:
       });
     }
 
+    async function pdfFileToPageDataUrls(file, maxPages = 15, scale = 1.6) {
+      if (!window.pdfjsLib) {
+        throw new Error("PDF.js konnte nicht geladen werden. Bitte Internetverbindung prüfen.");
+      }
+      const buffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+      const pageCount = Math.min(pdf.numPages, maxPages);
+      const pages = [];
+
+      for (let pageNum = 1; pageNum <= pageCount; pageNum++) {
+        const page = await pdf.getPage(pageNum);
+        const viewport = page.getViewport({ scale });
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(viewport.width);
+        canvas.height = Math.round(viewport.height);
+        const ctx = canvas.getContext("2d");
+        await page.render({ canvasContext: ctx, viewport }).promise;
+        pages.push({
+          dataUrl: canvas.toDataURL("image/jpeg", 0.9),
+          label: `${file.name} (Seite ${pageNum}/${pdf.numPages})`
+        });
+      }
+      return pages;
+    }
+
+    function normalizeStopFromOcr(item, fallbackCity, index, baseId) {
+      const streetName = String(item.street || item.title || "").trim();
+      const houseNum = String(item.houseNumber || "").trim();
+      const combinedStreet = houseNum && !streetName.endsWith(houseNum)
+        ? `${streetName} ${houseNum}`.trim()
+        : streetName;
+
+      const postal = String(item.postalCode || "").trim();
+      const cityName = String(item.city || item.address || fallbackCity).trim();
+      const combinedCity = (postal && cityName && !cityName.startsWith(postal))
+        ? `${postal} ${cityName}`.trim()
+        : (cityName || postal);
+
+      if (!combinedStreet && !combinedCity) return null;
+
+      const cleanSearchQuery = String(
+        item.searchQuery || [combinedStreet, combinedCity].filter(Boolean).join(', ')
+      ).trim();
+
+      const noteSegments = [];
+      if (item.priority === 'high') noteSegments.push('⚡ PRIORITÄT');
+      if (item.timeWindow) noteSegments.push(`⏰ ${String(item.timeWindow).trim()}`);
+      if (item.customerName) noteSegments.push(String(item.customerName).trim());
+      if (item.itemsSummary) noteSegments.push(String(item.itemsSummary).trim());
+      const rawNote = String(item.driverNote || item.note || item.notes || "").trim();
+      if (rawNote) noteSegments.push(rawNote);
+      if (item.confidence === 'low') noteSegments.push('⚠️ Hausnummer prüfen');
+
+      return {
+        id: baseId + index,
+        title: combinedStreet || combinedCity,
+        address: combinedStreet ? combinedCity : "",
+        searchQuery: cleanSearchQuery,
+        note: noteSegments.join(' • '),
+        priority: item.priority === 'high' ? 'high' : 'normal',
+        timeWindow: item.timeWindow ? String(item.timeWindow).trim() : "",
+        confidence: item.confidence || 'high',
+        coords: "51.023400, 7.254100",
+        status: (tourData.length === 0 && index === 0) ? "active" : "pending",
+        proofs: [],
+        signatureData: null,
+        metadata: null
+      };
+    }
+
     async function parseAddressScreenshot(e) {
-      const file = e.target.files[0];
-      if (!file) return;
+      const files = Array.from(e.target.files || []);
+      if (files.length === 0) return;
 
       const progressCard = document.getElementById('scanProgressCard');
       const progressBar = document.getElementById('scanProgressBar');
@@ -3785,116 +3861,85 @@ JSON-SCHEMA:
       const statusText = document.getElementById('scanProgressStatus');
 
       progressCard.style.display = 'block';
-      statusText.innerText = "Schärfe Beleg & bereite KI-Disponent vor...";
-      progressBar.style.width = "15%";
-      percentText.innerText = "15%";
-
-      let smoothTimer = null;
+      statusText.innerText = "Bereite Dateien & PDF-Seiten vor...";
+      progressBar.style.width = "10%";
+      percentText.innerText = "10%";
 
       try {
-        const base64Image = await compressImageToDataUrl(file, 1800, 0.92);
-
-        let currentPct = 25;
-        statusText.innerText = "KI-Disponent liest Adressen & Hinweise aus...";
-        progressBar.style.width = currentPct + "%";
-        percentText.innerText = currentPct + "%";
-
-        smoothTimer = setInterval(() => {
-          if (currentPct < 84) {
-            currentPct += currentPct < 60 ? 3 : 1;
-            progressBar.style.width = currentPct + "%";
-            percentText.innerText = currentPct + "%";
-          }
-        }, 350);
-
         if (!window.VindoxAPI || typeof window.VindoxAPI.extractAddressWithEdgeFunction !== 'function') {
           throw new Error("VindoxAPI.extractAddressWithEdgeFunction ist nicht verfügbar.");
         }
 
-        const ocrResult = await window.VindoxAPI.extractAddressWithEdgeFunction(base64Image, {
-          companyId: CHEF_COMPANY_ID || undefined,
-          driverId: DRIVER_ID || undefined,
-          source: 'vindox-tour-app',
-          systemPrompt: VINDOX_TOUR_AI_MASTER_PROMPT,
-          prompt: VINDOX_TOUR_AI_MASTER_PROMPT
-        });
-
-        clearInterval(smoothTimer);
-
-        progressBar.style.width = "92%";
-        percentText.innerText = "92%";
-        statusText.innerText = "Strukturiere Stopps & Hinweise...";
-
-        const extractedStops = [];
-        if (Array.isArray(ocrResult?.stops)) {
-          extractedStops.push(...ocrResult.stops);
-        } else if (ocrResult && (ocrResult.address || ocrResult.title || ocrResult.street)) {
-          extractedStops.push(ocrResult);
+        // 1. Alle ausgewählten Dateien (Bilder & mehrseitige PDFs) in einzelne Seiten-Bilder zerlegen
+        const pagesToScan = [];
+        for (const file of files) {
+          const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+          if (isPdf) {
+            statusText.innerText = `Zerlege PDF: ${file.name}...`;
+            const pdfPages = await pdfFileToPageDataUrls(file);
+            pagesToScan.push(...pdfPages);
+          } else {
+            const dataUrl = await compressImageToDataUrl(file, 1800, 0.92);
+            pagesToScan.push({ dataUrl, label: file.name });
+          }
         }
 
-        if (!Array.isArray(extractedStops) || extractedStops.length === 0) {
-          throw new Error("Es konnten keine echten Lieferadressen auf dem Beleg erkannt werden.");
+        if (pagesToScan.length === 0) {
+          throw new Error("Keine verwertbaren Seiten gefunden.");
         }
 
-        const fallbackCity = (ocrResult?.tourSummary?.detectedCity || "").trim();
+        // 2. Jede Seite nacheinander auslesen und Stopps sammeln
         const addedStops = [];
+        const seenKeys = new Set(
+          tourData.map(s => `${(s.searchQuery || s.title + " " + s.address).toLowerCase().trim()}`)
+        );
 
-        extractedStops.forEach((item, index) => {
-          const streetName = String(item.street || item.title || "").trim();
-          const houseNum = String(item.houseNumber || "").trim();
-          const combinedStreet = houseNum && !streetName.endsWith(houseNum)
-            ? `${streetName} ${houseNum}`.trim()
-            : streetName;
+        for (let i = 0; i < pagesToScan.length; i++) {
+          const page = pagesToScan[i];
+          const basePct = 15 + Math.round((i / pagesToScan.length) * 75);
+          progressBar.style.width = `${basePct}%`;
+          percentText.innerText = `${basePct}%`;
+          statusText.innerText = `Lese Seite ${i + 1}/${pagesToScan.length}: ${page.label}...`;
 
-          const postal = String(item.postalCode || "").trim();
-          const cityName = String(item.city || item.address || fallbackCity).trim();
-          const combinedCity = (postal && cityName && !cityName.startsWith(postal))
-            ? `${postal} ${cityName}`.trim()
-            : (cityName || postal);
+          const ocrResult = await window.VindoxAPI.extractAddressWithEdgeFunction(page.dataUrl, {
+            companyId: CHEF_COMPANY_ID || undefined,
+            driverId: DRIVER_ID || undefined,
+            source: 'vindox-tour-app',
+            pageIndex: i + 1,
+            totalPages: pagesToScan.length,
+            systemPrompt: VINDOX_TOUR_AI_MASTER_PROMPT,
+            prompt: VINDOX_TOUR_AI_MASTER_PROMPT
+          });
 
-          if (!combinedStreet && !combinedCity) return;
+          const extractedStops = Array.isArray(ocrResult?.stops)
+            ? ocrResult.stops
+            : (ocrResult && (ocrResult.address || ocrResult.title || ocrResult.street) ? [ocrResult] : []);
 
-          const cleanSearchQuery = String(
-            item.searchQuery || [combinedStreet, combinedCity].filter(Boolean).join(', ')
-          ).trim();
+          const fallbackCity = (ocrResult?.tourSummary?.detectedCity || "").trim();
 
-          const noteSegments = [];
-          if (item.priority === 'high') noteSegments.push('⚡ PRIORITÄT');
-          if (item.timeWindow) noteSegments.push(`⏰ ${String(item.timeWindow).trim()}`);
-          if (item.customerName) noteSegments.push(String(item.customerName).trim());
-          if (item.itemsSummary) noteSegments.push(String(item.itemsSummary).trim());
-          const rawNote = String(item.driverNote || item.note || item.notes || "").trim();
-          if (rawNote) noteSegments.push(rawNote);
-          if (item.confidence === 'low') noteSegments.push('⚠️ Hausnummer prüfen');
-
-          const newStop = {
-            id: Date.now() + index,
-            title: combinedStreet || combinedCity,
-            address: combinedStreet ? combinedCity : "",
-            searchQuery: cleanSearchQuery,
-            note: noteSegments.join(' • '),
-            priority: item.priority === 'high' ? 'high' : 'normal',
-            timeWindow: item.timeWindow ? String(item.timeWindow).trim() : "",
-            confidence: item.confidence || 'high',
-            coords: "51.023400, 7.254100",
-            status: (tourData.length === 0 && index === 0) ? "active" : "pending",
-            proofs: [],
-            signatureData: null,
-            metadata: null
-          };
-          tourData.push(newStop);
-          addedStops.push(newStop);
-        });
+          extractedStops.forEach((item, idx) => {
+            const stop = normalizeStopFromOcr(item, fallbackCity, addedStops.length + idx, Date.now());
+            if (!stop) return;
+            const dedupeKey = (stop.searchQuery || `${stop.title} ${stop.address}`).toLowerCase().trim();
+            if (seenKeys.has(dedupeKey)) return;
+            seenKeys.add(dedupeKey);
+            if (tourData.length === 0 && addedStops.length === 0) {
+              stop.status = "active";
+            }
+            tourData.push(stop);
+            addedStops.push(stop);
+          });
+        }
 
         if (addedStops.length === 0) {
-          throw new Error("Es konnten keine echten Lieferadressen auf dem Beleg erkannt werden.");
+          throw new Error("Es konnten keine neuen Zieladressen aus den Seiten erkannt werden.");
         }
 
         prefetchStopCoordinates(addedStops);
 
         progressBar.style.width = "100%";
         percentText.innerText = "100%";
-        statusText.innerText = `✓ ${addedStops.length} Stopps intelligent erfasst`;
+        statusText.innerText = `✓ ${addedStops.length} Stopps aus ${pagesToScan.length} Seite(n) erfasst`;
 
         setTimeout(() => {
           progressCard.style.display = 'none';
@@ -3906,8 +3951,7 @@ JSON-SCHEMA:
         }, 350);
 
       } catch (err) {
-        if (smoothTimer) clearInterval(smoothTimer);
-        alert("Beleg-Scan Hinweis: " + err.message);
+        alert("Beleg-/PDF-Scan Hinweis: " + err.message);
         progressCard.style.display = 'none';
       } finally {
         e.target.value = '';
