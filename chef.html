@@ -2257,9 +2257,34 @@
         }
       }
 
-      function applyAuthenticatedChefUI(user) {
+      async function resolveChefCompanyId(user) {
+        if (!user) return null;
+        if (typeof api.getMembershipForCurrentUser === 'function') {
+          try {
+            const member = await api.getMembershipForCurrentUser(true);
+            if (member) {
+              if (member.role && member.role !== 'owner' && member.role !== 'admin' && member.role !== 'chef') {
+                return null;
+              }
+              if (member.company_id) return String(member.company_id).trim();
+            }
+          } catch (_e) {}
+        }
+        return user.id;
+      }
+
+      async function applyAuthenticatedChefUI(user) {
+        const resolvedCompanyId = await resolveChefCompanyId(user);
+        if (!resolvedCompanyId) {
+          if (typeof api.signOut === 'function') {
+            try { await api.signOut(); } catch (_e) {}
+          }
+          showLoginGateUI();
+          showChefLoginError('Dieser Account ist nicht als Chef / Inhaber freigeschaltet.');
+          return;
+        }
         state.chefUser = user;
-        state.companyId = user ? user.id : null;
+        state.companyId = resolvedCompanyId;
         const gate = document.getElementById('chefLoginGate');
         const shell = document.getElementById('appShell');
         const sessEl = document.getElementById('chefSessionInfo');
@@ -2366,12 +2391,9 @@
         if (!driverId || !cleanMsg) return;
 
         if (typeof api.sendChefDispatchMessage === 'function') {
-          await api.sendChefDispatchMessage({
-            driverId,
+          await api.sendChefDispatchMessage(driverId, cleanMsg, {
             companyId: state.companyId,
-            ownerId: state.companyId,
-            message: cleanMsg,
-            text: cleanMsg
+            ownerId: state.companyId
           });
           return;
         }
@@ -2584,26 +2606,37 @@
 
                 <div class="grid-2">
                   <div class="form-group">
-                    <label class="form-label" for="drvPassword">Passwort für Fahrer-Login *</label>
-                    <input class="input mono" id="drvPassword" type="text" required placeholder="z. B. Tour2026!" />
+                    <label class="form-label" for="drvEmail">Fahrer-E-Mail (optional)</label>
+                    <input class="input" id="drvEmail" type="email" placeholder="auto: f-8921.firma@drivers.vindox.local" />
                   </div>
                   <div class="form-group">
-                    <label class="form-label" for="drvPhone">Telefon</label>
-                    <input class="input" id="drvPhone" placeholder="+49 170 ..." />
+                    <label class="form-label" for="drvPassword">Passwort für Fahrer-Login</label>
+                    <input class="input mono" id="drvPassword" type="text" placeholder="Pflicht bei Neuanlage (z. B. Tour2026!)" />
                   </div>
                 </div>
 
                 <div class="grid-2">
                   <div class="form-group">
+                    <label class="form-label" for="drvPhone">Telefon</label>
+                    <input class="input" id="drvPhone" placeholder="+49 170 ..." />
+                  </div>
+                  <div class="form-group">
                     <label class="form-label" for="drvVehicle">Fahrzeug</label>
                     <input class="input" id="drvVehicle" placeholder="z. B. Sprinter / Transporter" />
                   </div>
+                </div>
+
+                <div class="grid-2">
                   <div class="form-group">
                     <label class="form-label" for="drvStatus">Status</label>
                     <select class="select" id="drvStatus">
                       <option value="active">Aktiv</option>
                       <option value="inactive">Inaktiv</option>
                     </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Auth-Modus</label>
+                    <div class="card-sub" style="padding-top:6px;">Läuft über Edge Function <span class="mono">manage-driver-auth</span> (kein Service-Role-Key im Browser).</div>
                   </div>
                 </div>
 
@@ -4044,7 +4077,10 @@
 
           drvForm.addEventListener('submit', async (ev) => {
             ev.preventDefault();
-            const idVal = document.getElementById('drvId').value.trim().toUpperCase();
+            const idInput = document.getElementById('drvId');
+            const idVal = idInput.value.trim().toUpperCase();
+            const isNew = !idInput.readOnly && !state.drivers.some(d => String(d.id || '').toUpperCase() === idVal);
+            const emailVal = (document.getElementById('drvEmail')?.value || '').trim().toLowerCase();
             const nameVal = document.getElementById('drvName').value.trim();
             const pwVal = document.getElementById('drvPassword').value.trim();
             const phoneVal = document.getElementById('drvPhone').value.trim();
@@ -4057,10 +4093,16 @@
               gps: true
             };
 
+            if (isNew && !pwVal) {
+              return showToast('Für einen neuen Fahrer-Account wird ein Passwort benötigt.', 'warning');
+            }
+
             try {
               await api.upsertDriver({
                 id: idVal,
+                isNew,
                 name: nameVal,
+                email: emailVal,
                 password: pwVal,
                 phone: phoneVal,
                 vehicle: vehicleVal,
@@ -4636,8 +4678,10 @@
         if (!d) return;
         document.getElementById('drvId').value = d.id;
         document.getElementById('drvId').readOnly = true;
+        const emailEl = document.getElementById('drvEmail');
+        if (emailEl) emailEl.value = d.email || '';
         document.getElementById('drvName').value = d.name || '';
-        document.getElementById('drvPassword').value = d.password || '';
+        document.getElementById('drvPassword').value = '';
         document.getElementById('drvPhone').value = d.phone || '';
         document.getElementById('drvVehicle').value = d.vehicle || '';
         document.getElementById('drvStatus').value = d.status || 'active';
@@ -4799,7 +4843,8 @@
               if (error || !data || !data.user) {
                 throw new Error(error ? error.message : 'Login fehlgeschlagen.');
               }
-              applyAuthenticatedChefUI(data.user);
+              await applyAuthenticatedChefUI(data.user);
+              if (!state.companyId) return;
               setupRealtime();
               await syncAllFromSupabase(true);
               showToast('Erfolgreich im Command Center angemeldet.', 'success');
@@ -4817,7 +4862,9 @@
         const logoutBtn = document.getElementById('btnChefLogout');
         if (logoutBtn) {
           logoutBtn.addEventListener('click', async () => {
-            if (sb) {
+            if (typeof api.signOut === 'function') {
+              try { await api.signOut(); } catch (_e) {}
+            } else if (sb) {
               try { await sb.auth.signOut(); } catch (_e) {}
             }
             showLoginGateUI();
@@ -4830,7 +4877,8 @@
         if (sb && sb.auth) {
           sb.auth.getSession().then(async ({ data }) => {
             if (data && data.session && data.session.user) {
-              applyAuthenticatedChefUI(data.session.user);
+              await applyAuthenticatedChefUI(data.session.user);
+              if (!state.companyId) return;
               setupRealtime();
               await syncAllFromSupabase(true);
             } else {
@@ -4840,7 +4888,8 @@
 
           sb.auth.onAuthStateChange(async (event, session) => {
             if (event === 'SIGNED_IN' && session && session.user) {
-              applyAuthenticatedChefUI(session.user);
+              await applyAuthenticatedChefUI(session.user);
+              if (!state.companyId) return;
               setupRealtime();
               await syncAllFromSupabase(true);
             } else if (event === 'SIGNED_OUT') {
@@ -4853,3 +4902,5 @@
   </script>
 </body>
 </html>
+chef.html
+chef.html wird angezeigt.
