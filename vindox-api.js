@@ -4,6 +4,7 @@
   const SUPABASE_URL = 'https://zfrkwmcsbqofmnmpkmgm.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_7wkrP5KHVAHu4WQdVZ81Ug_qROR9lmD';
   const OCR_EDGE_FUNCTION_NAME = 'parse-delivery-note';
+  const DRIVER_AUTH_EDGE_FUNCTION_NAME = 'manage-driver-auth';
 
   const sb = (global.supabase && typeof global.supabase.createClient === 'function')
     ? global.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
@@ -15,8 +16,23 @@
       })
     : null;
 
+  let cachedMembership = null;
+  let cachedMembershipUserId = null;
+
+  function buildDriverLoginEmail(driverId, companyId, explicitEmail) {
+    const email = String(explicitEmail || '').trim().toLowerCase();
+    if (email) return email;
+    const cleanDriver = String(driverId || '').trim().toLowerCase();
+    const cleanCompany = String(companyId || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (!cleanDriver || !cleanCompany) return '';
+    return `${cleanDriver}.${cleanCompany.slice(0, 8)}@drivers.vindox.local`;
+  }
+
   function resolveCompanyId(explicitId) {
     if (explicitId) return String(explicitId).trim();
+    if (cachedMembership && cachedMembership.company_id) {
+      return String(cachedMembership.company_id).trim();
+    }
     try {
       const drvSessionRaw = localStorage.getItem('vindox_driver_session_v1');
       if (drvSessionRaw) {
@@ -189,116 +205,179 @@
     return parseDispatchPayload(liveRow.driver_message, fallbackAt);
   }
 
-  async function getCurrentSessionUser() {
+  async function getSession() {
     if (!sb) return null;
     try {
       const { data } = await sb.auth.getSession();
-      return (data && data.session && data.session.user) ? data.session.user : null;
+      return (data && data.session) ? data.session : null;
     } catch (_e) {
       return null;
     }
+  }
+
+  async function getCurrentSessionUser() {
+    const session = await getSession();
+    return (session && session.user) ? session.user : null;
+  }
+
+  async function getMembershipForCurrentUser(forceRefresh = false) {
+    if (!sb) return null;
+    const user = await getCurrentSessionUser();
+    if (!user) {
+      cachedMembership = null;
+      cachedMembershipUserId = null;
+      return null;
+    }
+    if (!forceRefresh && cachedMembership && cachedMembershipUserId === user.id) {
+      return cachedMembership;
+    }
+    const { data, error } = await sb
+      .from('company_members')
+      .select('user_id, company_id, role, driver_id')
+      .eq('user_id', user.id)
+      .maybeSingle();
+    if (error) {
+      console.warn('[VindoxAPI] getMembershipForCurrentUser error:', error.message);
+      return null;
+    }
+    cachedMembership = data || null;
+    cachedMembershipUserId = user.id;
+    return cachedMembership;
+  }
+
+  async function signOut() {
+    cachedMembership = null;
+    cachedMembershipUserId = null;
+    try {
+      localStorage.removeItem('vindox_driver_session_v1');
+    } catch (_e) {}
+    if (!sb) return;
+    await sb.auth.signOut();
   }
 
   function rowOwnerFallback(row) {
     return (row && (row.owner_id || row.company_id)) || null;
   }
 
-  async function extractAddressWithEdgeFunction(imageBase64, extraMeta = {}) {
-    if (!sb) {
-      throw new Error('Supabase Client nicht initialisiert.');
+  async function invokeEdgeFunctionWithAuth(functionName, body) {
+    if (!sb) throw new Error('Supabase Client nicht initialisiert.');
+    const session = await getSession();
+    if (!session || !session.access_token) {
+      throw new Error('Keine aktive Auth-Session vorhanden.');
     }
+
+    const { data, error } = await sb.functions.invoke(functionName, {
+      body,
+      headers: {
+        Authorization: `Bearer ${session.access_token}`
+      }
+    });
+
+    if (error) {
+      let detail = error.message || 'Unbekannter Edge-Function-Fehler';
+      try {
+        if (error.context && typeof error.context.json === 'function') {
+          const errBody = await error.context.json();
+          if (errBody && errBody.error) detail = errBody.error;
+        }
+      } catch (_e) {}
+      throw new Error(detail);
+    }
+
+    if (data && data.error) {
+      throw new Error(data.error);
+    }
+    return data;
+  }
+
+  async function extractAddressWithEdgeFunction(imageBase64, extraMeta = {}) {
     const cleanImg = String(imageBase64 || '').trim();
     if (!cleanImg) {
       throw new Error('Kein Bild für die KI-Auslesung vorhanden.');
     }
 
-    const { data, error } = await sb.functions.invoke(OCR_EDGE_FUNCTION_NAME, {
-      body: {
-        imageBase64: cleanImg,
-        imageUrl: cleanImg,
-        dataUrl: cleanImg,
-        companyId: resolveCompanyId(extraMeta.companyId),
-        driverId: extraMeta.driverId || '',
-        source: extraMeta.source || 'vindox-pwa'
-      }
+    const data = await invokeEdgeFunctionWithAuth(OCR_EDGE_FUNCTION_NAME, {
+      imageBase64: cleanImg,
+      imageUrl: cleanImg,
+      dataUrl: cleanImg,
+      companyId: resolveCompanyId(extraMeta.companyId),
+      driverId: extraMeta.driverId || '',
+      source: extraMeta.source || 'vindox-pwa'
     });
 
-    if (error) {
-      let detail = error.message || 'Unbekannter Fehler';
-      try {
-        if (error.context && typeof error.context.json === 'function') {
-          const errBody = await error.context.json();
-          if (errBody && errBody.error) {
-            detail = errBody.error;
-          }
-        }
-      } catch (_e) {}
-      throw new Error('Edge Function OCR fehlgeschlagen: ' + detail);
-    }
-
-    if (!data || data.error) {
-      throw new Error((data && data.error) || 'Keine verwertbare OCR-Antwort erhalten.');
-    }
-
-    const stops = Array.isArray(data.stops) ? data.stops : [];
+    const stops = Array.isArray(data && data.stops) ? data.stops : [];
     const first = stops[0] || {};
 
     return {
       stops,
-      title: String(data.title || first.note || '').trim(),
-      address: String(data.address || [first.street, first.city].filter(Boolean).join(', ') || '').trim(),
-      notes: String(data.notes || first.note || '').trim(),
-      confidence: typeof data.confidence === 'number' ? data.confidence : 0.85,
-      rawText: String(data.rawText || '').trim()
+      title: String((data && data.title) || first.note || '').trim(),
+      address: String((data && data.address) || [first.street, first.city].filter(Boolean).join(', ') || '').trim(),
+      notes: String((data && data.notes) || first.note || '').trim(),
+      confidence: typeof (data && data.confidence) === 'number' ? data.confidence : 0.85,
+      rawText: String((data && data.rawText) || '').trim()
     };
   }
 
-  async function loginDriver(driverId, password, companyId) {
+  async function manageDriverAuth(payload) {
+    if (!payload || !payload.action) {
+      throw new Error('Aktion für manage-driver-auth fehlt.');
+    }
+    return invokeEdgeFunctionWithAuth(DRIVER_AUTH_EDGE_FUNCTION_NAME, payload);
+  }
+
+  async function loginDriverAuth({ email, driverId, companyId, password }) {
     if (!sb) throw new Error('Supabase Client nicht initialisiert.');
-    const cleanId = String(driverId || '').trim();
-    const cleanPass = String(password || '').trim();
-    const cidFilter = companyId ? String(companyId).trim() : '';
+    const cleanId = String(driverId || '').trim().toUpperCase();
+    const cleanPass = String(password || '');
+    const cleanCompany = String(companyId || '').trim();
 
-    if (!cleanId || !cleanPass) {
-      throw new Error('Bitte Fahrer-ID und Passwort eingeben.');
+    if (!cleanPass) {
+      throw new Error('Bitte ein Passwort eingeben.');
     }
 
-    let query = sb
-      .from('drivers')
-      .select('*')
-      .ilike('id', cleanId);
-
-    if (cidFilter) {
-      query = query.eq('company_id', cidFilter);
+    const loginEmail = buildDriverLoginEmail(cleanId, cleanCompany, email);
+    if (!loginEmail) {
+      throw new Error('Bitte E-Mail oder Fahrer-ID plus Firmen-ID angeben.');
     }
 
-    const { data, error } = await query.limit(1).maybeSingle();
-
+    const { data, error } = await sb.auth.signInWithPassword({
+      email: loginEmail,
+      password: cleanPass
+    });
     if (error) {
       throw new Error('Fahrer-Login fehlgeschlagen: ' + error.message);
     }
-    if (!data) {
-      throw new Error('Fahrer-ID nicht gefunden.');
+
+    const member = await getMembershipForCurrentUser(true);
+    if (!member || member.role !== 'driver') {
+      await signOut();
+      throw new Error('Dieser Account ist nicht als Fahrer freigeschaltet.');
     }
 
-    const storedPass = String(data.password || data.passwort || data.pin || '').trim();
-    if (!storedPass || storedPass !== cleanPass) {
-      throw new Error('Ungültiges Passwort.');
+    const { data: driverRow, error: drvErr } = await sb
+      .from('drivers')
+      .select('id, name, phone, vehicle, status, rules, company_id, owner_id, auth_user_id')
+      .eq('auth_user_id', data.user.id)
+      .maybeSingle();
+
+    if (drvErr || !driverRow) {
+      await signOut();
+      throw new Error('Fahrerprofil nicht gefunden.');
     }
 
-    if (data.active === false || String(data.status || '').toLowerCase() === 'inactive') {
+    if (String(driverRow.status || '').toLowerCase() === 'inactive') {
+      await signOut();
       throw new Error('Dieser Fahrer-Account ist deaktiviert.');
     }
 
-    const resolvedCid = data.company_id || data.owner_id || null;
-
+    const resolvedCid = driverRow.company_id || member.company_id || null;
     const normalizedDriver = {
-      ...data,
-      id: String(data.id).trim(),
-      name: data.name || ('Fahrer ' + data.id),
+      ...driverRow,
+      id: String(driverRow.id).trim(),
+      name: driverRow.name || ('Fahrer ' + driverRow.id),
       companyId: resolvedCid,
-      ownerId: data.owner_id || resolvedCid,
-      rules: normalizeRules(data.rules)
+      ownerId: driverRow.owner_id || resolvedCid,
+      rules: normalizeRules(driverRow.rules)
     };
 
     try {
@@ -310,17 +389,25 @@
         company_id: normalizedDriver.companyId,
         ownerId: normalizedDriver.ownerId,
         owner_id: normalizedDriver.ownerId,
-        password: cleanPass
+        authUserId: data.user.id
       }));
     } catch (_e) {}
 
     return normalizedDriver;
   }
 
+  // Kompatibilitäts-Wrapper: nutzt jetzt ausschließlich Supabase Auth
+  async function loginDriver(driverId, password, companyId, email) {
+    return loginDriverAuth({ driverId, password, companyId, email });
+  }
+
   async function fetchDrivers(companyId) {
     if (!sb) return [];
     const cid = resolveCompanyId(companyId);
-    let query = sb.from('drivers').select('*').order('created_at', { ascending: true });
+    let query = sb
+      .from('drivers')
+      .select('id, name, phone, vehicle, status, rules, company_id, owner_id, auth_user_id, created_at, updated_at')
+      .order('created_at', { ascending: true });
     if (cid) query = query.eq('company_id', cid);
 
     const { data, error } = await query;
@@ -334,8 +421,8 @@
       name: row.name,
       phone: row.phone || '',
       vehicle: row.vehicle || '',
-      password: row.password || row.passwort || '',
       status: row.status || 'active',
+      authUserId: row.auth_user_id || null,
       companyId: row.company_id || row.owner_id || null,
       ownerId: row.owner_id || row.company_id || null,
       rules: normalizeRules(row.rules)
@@ -345,7 +432,10 @@
   async function fetchDriverById(driverId, companyId) {
     if (!sb || !driverId) return null;
     const cid = resolveCompanyId(companyId);
-    let query = sb.from('drivers').select('*').ilike('id', String(driverId).trim());
+    let query = sb
+      .from('drivers')
+      .select('id, name, phone, vehicle, status, rules, company_id, owner_id, auth_user_id, created_at, updated_at')
+      .ilike('id', String(driverId).trim());
     if (cid) query = query.eq('company_id', cid);
 
     const { data, error } = await query.limit(1).maybeSingle();
@@ -357,8 +447,8 @@
       name: data.name,
       phone: data.phone || '',
       vehicle: data.vehicle || '',
-      password: data.password || data.passwort || '',
       status: data.status || 'active',
+      authUserId: data.auth_user_id || null,
       companyId: data.company_id || rowOwnerFallback(data),
       ownerId: data.owner_id || rowOwnerFallback(data),
       rules: normalizeRules(data.rules)
@@ -366,49 +456,28 @@
   }
 
   async function upsertDriver(driver) {
-    if (!sb) throw new Error('Supabase Client nicht initialisiert.');
     if (!driver || !driver.id) throw new Error('Fahrer-ID fehlt.');
-
-    const user = await getCurrentSessionUser();
-    const cid = resolveCompanyId(driver.companyId || driver.company_id || (user && user.id));
-    const oid = String(driver.ownerId || driver.owner_id || (user && user.id) || cid || '').trim() || null;
-
-    const payload = {
-      id: String(driver.id).trim().toUpperCase(),
+    const action = driver.isNew ? 'create' : 'update';
+    const res = await manageDriverAuth({
+      action,
+      driverId: String(driver.id).trim().toUpperCase(),
       name: String(driver.name || '').trim(),
+      email: driver.email ? String(driver.email).trim().toLowerCase() : '',
+      password: driver.password ? String(driver.password) : '',
       phone: String(driver.phone || '').trim(),
       vehicle: String(driver.vehicle || '').trim(),
       status: driver.status || 'active',
-      rules: normalizeRules(driver.rules),
-      updated_at: new Date().toISOString()
-    };
-
-    if (driver.password !== undefined && String(driver.password).trim() !== '') {
-      payload.password = String(driver.password).trim();
-    }
-    if (cid) payload.company_id = cid;
-    if (oid) payload.owner_id = oid;
-
-    const { data, error } = await sb
-      .from('drivers')
-      .upsert(payload, { onConflict: 'id' })
-      .select()
-      .maybeSingle();
-
-    if (error) {
-      console.error('[VindoxAPI] upsertDriver error:', error);
-      throw new Error('Fahrer konnte nicht gespeichert werden: ' + error.message);
-    }
-    return data || payload;
+      rules: normalizeRules(driver.rules)
+    });
+    return (res && res.driver) || res;
   }
 
   async function deleteDriver(driverId) {
-    if (!sb || !driverId) return false;
-    const { error } = await sb.from('drivers').delete().eq('id', String(driverId).trim());
-    if (error) {
-      console.error('[VindoxAPI] deleteDriver error:', error);
-      throw new Error('Fahrer konnte nicht gelöscht werden: ' + error.message);
-    }
+    if (!driverId) return false;
+    await manageDriverAuth({
+      action: 'delete',
+      driverId: String(driverId).trim().toUpperCase()
+    });
     return true;
   }
 
@@ -445,9 +514,9 @@
 
   async function upsertTour(tour) {
     if (!sb || !tour) return null;
-    const user = await getCurrentSessionUser();
-    const cid = resolveCompanyId(tour.companyId || tour.company_id || (user && user.id));
-    const oid = String(tour.ownerId || tour.owner_id || (user && user.id) || cid || '').trim() || null;
+    const member = await getMembershipForCurrentUser();
+    const cid = resolveCompanyId(tour.companyId || tour.company_id || (member && member.company_id));
+    const oid = String(tour.ownerId || tour.owner_id || cid || '').trim() || null;
     const resolvedAddress = resolveHomeOrEndAddress(tour);
 
     const payload = {
@@ -515,9 +584,9 @@
 
   async function upsertDriverLive(live) {
     if (!sb || !live || !live.driverId) return null;
-    const user = await getCurrentSessionUser();
-    const cid = resolveCompanyId(live.companyId || live.company_id || (user && user.id));
-    const oid = String(live.ownerId || live.owner_id || (user && user.id) || cid || '').trim() || null;
+    const member = await getMembershipForCurrentUser();
+    const cid = resolveCompanyId(live.companyId || live.company_id || (member && member.company_id));
+    const oid = String(live.ownerId || live.owner_id || cid || '').trim() || null;
     const cleanDriverId = String(live.driverId).trim().toUpperCase();
 
     const payload = {
@@ -611,16 +680,14 @@
     };
 
     const nextHistory = [...currentState.history, newMsg].slice(-40);
-    const nextState = {
-      activeMessage: newMsg,
-      history: nextHistory
-    };
-
     return upsertDriverLive({
       driverId,
       companyId: options.companyId,
       ownerId: options.ownerId,
-      dispatchState: nextState
+      dispatchState: {
+        activeMessage: newMsg,
+        history: nextHistory
+      }
     });
   }
 
@@ -736,9 +803,9 @@
 
   async function createProof(proof) {
     if (!sb || !proof) return null;
-    const user = await getCurrentSessionUser();
-    const cid = resolveCompanyId(proof.companyId || proof.company_id || (user && user.id));
-    const oid = String(proof.ownerId || proof.owner_id || (user && user.id) || cid || '').trim() || null;
+    const member = await getMembershipForCurrentUser();
+    const cid = resolveCompanyId(proof.companyId || proof.company_id || (member && member.company_id));
+    const oid = String(proof.ownerId || proof.owner_id || cid || '').trim() || null;
 
     const proofId = proof.id || ('PR-' + Date.now());
     const uploadedMedia = [];
@@ -846,9 +913,9 @@
 
   async function upsertInvoice(inv) {
     if (!sb || !inv) return null;
-    const user = await getCurrentSessionUser();
-    const cid = resolveCompanyId(inv.companyId || inv.company_id || (user && user.id));
-    const oid = String(inv.ownerId || inv.owner_id || (user && user.id) || cid || '').trim() || null;
+    const member = await getMembershipForCurrentUser();
+    const cid = resolveCompanyId(inv.companyId || inv.company_id || (member && member.company_id));
+    const oid = String(inv.ownerId || inv.owner_id || cid || '').trim() || null;
 
     const payload = {
       id: inv.id || ('RE-' + Date.now()),
@@ -887,8 +954,8 @@
 
   async function fetchCompanySettings(companyId) {
     if (!sb) return null;
-    const user = await getCurrentSessionUser();
-    const cid = resolveCompanyId(companyId || (user && user.id));
+    const member = await getMembershipForCurrentUser();
+    const cid = resolveCompanyId(companyId || (member && member.company_id));
     if (!cid) return null;
 
     const { data, error } = await sb
@@ -906,8 +973,8 @@
 
   async function upsertCompanySettings(settings) {
     if (!sb || !settings) return null;
-    const user = await getCurrentSessionUser();
-    const cid = resolveCompanyId(settings.id || settings.companyId || settings.company_id || (user && user.id));
+    const member = await getMembershipForCurrentUser();
+    const cid = resolveCompanyId(settings.id || settings.companyId || settings.company_id || (member && member.company_id));
     if (!cid) return null;
 
     const payload = {
@@ -958,6 +1025,7 @@
 
   global.VindoxAPI = {
     client: sb,
+    buildDriverLoginEmail,
     normalizeRules,
     rulesToArray,
     createDispatchId,
@@ -966,8 +1034,13 @@
     parseDispatchPayload,
     serializeDispatchPayload,
     getDispatchStateFromLiveRow,
+    getSession,
     getCurrentSessionUser,
+    getMembershipForCurrentUser,
+    signOut,
     extractAddressWithEdgeFunction,
+    manageDriverAuth,
+    loginDriverAuth,
     loginDriver,
     fetchDrivers,
     fetchDriverById,
