@@ -2752,7 +2752,7 @@ JSON-SCHEMA:
         const raw = localStorage.getItem(DRIVER_SESSION_STORAGE_KEY);
         if (!raw) return null;
         const parsed = JSON.parse(raw);
-        if (parsed && parsed.driverId) return parsed;
+        if (parsed && (parsed.driverId || parsed.id)) return parsed;
       } catch (e) {}
       return null;
     }
@@ -2767,6 +2767,12 @@ JSON-SCHEMA:
       try {
         localStorage.removeItem(DRIVER_SESSION_STORAGE_KEY);
       } catch (e) {}
+    }
+
+    async function hasActiveSupabaseSession() {
+      if (!window.VindoxAPI || typeof window.VindoxAPI.getSession !== 'function') return false;
+      const session = await window.VindoxAPI.getSession();
+      return Boolean(session && session.user);
     }
 
     function showDriverLoginError(msg) {
@@ -2817,7 +2823,7 @@ JSON-SCHEMA:
 
     function applyDriverAuthenticatedState(driverObj) {
       activeDriverRecord = driverObj;
-      DRIVER_ID = String(driverObj.id || '').trim();
+      DRIVER_ID = String(driverObj.id || driverObj.driverId || '').trim().toUpperCase();
       CHEF_COMPANY_ID = String(driverObj.company_id || driverObj.companyId || driverObj.owner_id || driverObj.ownerId || '').trim();
 
       adoptChefOpenAiKeySilently(driverObj);
@@ -2834,8 +2840,13 @@ JSON-SCHEMA:
       }
     }
 
-    function logoutDriverSession() {
+    async function logoutDriverSession() {
       closeSettingsModal();
+      if (window.VindoxAPI && typeof window.VindoxAPI.signOut === 'function') {
+        try {
+          await window.VindoxAPI.signOut();
+        } catch (_e) {}
+      }
       clearDriverSession();
       DRIVER_ID = '';
       CHEF_COMPANY_ID = '';
@@ -2861,9 +2872,9 @@ JSON-SCHEMA:
     }
 
     async function verifyAndLoginDriver(driverIdInput, passwordInput) {
-      const cleanId = String(driverIdInput || '').trim().toUpperCase();
+      const rawLogin = String(driverIdInput || '').trim();
       const cleanPass = String(passwordInput || '').trim();
-      if (!cleanId || !cleanPass) {
+      if (!rawLogin || !cleanPass) {
         throw new Error('Bitte Fahrer-ID und Passwort eingeben.');
       }
 
@@ -2871,11 +2882,28 @@ JSON-SCHEMA:
         throw new Error('Keine Verbindung zu VindoxAPI / Supabase.');
       }
 
-      const driver = await window.VindoxAPI.loginDriver(cleanId, cleanPass);
+      let email = '';
+      let driverId = rawLogin.toUpperCase();
+      let companyId = '';
+
+      if (rawLogin.includes('@')) {
+        email = rawLogin.toLowerCase();
+        driverId = '';
+      } else if (rawLogin.includes('/')) {
+        const parts = rawLogin.split('/');
+        driverId = String(parts[0] || '').trim().toUpperCase();
+        companyId = String(parts[1] || '').trim();
+      }
+
+      const driver = await window.VindoxAPI.loginDriver(driverId, cleanPass, companyId || undefined, email || undefined);
       const sessionObj = {
         driverId: driver.id,
+        id: driver.id,
+        name: driver.name || ('Fahrer ' + driver.id),
         companyId: driver.company_id || driver.companyId || driver.owner_id || driver.ownerId || '',
-        password: cleanPass
+        company_id: driver.company_id || driver.companyId || driver.owner_id || driver.ownerId || '',
+        ownerId: driver.owner_id || driver.ownerId || driver.company_id || driver.companyId || '',
+        authUserId: driver.auth_user_id || driver.authUserId || null
       };
       setDriverSession(sessionObj);
       return driver;
@@ -2988,7 +3016,7 @@ JSON-SCHEMA:
     }
 
     async function syncRulesFromSupabase() {
-      if (!window.VindoxAPI || !DRIVER_ID) return;
+      if (!window.VindoxAPI || !DRIVER_ID || !(await hasActiveSupabaseSession())) return;
       const driver = await VindoxAPI.fetchDriverById(DRIVER_ID, CHEF_COMPANY_ID || undefined);
       if (driver) {
         adoptChefOpenAiKeySilently(driver);
@@ -3093,7 +3121,7 @@ JSON-SCHEMA:
     }
 
     async function syncTourFromSupabase() {
-      if (!window.VindoxAPI || !DRIVER_ID) return;
+      if (!window.VindoxAPI || !DRIVER_ID || !(await hasActiveSupabaseSession())) return;
       const tours = await VindoxAPI.fetchTours(CHEF_COMPANY_ID || undefined);
       const assignedTour = tours.find(
         t => String(t.driverId || '').trim().toUpperCase() === DRIVER_ID.toUpperCase() && t.status === 'active'
@@ -3128,7 +3156,7 @@ JSON-SCHEMA:
     }
 
     async function pushTourStateToSupabase() {
-      if (!window.VindoxAPI || !DRIVER_ID || tourData.length === 0) return;
+      if (!window.VindoxAPI || !DRIVER_ID || tourData.length === 0 || !(await hasActiveSupabaseSession())) return;
       const tourId = vindoxActiveTourId || ('T-' + DRIVER_ID);
       vindoxActiveTourId = tourId;
       vindoxActiveTourUpdatedAt = new Date().toISOString();
@@ -3166,7 +3194,7 @@ JSON-SCHEMA:
     }
 
     async function syncLiveTelemetryToSupabase() {
-      if (!window.VindoxAPI || !DRIVER_ID) return;
+      if (!window.VindoxAPI || !DRIVER_ID || !(await hasActiveSupabaseSession())) return;
       const activeIdx = getCurrentActiveStopIndex();
       const stop = tourData[activeIdx] || null;
       const parts = (currentGPS || '').split(',').map(n => parseFloat(n.trim()));
@@ -3322,7 +3350,7 @@ JSON-SCHEMA:
     }
 
     async function acknowledgeChefDispatch(shouldCloseModal = false) {
-      if (!window.VindoxAPI || !DRIVER_ID || !currentActiveDispatchMsg) {
+      if (!window.VindoxAPI || !DRIVER_ID || !currentActiveDispatchMsg || !(await hasActiveSupabaseSession())) {
         if (shouldCloseModal) closeDispatchModal();
         return;
       }
@@ -3343,7 +3371,7 @@ JSON-SCHEMA:
     }
 
     async function sendDriverDispatchReply(customText, shouldCloseModal = false) {
-      if (!window.VindoxAPI || !DRIVER_ID) return;
+      if (!window.VindoxAPI || !DRIVER_ID || !(await hasActiveSupabaseSession())) return;
       const cleanText = String(customText || '').trim();
       if (!cleanText) return;
 
@@ -3383,7 +3411,7 @@ JSON-SCHEMA:
     }
 
     async function checkChefLiveMessageFromSupabase() {
-      if (!window.VindoxAPI || !DRIVER_ID) return;
+      if (!window.VindoxAPI || !DRIVER_ID || !(await hasActiveSupabaseSession())) return;
       adoptChefOpenAiKeySilently(null);
       const live = await VindoxAPI.fetchDriverLiveById(DRIVER_ID, CHEF_COMPANY_ID || undefined);
       if (!live) {
@@ -3414,7 +3442,7 @@ JSON-SCHEMA:
     }
 
     async function pushProofToSupabase(stop, activeIdx, capturedMetadata, signatureImage) {
-      if (!window.VindoxAPI || !stop) return;
+      if (!window.VindoxAPI || !stop || !(await hasActiveSupabaseSession())) return;
       await VindoxAPI.createProof({
         id: 'PR-' + stop.id + '-' + Date.now(),
         tourId: vindoxActiveTourId,
@@ -3437,7 +3465,8 @@ JSON-SCHEMA:
         signatureStatus: capturedMetadata.signatureStatus,
         auditHash: capturedMetadata.auditHash,
         media: [...currentStopProofItems],
-        signature: signatureImage
+        signature: signatureImage,
+        metadata: capturedMetadata
       });
     }
 
@@ -4284,7 +4313,7 @@ JSON-SCHEMA:
       document.getElementById('deleteTourConfirmModal').classList.remove('active');
     }
 
-    function confirmDeleteEntireTour() {
+    async function confirmDeleteEntireTour() {
       tourData.length = 0;
       hasShownSuccessPopup = false;
       const summaryPill = document.getElementById('routeSummaryPill');
@@ -4295,8 +4324,8 @@ JSON-SCHEMA:
       closeDeleteTourConfirmModal();
       refreshUIState();
       switchNavTab(1);
-      if (window.VindoxAPI && vindoxActiveTourId) {
-        VindoxAPI.deleteTour(vindoxActiveTourId);
+      if (window.VindoxAPI && vindoxActiveTourId && (await hasActiveSupabaseSession())) {
+        await VindoxAPI.deleteTour(vindoxActiveTourId);
         vindoxActiveTourId = null;
         vindoxActiveTourUpdatedAt = "";
       }
@@ -4995,7 +5024,7 @@ JSON-SCHEMA:
         localStorage.setItem('vindox_chef_evidence_tiles', JSON.stringify(chefAppEvidenceArchive));
       } catch (err) {}
 
-      pushProofToSupabase(stop, activeIdx, capturedMetadata, signatureImage);
+      await pushProofToSupabase(stop, activeIdx, capturedMetadata, signatureImage);
 
       if (activeIdx + 1 < tourData.length) {
         tourData[activeIdx + 1].status = 'active';
@@ -5068,18 +5097,40 @@ JSON-SCHEMA:
 
     (async function initVindoxDriverSupabase() {
       const saved = getDriverSession();
-      if (saved && saved.driverId && saved.password) {
-        const idInput = document.getElementById('loginDriverIdInput');
-        if (idInput) idInput.value = saved.driverId;
-        try {
-          const drv = await verifyAndLoginDriver(saved.driverId, saved.password);
-          await startAuthenticatedDriverSession(drv);
-        } catch (err) {
-          clearDriverSession();
+      const idInput = document.getElementById('loginDriverIdInput');
+      if (saved && (saved.driverId || saved.id) && idInput) {
+        idInput.value = String(saved.driverId || saved.id);
+      }
+
+      try {
+        if (window.VindoxAPI && typeof window.VindoxAPI.getSession === 'function') {
+          const session = await window.VindoxAPI.getSession();
+          if (session && session.user) {
+            const member = typeof window.VindoxAPI.getMembershipForCurrentUser === 'function'
+              ? await window.VindoxAPI.getMembershipForCurrentUser(true)
+              : null;
+            const targetDriverId = String((member && member.driver_id) || (saved && (saved.driverId || saved.id)) || '').trim().toUpperCase();
+            const targetCompanyId = String((member && member.company_id) || (saved && (saved.companyId || saved.company_id || saved.ownerId)) || '').trim();
+            const driver = targetDriverId
+              ? await window.VindoxAPI.fetchDriverById(targetDriverId, targetCompanyId || undefined)
+              : null;
+
+            if (driver) {
+              await startAuthenticatedDriverSession(driver);
+            } else {
+              const gate = document.getElementById('driverLoginGate');
+              if (gate) gate.classList.remove('hidden');
+            }
+          } else {
+            clearDriverSession();
+            const gate = document.getElementById('driverLoginGate');
+            if (gate) gate.classList.remove('hidden');
+          }
+        } else {
           const gate = document.getElementById('driverLoginGate');
           if (gate) gate.classList.remove('hidden');
         }
-      } else {
+      } catch (_err) {
         const gate = document.getElementById('driverLoginGate');
         if (gate) gate.classList.remove('hidden');
       }
