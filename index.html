@@ -1029,6 +1029,12 @@
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
 
+    .manager-card.is-error {
+      background: linear-gradient(180deg, rgba(105, 20, 26, 0.88) 0%, rgba(62, 12, 18, 0.92) 100%);
+      border-color: rgba(239, 68, 68, 0.68);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(252, 165, 165, 0.14);
+    }
+
     .pos-jump-badge {
       min-width: 38px;
       height: 38px;
@@ -1049,6 +1055,16 @@
       background: rgba(255, 255, 255, 0.07);
       border-color: rgba(143, 184, 255, 0.36);
       color: #F4F8FF;
+    }
+
+    .manager-card.is-error .pos-jump-badge {
+      background: rgba(239, 68, 68, 0.24);
+      border-color: rgba(248, 113, 113, 0.65);
+      color: #FEE2E2;
+    }
+
+    .manager-card.is-error .manager-card-info p {
+      color: #FCA5A5;
     }
 
     .manager-card-info {
@@ -1108,6 +1124,87 @@
       font-size: 0.76rem;
       font-weight: 700;
       display: none;
+    }
+
+    /* ADRESS-FEHLER IN-APP MODAL */
+    .addr-issue-card {
+      background: rgba(105, 20, 26, 0.28);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      border-radius: 16px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .addr-issue-top {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .addr-issue-badge {
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #FCA5A5;
+    }
+
+    .addr-issue-original {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      line-height: 1.35;
+    }
+
+    .addr-suggestion-row {
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+      padding-top: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .addr-suggestion-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .addr-suggestion-text small {
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: var(--accent-light);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .addr-suggestion-text strong {
+      font-size: 0.84rem;
+      color: var(--accent-soft);
+      font-weight: 800;
+    }
+
+    .btn-apply-suggestion {
+      background: linear-gradient(180deg, #1D6BFF, #0047D4);
+      border: 1px solid rgba(92, 152, 255, 0.48);
+      color: #FFFFFF;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-apply-suggestion.applied {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: var(--success);
+      cursor: default;
     }
 
     .bottom-nav {
@@ -2367,6 +2464,28 @@
     </nav>
   </div>
 
+  <!-- MODAL: ADRESS-HINWEIS (CLEAN IN-APP STATT iOS ALERT) -->
+  <div class="modal-overlay" id="addressIssuesModal" onclick="if(event.target===this) closeAddressIssuesModal()">
+    <div class="modal-sheet" style="height: auto; max-height: 85vh; border-color: rgba(239, 68, 68, 0.5);">
+      <div class="modal-header">
+        <div class="modal-title-box">
+          <h3>Adresse prüfen</h3>
+          <p id="addressIssuesSubtitle" style="font-size:0.75rem; color:#FCA5A5; font-weight:700; margin-top:2px;">Nicht exakt gefunden (kein Fallback auf Ortszentrum)</p>
+        </div>
+        <button class="close-btn" onclick="closeAddressIssuesModal()">
+          <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-body-scroll" id="addressIssuesList"></div>
+
+      <div style="display: flex; gap: 10px; margin-top: 14px; flex-shrink: 0;">
+        <button type="button" class="btn-prev-small" style="margin-top:0; height:48px;" onclick="closeAddressIssuesModal()">Schließen</button>
+        <button type="button" class="btn-action-primary btn-release-tour-matte" style="padding:13px 14px;" onclick="closeAddressIssuesModal(); switchNavTab(3);">Zum Manager</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: 2-WEGE FUNK ZENTRALE -->
   <div class="modal-overlay" id="dispatchModal" onclick="if(event.target===this) closeDispatchModal()">
     <div class="modal-sheet" style="height: auto; max-height: 85vh;">
@@ -3093,6 +3212,7 @@ JSON-SCHEMA:
           confidence: s.confidence || (prev && prev.confidence) || 'high',
           coords: s.coords || (prev && prev.coords) || '51.023400, 7.254100',
           status: alreadyDone ? 'completed' : (idx === 0 ? 'active' : 'pending'),
+          addressError: Boolean(prev && prev.addressError),
           proofs: (prev && Array.isArray(prev.proofs) && prev.proofs.length > 0)
             ? prev.proofs
             : (Array.isArray(s.proofs) ? s.proofs : []),
@@ -3874,6 +3994,7 @@ JSON-SCHEMA:
         confidence: item.confidence || 'high',
         coords: "51.023400, 7.254100",
         status: (tourData.length === 0 && index === 0) ? "active" : "pending",
+        addressError: false,
         proofs: [],
         signatureData: null,
         metadata: null
@@ -4095,6 +4216,98 @@ JSON-SCHEMA:
       }
     }
 
+    async function findAddressSuggestion(stop, validStops) {
+      const areaCounts = {};
+      validStops.forEach(s => {
+        const area = String(s.address || '').trim();
+        if (!area) return;
+        areaCounts[area] = (areaCounts[area] || 0) + 1;
+      });
+
+      const currentAddrLower = String(stop.address || '').trim().toLowerCase();
+      const candidates = Object.entries(areaCounts)
+        .filter(([area]) => area.toLowerCase() !== currentAddrLower)
+        .sort((a, b) => b[1] - a[1])
+        .map(([area]) => area)
+        .slice(0, 3);
+
+      for (const candidateArea of candidates) {
+        const testQuery = `${stop.title}, ${candidateArea}`;
+        const hit = await geocodeGermanAddress(testQuery);
+        if (hit) {
+          return {
+            address: candidateArea,
+            searchQuery: testQuery,
+            coords: hit
+          };
+        }
+      }
+      return null;
+    }
+
+    function closeAddressIssuesModal() {
+      const modal = document.getElementById('addressIssuesModal');
+      if (modal) modal.classList.remove('active');
+    }
+
+    function showAddressIssuesModal(issues) {
+      const modal = document.getElementById('addressIssuesModal');
+      const list = document.getElementById('addressIssuesList');
+      const subtitle = document.getElementById('addressIssuesSubtitle');
+      if (!modal || !list) return;
+
+      if (subtitle) {
+        subtitle.textContent = `${issues.length} Adresse(n) nicht exakt gefunden • Im Manager rot markiert`;
+      }
+
+      list.innerHTML = '';
+      issues.forEach(issue => {
+        const card = document.createElement('div');
+        card.className = 'addr-issue-card';
+
+        const top = document.createElement('div');
+        top.className = 'addr-issue-top';
+        top.innerHTML = `
+          <span class="addr-issue-badge">Stopp ${issue.stopNumber}</span>
+          <div class="addr-issue-original">${issue.query}</div>
+        `;
+        card.appendChild(top);
+
+        if (issue.suggestion) {
+          const row = document.createElement('div');
+          row.className = 'addr-suggestion-row';
+          row.innerHTML = `
+            <div class="addr-suggestion-text">
+              <small>Logischer Vorschlag</small>
+              <strong>${issue.suggestion.address}</strong>
+            </div>
+            <button type="button" class="btn-apply-suggestion">Übernehmen</button>
+          `;
+          const applyBtn = row.querySelector('.btn-apply-suggestion');
+          applyBtn.onclick = () => {
+            const targetStop = tourData.find(s => s.id === issue.stopId);
+            if (!targetStop) return;
+            targetStop.address = issue.suggestion.address;
+            targetStop.searchQuery = issue.suggestion.searchQuery;
+            targetStop.coords = `${issue.suggestion.coords.lat.toFixed(6)}, ${issue.suggestion.coords.lon.toFixed(6)}`;
+            targetStop.addressError = false;
+            applyBtn.textContent = '✓ Übernommen';
+            applyBtn.classList.add('applied');
+            applyBtn.disabled = true;
+            renderManagerList();
+            updateCockpitUI();
+            pushTourStateToSupabase();
+            syncLiveTelemetryToSupabase();
+          };
+          card.appendChild(row);
+        }
+
+        list.appendChild(card);
+      });
+
+      modal.classList.add('active');
+    }
+
     function syncActiveStopOrder(preferredActiveId = null) {
       if (preferredActiveId !== null) {
         tourData.forEach(s => {
@@ -4166,7 +4379,8 @@ JSON-SCHEMA:
         }
 
         const stopCoordsList = new Array(tourData.length);
-        const missingAddresses = [];
+        const missingEntries = [];
+        const validStops = [];
         const BATCH_SIZE = 8;
 
         for (let i = 0; i < tourData.length; i += BATCH_SIZE) {
@@ -4183,20 +4397,37 @@ JSON-SCHEMA:
             const query = stop.searchQuery || [stop.title, stop.address].filter(Boolean).join(', ');
             const coords = await geocodeGermanAddress(query);
             if (!coords) {
-              missingAddresses.push(`Stopp ${realIdx + 1}: ${query}`);
+              stop.addressError = true;
+              missingEntries.push({
+                stopId: stop.id,
+                stopNumber: realIdx + 1,
+                stop,
+                query
+              });
               return;
             }
+            stop.addressError = false;
             stop.coords = `${coords.lat.toFixed(6)}, ${coords.lon.toFixed(6)}`;
             stopCoordsList[realIdx] = coords;
+            validStops.push(stop);
           }));
         }
 
-        if (missingAddresses.length > 0) {
-          throw new Error(
-            "Folgende Straße(n) konnten nicht exakt gefunden werden (kein Fallback auf Ortszentrum):\n\n" +
-            missingAddresses.join("\n") +
-            "\n\nBitte prüfe bzw. korrigiere diese Stopps im Manager."
-          );
+        if (missingEntries.length > 0) {
+          statusText.innerText = "Suche logische Adress-Vorschläge...";
+          const issues = await Promise.all(missingEntries.map(async (entry) => ({
+            stopId: entry.stopId,
+            stopNumber: entry.stopNumber,
+            query: entry.query,
+            suggestion: await findAddressSuggestion(entry.stop, validStops)
+          })));
+          issues.sort((a, b) => a.stopNumber - b.stopNumber);
+
+          progressCard.style.display = 'none';
+          progressBar.style.width = '0%';
+          renderManagerList();
+          showAddressIssuesModal(issues);
+          return;
         }
 
         statusText.innerText = "Berechne echte Straßenroute (OSRM)...";
@@ -4273,6 +4504,7 @@ JSON-SCHEMA:
           confidence: "high",
           coords: "51.023400, 7.254100",
           status: tourData.length === 0 ? "active" : "pending",
+          addressError: false,
           proofs: [],
           signatureData: null,
           metadata: null
@@ -4480,6 +4712,7 @@ JSON-SCHEMA:
         stop.address = document.getElementById('editAddressInput').value.trim();
         stop.searchQuery = [stop.title, stop.address].filter(Boolean).join(', ');
         stop.note = document.getElementById('editNoteInput').value.trim();
+        stop.addressError = false;
         prefetchStopCoordinates([stop]);
       }
       closeEditModal();
@@ -4649,13 +4882,13 @@ JSON-SCHEMA:
 
       tourData.forEach((stop, idx) => {
         const card = document.createElement('div');
-        card.className = `manager-card ${stop.status === 'active' ? 'active' : ''}`;
+        card.className = `manager-card ${stop.addressError ? 'is-error' : (stop.status === 'active' ? 'active' : '')}`;
         card.onclick = () => openEditModal(stop.id);
 
         const mediaCount = stop.proofs ? stop.proofs.length : 0;
         const metaTag = stop.status === 'completed'
           ? ` • ${mediaCount > 0 ? mediaCount + ' Medien' : 'Erledigt'}`
-          : '';
+          : (stop.addressError ? ' • Adresse prüfen' : '');
 
         card.innerHTML = `
           <button class="pos-jump-badge" onclick="openPositionJumpModal(event, ${stop.id})" title="Position &amp; aktuellen Stopp festlegen">${idx + 1}</button>
